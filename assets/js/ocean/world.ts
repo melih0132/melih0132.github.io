@@ -144,9 +144,6 @@ export class World {
   lures: Lure[] = [];
   /** Adaptation: damped vertical water current driven by page scroll inertia. */
   scrollCurrent = 0;
-  /** Adaptation: camera POV dive (0 = top-down, 0.5 = inside water side-view, 1 = from below). */
-  dive = 0;
-  targetDive = 0;
   pointer = { x: 0, y: 0, active: false };
 
   /** Fish neighbourhood radius; the spatial hash bucket size matches it. */
@@ -333,12 +330,6 @@ export class World {
     this.scrollCurrent = clamp(this.scrollCurrent - deltaY * 2.1, -460, 460);
   }
 
-  /** Adaptation: set camera POV dive target (0 top, 0.5 submerged side, 1 bottom-up). */
-  setDive(target: number, immediate = false) {
-    this.targetDive = clamp(Number.isFinite(target) ? target : 0, 0, 1);
-    if (immediate) this.dive = this.targetDive;
-  }
-
   /** Adaptation: dynamically adjust school population without resetting sharks/koi. */
   setFishCount(count?: number) {
     this.fishCount = count;
@@ -384,9 +375,6 @@ export class World {
     this.time += dt;
     this.scrollCurrent *= Math.exp(-dt * 2.6);
     if (Math.abs(this.scrollCurrent) < 0.4) this.scrollCurrent = 0;
-    const diveDiff = this.targetDive - this.dive;
-    if (Math.abs(diveDiff) < 0.0015) this.dive = this.targetDive;
-    else this.dive += diveDiff * Math.min(1, dt * 3.8);
     this.stepLures(dt);
     this.rebuildHash();
     this.stepFish(dt);
@@ -595,21 +583,9 @@ export class World {
 
       // Ambient current and a little individual restlessness.
       current(f.x, f.y, time, cur);
-      const sideW = clamp(1 - Math.abs(this.dive - 1 / 3) * 3, 0, 1);
-      const bedW = clamp(1 - Math.abs(this.dive - 2 / 3) * 3, 0, 1);
-      const profileW = clamp(sideW + bedW, 0, 1);
       ax += cur.x * 0.5 + (Math.random() - 0.5) * sp.jitter;
       ay += cur.y * 0.5 + (Math.random() - 0.5) * sp.jitter + this.scrollCurrent * (0.65 + 0.55 * f.depth);
-      // Swim level in both submerged side-view (Projects) and pond-bed view (About).
-      ay -= f.vy * (sp.verticalDrag + profileW * 1.85) * (1 - 0.7 * f.alarm);
-      if (sideW > 0.25) {
-        const surfBound = Math.max(76, H * 0.13);
-        if (f.y < surfBound) ay += (surfBound - f.y) * 4.5 * sideW;
-      }
-      if (bedW > 0.25) {
-        const floorBound = H * 0.82;
-        if (f.y > floorBound) ay -= (f.y - floorBound) * 4.2 * bedW;
-      }
+      ay -= f.vy * sp.verticalDrag * (1 - 0.7 * f.alarm);
 
       // Relax toward a preferred speed that rises with panic.
       const preferred = sp.cruise * (1 + 1.3 * f.alarm);
@@ -771,23 +747,6 @@ export class World {
         dy += clamp(this.scrollCurrent * 0.0024, -0.5, 0.5);
       }
 
-      // Adaptation: 4-act POV swimming dynamics:
-      // - Act 2 (sideW, dive ≈ 1/3): horizontal cruise beneath top water surface
-      // - Act 3 (bedW, dive ≈ 2/3): calmer deep horizontal glide hovering above the pond bed
-      const sideW = clamp(1 - Math.abs(this.dive - 1 / 3) * 3, 0, 1);
-      const bedW = clamp(1 - Math.abs(this.dive - 2 / 3) * 3, 0, 1);
-      const profileW = clamp(sideW + bedW, 0, 1);
-      if (profileW > 0.02 && !this.crossing) {
-        const horizDir = Math.cos(sh.heading) >= 0 ? 1 : -1;
-        dx += horizDir * (0.96 * sideW + 0.88 * bedW);
-        dy *= 1 - (0.64 * sideW + 0.58 * bedW);
-        // Keep koi below the shimmering top surface in Act 2 and hovering cleanly above the pond bed in Act 3.
-        const topBound = Math.max(96, H * (0.17 * sideW + 0.12 * bedW));
-        const botBound = H * (0.85 * sideW + 0.76 * bedW);
-        if (hy < topBound) dy += 1.15 * profileW;
-        else if (hy > botBound) dy -= 1.2 * profileW;
-      }
-
       const desired = Math.atan2(dy, dx);
       // Sharks can't pivot on the spot: the turning circle grows with speed.
       const agility = Math.min(hunting ? 1.7 + closing : 0.8, sh.speed / (L * 0.22));
@@ -796,7 +755,7 @@ export class World {
       sh.heading += turned;
       sh.turn += (turned / dt - sh.turn) * Math.min(1, dt * 3);
 
-      const cruise = (30 + L * 0.04) * (1 - 0.16 * bedW);
+      const cruise = 30 + L * 0.04;
       // Adaptation: a crossing keeps the speed that fits its duration.
       const targetSpeed = this.crossing
         ? (W + 2 * L) / this.crossing.duration

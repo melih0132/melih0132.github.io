@@ -33,7 +33,6 @@ export class OceanEngine {
   private intersectionObserver: IntersectionObserver;
   private disposed = false;
   private canvas: HTMLCanvasElement;
-  private fgCanvas: HTMLCanvasElement | null = null;
   private options: OceanOptions;
   /** Adaptation: user power-save / battery mode (still frame, no RAF). */
   private powerSave = false;
@@ -54,16 +53,7 @@ export class OceanEngine {
       fishCount: options.fishCount,
       crossing: options.crossing,
     });
-    // Adaptation: mount a lightweight foreground overlay canvas for closest bubbles & fish.
-    let fgCanvas = options.fgCanvas;
-    if (!fgCanvas && !options.crossing && !options.transparent && canvas.parentElement) {
-      fgCanvas = document.createElement("canvas");
-      fgCanvas.className = "ocean-fg";
-      fgCanvas.setAttribute("aria-hidden", "true");
-      canvas.parentElement.insertBefore(fgCanvas, canvas.nextSibling);
-      this.fgCanvas = fgCanvas;
-    }
-    this.renderer = new AsciiRenderer(canvas, { ...options, fgCanvas });
+    this.renderer = new AsciiRenderer(canvas, options);
     this.renderer.setFontFamily(getComputedStyle(canvas).fontFamily);
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.pageVisible = document.visibilityState !== "hidden";
@@ -116,10 +106,6 @@ export class OceanEngine {
     document.documentElement.removeEventListener("pointerleave", this.onPointerLeave);
     window.removeEventListener("blur", this.onPointerLeave);
     window.removeEventListener("mouseout", this.onWindowMouseOut);
-    if (this.fgCanvas) {
-      this.fgCanvas.remove();
-      this.fgCanvas = null;
-    }
   }
 
   /** Adaptation: clock-driven chromatic drift. */
@@ -132,13 +118,6 @@ export class OceanEngine {
   setFishCount(count?: number) {
     this.options.fishCount = count;
     this.world.setFishCount(count);
-    if (this.isStill()) this.drawStill();
-  }
-
-  /** Adaptation: set 3-act camera POV dive (0 = top-down, 0.5 = inside water side-view, 1 = from below). */
-  setDive(target: number, immediate = false) {
-    const snap = immediate || this.isStill();
-    this.world.setDive(target, snap);
     if (this.isStill()) this.drawStill();
   }
 

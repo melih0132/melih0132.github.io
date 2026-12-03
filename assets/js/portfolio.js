@@ -4464,83 +4464,6 @@ class ProjectDiscussAction {
   }
 }
 
-class OceanDiveScroll {
-  constructor(signal, immediate = false) {
-    this.raf = 0;
-    const projects = document.getElementById('projects');
-    const about = document.getElementById('about');
-    const contact = document.getElementById('contact');
-    const projectBody = document.querySelector('.project-body');
-
-    const smooth = (t) => t * t * (3 - 2 * t);
-
-    // 4-Act POV dive:
-    // 0.00 = Hero (top-down over pond)
-    // 0.33 = Projects (upper water column side-view beneath surface waterline)
-    // 0.67 = About (deep pond-bed side-view with rocky floor & swaying reeds)
-    // 1.00 = Contact (bottom-up looking straight up into Snell's Window)
-    const computeDive = () => {
-      const vh = window.innerHeight || 800;
-      if (projects && about && contact) {
-        const pTop = projects.getBoundingClientRect().top;
-        const aTop = about.getBoundingClientRect().top;
-        const cTop = contact.getBoundingClientRect().top;
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-        const nearBottom = Math.max(0, Math.min(1, (window.scrollY - (maxScroll - vh * 0.36)) / Math.max(1, vh * 0.36)));
-
-        const p1 = Math.max(0, Math.min(1, (vh * 0.92 - pTop) / Math.max(1, vh * 0.74)));
-        const p2 = Math.max(0, Math.min(1, (vh * 0.92 - aTop) / Math.max(1, vh * 0.72)));
-        const p3 = Math.max(
-          Math.max(0, Math.min(1, (vh * 0.94 - cTop) / Math.max(1, vh * 0.64))),
-          nearBottom
-        );
-        return (smooth(p1) + smooth(p2) + smooth(p3)) / 3;
-      }
-      if (projectBody) {
-        const max = Math.max(1, document.documentElement.scrollHeight - vh);
-        const ratio = Math.max(0, Math.min(1, window.scrollY / max));
-        return 1 / 3 + ratio * 0.14;
-      }
-      return 0;
-    };
-
-    const sync = (snap = false) => {
-      const engine = window.__oceanEngine;
-      if (!engine || typeof engine.setDive !== 'function') return;
-      engine.setDive(computeDive(), snap);
-    };
-
-    const onScroll = () => {
-      if (this.raf) return;
-      this.raf = requestAnimationFrame(() => {
-        this.raf = 0;
-        sync(false);
-      });
-    };
-
-    sync(immediate);
-    window.addEventListener('scroll', onScroll, { passive: true, signal });
-    window.addEventListener('resize', onScroll, { passive: true, signal });
-
-    let ro = null;
-    if (projects && typeof ResizeObserver === 'function') {
-      ro = new ResizeObserver(onScroll);
-      ro.observe(projects);
-    }
-
-    signal.addEventListener('abort', () => {
-      if (this.raf) {
-        cancelAnimationFrame(this.raf);
-        this.raf = 0;
-      }
-      if (ro) {
-        ro.disconnect();
-        ro = null;
-      }
-    });
-  }
-}
-
 class ProjectBuoyancy {
   constructor(signal) {
     if (systemReducedMotion()) return;
@@ -4646,7 +4569,6 @@ function bootPage(options = {}) {
     window.__projectFilters = new ProjectFilters();
   }
   new FeaturedOceanPreview(signal);
-  new OceanDiveScroll(signal, !options.animateOcean);
   new ProjectBuoyancy(signal);
   new QuickPeekTriggers(signal);
   if (document.querySelector('.project-gallery')) {
