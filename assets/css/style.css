@@ -7192,3 +7192,113 @@ html.is-os-enter-home .site--os .os-workspace {
     animation: none;
   }
 }
+
+/* =========================================================================
+   THREE.JS INTERACTIVE SCENES (Arch3D Layers, Project Holo, Signal Globe, Pond 3D)
+   ========================================================================= */
+
+.arch-ascii__reset.is-active {
+  color: #000;
+  background: var(--koi-kin);
+  border-color: var(--koi-kin);
+}
+
+.arch-diagram.is-ascii .arch-legend [data-arch-legend] {
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.arch-diagram.is-ascii .arch-legend [data-arch-legend]:hover {
+  color: var(--koi-shiro);
+}
+
+/* Ocean Depth 3D Wave Overlay (/bin/pond-sh `depth` / `3d`) */
+.ocean-depth-3d {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.ocean-depth-3d.is-active {
+  opacity: 1;
+}
+
+.ocean-depth-hud {
+  position: fixed;
+  right: var(--pad);
+  bottom: 4.15rem;
+  z-index: 42;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.58rem;
+  border: 1px solid color-mix(in srgb, var(--koi-kin) 42%, var(--line));
+  background: rgba(4, 4, 6, 0.88);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-family: var(--font);
+  font-size: 0.64rem;
+  letter-spacing: 0.09em;
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.ocean-depth-hud__dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--koi-beni);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--koi-beni) 75%, transparent);
+}
+
+.ocean-depth-hud__label {
+  color: var(--koi-kin);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ocean-depth-hud__btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.46rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.ocean-depth-hud__btn:hover,
+.ocean-depth-hud__btn:focus-visible {
+  color: var(--koi-kin);
+  border-color: var(--koi-kin);
+  outline: none;
+}
+
+.ocean-depth-hud__btn--close:hover,
+.ocean-depth-hud__btn--close:focus-visible {
+  color: var(--koi-beni);
+  border-color: var(--koi-beni);
+}
+
+/* Responsive adjustments (Mobile) */
+@media (max-width: 40em) {
+  .ocean-depth-hud {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 4.35rem;
+    padding: 0.3rem 0.48rem;
+    gap: 0.35rem;
+  }
+
+  .ocean-depth-hud__label {
+    display: none;
+  }
+}

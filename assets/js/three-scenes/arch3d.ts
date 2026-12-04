@@ -68,6 +68,8 @@ const FLOOR_VERT = /* glsl */ `
 const FLOOR_FRAG = /* glsl */ `
   uniform vec3 uGold;
   uniform vec3 uAccent;
+  uniform vec2 uRippleCenter;
+  uniform float uRippleTime;
   varying vec2 vUv;
 
   void main() {
@@ -89,8 +91,20 @@ const FLOOR_FRAG = /* glsl */ `
     float zoneR = 1.0 - smoothstep(0.0, 0.0045, abs(p.x - 0.30));
     float zones = max(zoneL, zoneR);
 
-    vec3 col = mix(uGold, uAccent, zones * 0.55);
-    float alpha = (subGrid * 0.075 + majGrid * 0.14 + zones * 0.18) * radial;
+    // Expanding koi-pond ripple ring when clicking/focusing a node
+    float rippleRing = 0.0;
+    if (uRippleTime >= 0.0 && uRippleTime < 1.6) {
+      vec2 aspectDiff = (vUv - uRippleCenter) * vec2(1.61, 1.0);
+      float dist = length(aspectDiff);
+      float waveR = uRippleTime * 0.72;
+      float ring1 = exp(-pow((dist - waveR) * 24.0, 2.0));
+      float ring2 = exp(-pow((dist - max(0.0, waveR - 0.14)) * 32.0, 2.0)) * 0.55;
+      float fade = (1.0 - smoothstep(0.15, 1.55, uRippleTime));
+      rippleRing = (ring1 + ring2) * fade * (0.45 + 0.55 * max(subGrid, majGrid));
+    }
+
+    vec3 col = mix(uGold, uAccent, clamp(zones * 0.55 + rippleRing * 0.85, 0.0, 1.0));
+    float alpha = (subGrid * 0.075 + majGrid * 0.14 + zones * 0.18 + rippleRing * 0.48) * radial;
     if (alpha < 0.008) discard;
 
     gl_FragColor = vec4(col, alpha);
@@ -134,11 +148,27 @@ interface NodeRig {
   wires: LineSegments[];
   accentWires: LineSegments[];
   footprint: LineSegments;
-  baseY: number;
+  pillars: LineSegments;
+  bw: number;
+  bh: number;
+  bd: number;
+  flatPos: Vector3;
+  explodedPos: Vector3;
+  currentPos: Vector3;
   lift: number;
   targetLift: number;
+  tracePulse: number;
   topOffset: number;
   isCore: boolean;
+}
+
+interface TraceWave {
+  conduitIdx: number;
+  reverse: boolean;
+  startTime: number;
+  duration: number;
+  targetNode: number;
+  pulsed: boolean;
 }
 
 interface Conduit {
@@ -185,6 +215,11 @@ export class ArchDiagram3D {
   private cDim = new Color("#29241e");
 
   private hoveredIdx = -1;
+  private focusedIdx = -1;
+  private exploded = false;
+  private explodeMix = 0;
+  private rippleStart = -10;
+  private traceWaves: TraceWave[] = [];
   private dragging = false;
   private movedDist = 0;
   private lastX = 0;
@@ -199,6 +234,9 @@ export class ArchDiagram3D {
   private radius = 11.4;
   private targetRadius = 11.4;
   private zoomOffset = 0;
+  private lookTarget = new Vector3(0, 0.52, 0);
+  private targetLook = new Vector3(0, 0.52, 0);
+  private externalPaused = false;
 
   private raf = 0;
   private lastTime = 0;
@@ -259,6 +297,8 @@ export class ArchDiagram3D {
       uniforms: {
         uGold: { value: this.cGold.clone() },
         uAccent: { value: this.cAccent.clone() },
+        uRippleCenter: { value: new Vector2(0.5, 0.5) },
+        uRippleTime: { value: -1.0 },
       },
     });
     const floor = new Mesh(floorGeom, this.floorMat);
@@ -321,12 +361,11 @@ export class ArchDiagram3D {
         new Vector3(pos.x - hw, 0.02, pos.z + hd), new Vector3(pos.x - hw, pos.y - bh * 0.45, pos.z + hd),
         new Vector3(pos.x + hw, 0.02, pos.z + hd), new Vector3(pos.x + hw, pos.y - bh * 0.45, pos.z + hd),
       ];
-      this.root.add(
-        new LineSegments(
-          new BufferGeometry().setFromPoints(pillarPts),
-          new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.16 }),
-        ),
+      const pillars = new LineSegments(
+        new BufferGeometry().setFromPoints(pillarPts),
+        new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.16 }),
       );
+      this.root.add(pillars);
 
       // Movable module group (lifts smoothly on hover)
       const group = new Group();
@@ -395,15 +434,26 @@ export class ArchDiagram3D {
         wires.push(mainWire, bezel);
       }
 
+      const explodedY = node.col === 0 ? 2.25 : node.col === 1 ? 1.18 : 0.28;
+      const explodedX = (node.col - 1) * 1.45;
+      const explodedPos = new Vector3(explodedX, explodedY, pos.z * 0.72);
+
       this.rigs.push({
         group,
         hitMesh,
         wires,
         accentWires,
         footprint,
-        baseY: pos.y,
+        pillars,
+        bw,
+        bh,
+        bd,
+        flatPos: pos.clone(),
+        explodedPos,
+        currentPos: pos.clone(),
         lift: 0,
         targetLift: 0,
+        tracePulse: 0,
         topOffset: bh * 0.5 + 0.22,
         isCore,
       });
@@ -428,12 +478,11 @@ export class ArchDiagram3D {
       });
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const isTouch = typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches;
-        if (isTouch && this.hoveredIdx !== idx) {
-          this.setHovered(idx);
+        if (this.focusedIdx === idx) {
+          this.onSelect?.(node);
           return;
         }
-        this.onSelect?.(node);
+        this.focusNode(idx);
       });
       this.labelLayer.appendChild(btn);
       this.nodeLabels.push(btn);
@@ -551,15 +600,180 @@ export class ArchDiagram3D {
 
   resetView() {
     this.zoomOffset = 0;
+    this.focusedIdx = -1;
+    this.hoveredIdx = -1;
     this.targetYaw = this.defaultYaw;
-    this.targetPitch = this.defaultPitch;
-    this.targetRadius = this.defaultRadius;
-    if (this.reducedMotion.matches) {
-      this.yaw = this.defaultYaw;
-      this.pitch = this.defaultPitch;
-      this.radius = this.defaultRadius;
+    this.targetPitch = this.exploded ? 0.42 : this.defaultPitch;
+    this.targetRadius = this.exploded ? this.defaultRadius * 1.12 : this.defaultRadius;
+    this.targetLook.set(0, this.exploded ? 1.15 : 0.52, 0);
+    this.applyHighlight();
+    this.onHover?.(null);
+    if (this.reducedMotion.matches || this.externalPaused) {
+      this.yaw = this.targetYaw;
+      this.pitch = this.targetPitch;
+      this.radius = this.targetRadius;
+      this.lookTarget.copy(this.targetLook);
       this.renderFrame();
     }
+  }
+
+  setPaused(paused: boolean) {
+    this.externalPaused = !!paused;
+    this.schedule();
+  }
+
+  setExploded(enabled: boolean) {
+    const next = !!enabled;
+    if (this.exploded === next) return;
+    this.exploded = next;
+    if (this.focusedIdx < 0) {
+      this.targetLook.set(0, next ? 1.15 : 0.52, 0);
+      this.targetPitch = next ? 0.42 : this.defaultPitch;
+      this.targetRadius = clamp((next ? this.defaultRadius * 1.12 : this.defaultRadius) + this.zoomOffset, 8.0, 22.0);
+    }
+    this.triggerFloorRipple(0, 0);
+    if (this.reducedMotion.matches || this.externalPaused) {
+      this.explodeMix = next ? 1 : 0;
+      this.updateLayoutGeometry();
+      this.yaw = this.targetYaw;
+      this.pitch = this.targetPitch;
+      this.radius = this.targetRadius;
+      this.lookTarget.copy(this.targetLook);
+      this.renderFrame();
+    }
+  }
+
+  toggleExploded(): boolean {
+    this.setExploded(!this.exploded);
+    return this.exploded;
+  }
+
+  focusNode(idx: number) {
+    if (idx < 0 || idx >= this.rigs.length) return;
+    this.focusedIdx = idx;
+    this.hoveredIdx = idx;
+    const rig = this.rigs[idx];
+    const p = rig.currentPos;
+    this.targetLook.set(clamp(p.x * 0.55, -2.2, 2.2), clamp(p.y + 0.08, 0.35, 2.3), clamp(p.z * 0.55, -1.5, 1.5));
+    this.targetYaw = clamp(this.defaultYaw + (p.x < -0.5 ? -0.22 : p.x > 0.5 ? 0.24 : 0), -0.75, 1.55);
+    this.targetPitch = clamp(this.exploded ? 0.46 : 0.56, 0.24, 1.15);
+    this.targetRadius = clamp(this.defaultRadius * 0.84 + this.zoomOffset, 7.2, 20.0);
+    this.traceFrom(idx);
+    this.applyHighlight();
+    this.onHover?.(this.nodes[idx]);
+    if (this.reducedMotion.matches || this.externalPaused) {
+      this.yaw = this.targetYaw;
+      this.pitch = this.targetPitch;
+      this.radius = this.targetRadius;
+      this.lookTarget.copy(this.targetLook);
+      this.renderFrame();
+    }
+  }
+
+  focusLayer(layer: string) {
+    const idx = this.nodes.findIndex((n) => n.layer === layer);
+    if (idx >= 0) this.focusNode(idx);
+  }
+
+  traceFrom(startIdx: number) {
+    if (startIdx < 0 || startIdx >= this.rigs.length) return;
+    const rig = this.rigs[startIdx];
+    rig.tracePulse = 1.0;
+    this.triggerFloorRipple(rig.currentPos.x, rig.currentPos.z);
+
+    // BFS wave propagation along conduits
+    const visited = new Set<number>([startIdx]);
+    const queue: Array<{ node: number; hop: number }> = [{ node: startIdx, hop: 0 }];
+    const now = this.elapsed;
+    this.traceWaves = [];
+
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      this.conduits.forEach((c, cIdx) => {
+        let next = -1;
+        let reverse = false;
+        if (c.from === cur.node && !visited.has(c.to)) {
+          next = c.to;
+          reverse = false;
+        } else if (c.to === cur.node && !visited.has(c.from)) {
+          next = c.from;
+          reverse = true;
+        }
+        if (next >= 0) {
+          visited.add(next);
+          this.traceWaves.push({
+            conduitIdx: cIdx,
+            reverse,
+            startTime: now + cur.hop * 0.26,
+            duration: 0.48,
+            targetNode: next,
+            pulsed: false,
+          });
+          queue.push({ node: next, hop: cur.hop + 1 });
+        }
+      });
+    }
+  }
+
+  private triggerFloorRipple(worldX: number, worldZ: number) {
+    const u = clamp(worldX / 14.5 + 0.5, 0.08, 0.92);
+    const v = clamp(-worldZ / 9.0 + 0.5, 0.08, 0.92);
+    this.floorMat.uniforms.uRippleCenter.value.set(u, v);
+    this.rippleStart = this.elapsed;
+    this.floorMat.uniforms.uRippleTime.value = 0.0;
+  }
+
+  private updateLayoutGeometry() {
+    const t = this.explodeMix;
+    this.rigs.forEach((rig) => {
+      rig.currentPos.lerpVectors(rig.flatPos, rig.explodedPos, t);
+      rig.group.position.x = rig.currentPos.x;
+      rig.group.position.z = rig.currentPos.z;
+      rig.footprint.position.set(rig.currentPos.x, 0.01, rig.currentPos.z);
+
+      const hw = rig.bw * 0.46;
+      const hd = rig.bd * 0.46;
+      const topY = Math.max(0.05, rig.currentPos.y - rig.bh * 0.45);
+      const posAttr = rig.pillars.geometry.attributes.position as BufferAttribute;
+      const px = rig.currentPos.x;
+      const pz = rig.currentPos.z;
+      const arr = posAttr.array as Float32Array;
+      arr[0] = px - hw; arr[1] = 0.02; arr[2] = pz - hd;
+      arr[3] = px - hw; arr[4] = topY; arr[5] = pz - hd;
+      arr[6] = px + hw; arr[7] = 0.02; arr[8] = pz - hd;
+      arr[9] = px + hw; arr[10] = topY; arr[11] = pz - hd;
+      arr[12] = px - hw; arr[13] = 0.02; arr[14] = pz + hd;
+      arr[15] = px - hw; arr[16] = topY; arr[17] = pz + hd;
+      arr[18] = px + hw; arr[19] = 0.02; arr[20] = pz + hd;
+      arr[21] = px + hw; arr[22] = topY; arr[23] = pz + hd;
+      posAttr.needsUpdate = true;
+    });
+
+    this.conduits.forEach((c) => {
+      const a = this.rigs[c.from].currentPos;
+      const b = this.rigs[c.to].currentPos;
+      const dir = b.x >= a.x ? 1 : -1;
+      const aOff = (this.rigs[c.from].isCore ? 1.0 : 0.84) * (1 - t * 0.45);
+      const bOff = (this.rigs[c.to].isCore ? 1.0 : 0.84) * (1 - t * 0.45);
+      const midX = (a.x + b.x) * 0.5;
+      c.points[0].set(a.x + dir * aOff, a.y, a.z);
+      c.points[1].set(midX, a.y, a.z);
+      c.points[2].set(midX, b.y, b.z);
+      c.points[3].set(b.x - dir * bOff, b.y, b.z);
+
+      const lAttr = c.line.geometry.attributes.position as BufferAttribute;
+      for (let i = 0; i < 4; i++) {
+        lAttr.setXYZ(i, c.points[i].x, c.points[i].y, c.points[i].z);
+      }
+      lAttr.needsUpdate = true;
+
+      const pAttr = c.ports.geometry.attributes.position as BufferAttribute;
+      pAttr.setXYZ(0, c.points[0].x, c.points[0].y, c.points[0].z);
+      pAttr.setXYZ(1, c.points[3].x, c.points[3].y, c.points[3].z);
+      pAttr.needsUpdate = true;
+
+      c.mid.set(midX, (a.y + b.y) * 0.5 + 0.16, (a.z + b.z) * 0.5);
+    });
   }
 
   setPalette(pal: Arch3DPalette) {
@@ -613,7 +827,7 @@ export class ArchDiagram3D {
   }
 
   private applyHighlight() {
-    const h = this.hoveredIdx;
+    const h = this.hoveredIdx >= 0 ? this.hoveredIdx : this.focusedIdx;
     const connected = new Set<number>();
     if (h >= 0) {
       connected.add(h);
@@ -681,22 +895,51 @@ export class ArchDiagram3D {
   }
 
   private updatePackets() {
-    const h = this.hoveredIdx;
+    const h = this.hoveredIdx >= 0 ? this.hoveredIdx : this.focusedIdx;
     const tmp = new Vector3();
     let k = 0;
+
+    // Check active trace waves per conduit
+    const activeWaveByConduit = new Map<number, { progress: number; reverse: boolean }>();
+    for (let i = this.traceWaves.length - 1; i >= 0; i--) {
+      const w = this.traceWaves[i];
+      const prog = (this.elapsed - w.startTime) / w.duration;
+      if (prog >= 1.0) {
+        if (!w.pulsed) {
+          w.pulsed = true;
+          const targetRig = this.rigs[w.targetNode];
+          if (targetRig) targetRig.tracePulse = 1.0;
+        }
+        this.traceWaves.splice(i, 1);
+      } else if (prog >= 0) {
+        activeWaveByConduit.set(w.conduitIdx, { progress: prog, reverse: w.reverse });
+      }
+    }
+
     for (let i = 0; i < this.conduits.length; i++) {
       const c = this.conduits[i];
-      const isHot = h >= 0 && (c.from === h || c.to === h);
-      const dimmed = h >= 0 && !isHot;
+      const wave = activeWaveByConduit.get(i);
+      const isHot = !!wave || (h >= 0 && (c.from === h || c.to === h));
+      const dimmed = !wave && h >= 0 && !isHot;
       const speed = isHot ? 0.62 : 0.28;
       for (let p = 0; p < PACKETS_PER_CONDUIT; p++) {
-        const u = (this.elapsed * speed + i * 0.19 + p / PACKETS_PER_CONDUIT) % 1;
+        let u: number;
+        if (wave && p === 0) {
+          u = wave.reverse ? 1 - wave.progress : wave.progress;
+        } else {
+          u = (this.elapsed * speed + i * 0.19 + p / PACKETS_PER_CONDUIT) % 1;
+        }
         this.samplePolyline(c.points, u, tmp);
         this.packetPositions[k * 3] = tmp.x;
         this.packetPositions[k * 3 + 1] = tmp.y + 0.03;
         this.packetPositions[k * 3 + 2] = tmp.z;
-        this.packetAlphas[k] = dimmed ? 0.06 : (isHot ? 1.0 : 0.72) * Math.sin(u * Math.PI);
-        this.packetHots[k] = isHot ? 1 : 0.35;
+        const waveBoost = wave && p === 0 ? 1.0 : 0;
+        this.packetAlphas[k] = waveBoost
+          ? 1.0
+          : dimmed
+            ? 0.06
+            : (isHot ? 1.0 : 0.72) * Math.sin(u * Math.PI);
+        this.packetHots[k] = waveBoost ? 1.0 : isHot ? 1 : 0.35;
         k++;
       }
     }
@@ -724,11 +967,11 @@ export class ArchDiagram3D {
   }
 
   private updateCamera() {
-    const x = Math.sin(this.yaw) * Math.cos(this.pitch) * this.radius;
-    const y = Math.sin(this.pitch) * this.radius;
-    const z = Math.cos(this.yaw) * Math.cos(this.pitch) * this.radius;
+    const x = this.lookTarget.x + Math.sin(this.yaw) * Math.cos(this.pitch) * this.radius;
+    const y = this.lookTarget.y + Math.sin(this.pitch) * this.radius;
+    const z = this.lookTarget.z + Math.cos(this.yaw) * Math.cos(this.pitch) * this.radius;
     this.camera.position.set(x, y, z);
-    this.camera.lookAt(0, 0.52, 0);
+    this.camera.lookAt(this.lookTarget);
   }
 
   private projectLabels() {
@@ -766,7 +1009,7 @@ export class ArchDiagram3D {
 
   private schedule() {
     cancelAnimationFrame(this.raf);
-    if (this.disposed || !this.visible || !this.pageVisible || this.reducedMotion.matches) return;
+    if (this.disposed || !this.visible || !this.pageVisible || this.reducedMotion.matches || this.externalPaused) return;
     this.lastTime = performance.now();
     this.raf = requestAnimationFrame(this.tick);
   }
@@ -776,7 +1019,7 @@ export class ArchDiagram3D {
     this.lastTime = now;
     this.elapsed += dt;
 
-    if (!this.dragging) {
+    if (!this.dragging && this.focusedIdx < 0) {
       this.targetYaw = this.defaultYaw + Math.sin(this.elapsed * 0.24) * 0.09;
     }
 
@@ -784,13 +1027,30 @@ export class ArchDiagram3D {
     this.yaw += (this.targetYaw - this.yaw) * ease;
     this.pitch += (this.targetPitch - this.pitch) * ease;
     this.radius += (this.targetRadius - this.radius) * ease;
+    this.lookTarget.lerp(this.targetLook, ease);
 
-    // Smooth hover lift + subtle living levitation on the Core tower
+    // Smooth exploded layers transition
+    const targetExplode = this.exploded ? 1 : 0;
+    if (Math.abs(this.explodeMix - targetExplode) > 0.0008) {
+      this.explodeMix += (targetExplode - this.explodeMix) * Math.min(1, dt * 7.0);
+      if (Math.abs(this.explodeMix - targetExplode) <= 0.001) this.explodeMix = targetExplode;
+      this.updateLayoutGeometry();
+    }
+
+    // Floor ripple shader clock
+    const rAge = this.elapsed - this.rippleStart;
+    this.floorMat.uniforms.uRippleTime.value = rAge >= 0 && rAge < 1.65 ? rAge : -1.0;
+
+    // Smooth hover lift + trace pulse + subtle living levitation on the Core tower
     const liftEase = Math.min(1, dt * 9.5);
     this.rigs.forEach((rig) => {
       rig.lift += (rig.targetLift - rig.lift) * liftEase;
+      if (rig.tracePulse > 0.001) {
+        rig.tracePulse = Math.max(0, rig.tracePulse - dt * 1.9);
+      }
       const coreFloat = rig.isCore ? Math.sin(this.elapsed * 1.4) * 0.045 : 0;
-      rig.group.position.y = rig.baseY + rig.lift + coreFloat;
+      const pulseLift = Math.sin(rig.tracePulse * Math.PI) * 0.22;
+      rig.group.position.y = rig.currentPos.y + rig.lift + pulseLift + coreFloat;
     });
 
     this.renderFrame();
@@ -825,16 +1085,22 @@ export class ArchDiagram3D {
         if (hits.length > 0) {
           const idx = hits[0].object.userData.index;
           if (typeof idx === "number") {
-            if (this.hoveredIdx === idx) this.onSelect?.(this.nodes[idx]);
-            else this.setHovered(idx);
+            if (this.focusedIdx === idx) this.onSelect?.(this.nodes[idx]);
+            else this.focusNode(idx);
           }
         } else {
-          this.setHovered(-1);
+          this.resetView();
         }
         return;
       }
       if (this.hoveredIdx >= 0) {
-        this.onSelect?.(this.nodes[this.hoveredIdx]);
+        if (this.focusedIdx === this.hoveredIdx) {
+          this.onSelect?.(this.nodes[this.hoveredIdx]);
+        } else {
+          this.focusNode(this.hoveredIdx);
+        }
+      } else if (this.focusedIdx >= 0) {
+        this.resetView();
       }
     }
   };
