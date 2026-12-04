@@ -108,7 +108,7 @@ const I18N = {
       helpTitle: 'Available commands:',
       helpLines: [
         ['help', 'List available commands'],
-        ['whoami', 'About Melih Cetinkaya'],
+        ['whoami', 'About Melih CETINKAYA'],
         ['projects', 'List portfolio projects'],
         ['open <id>', 'Open a project page'],
         ['stack [tech]', 'List skills or filter projects by tech'],
@@ -121,7 +121,7 @@ const I18N = {
         ['exit', 'Close terminal']
       ],
       whoamiLines: [
-        'Melih Cetinkaya — Full-stack & distributed systems developer',
+        'Melih CETINKAYA — Full-stack & distributed systems developer',
         'Master MIASHS · Grenoble, France',
         'Seeking a 1-year apprenticeship (Fall 2027) in software engineering & application architecture.',
         'GitHub: github.com/melih0132 · LinkedIn: linkedin.com/in/melih-ctk'
@@ -292,7 +292,7 @@ const I18N = {
       helpTitle: 'Commandes disponibles :',
       helpLines: [
         ['help', 'Afficher la liste des commandes'],
-        ['whoami', 'Présentation de Melih Cetinkaya'],
+        ['whoami', 'Présentation de Melih CETINKAYA'],
         ['projects', 'Lister les projets du portfolio'],
         ['open <id>', 'Ouvrir une étude de cas'],
         ['stack [tech]', 'Lister la stack ou filtrer les projets'],
@@ -305,7 +305,7 @@ const I18N = {
         ['exit', 'Fermer le terminal']
       ],
       whoamiLines: [
-        'Melih Cetinkaya — Développeur full stack & architectures distribuées',
+        'Melih CETINKAYA — Développeur full stack & architectures distribuées',
         'Master MIASHS · Grenoble, France',
         'Recherche une alternance d’un an (rentrée 2027) en ingénierie logicielle et architecture applicative.',
         'GitHub : github.com/melih0132 · LinkedIn : linkedin.com/in/melih-ctk'
@@ -2000,8 +2000,12 @@ class AboutSkills {
             window.__oceanEngine.ripple(e.clientX, e.clientY);
           }
           filters.filterSingleTech(key, label);
-          const target = document.getElementById('projects');
-          if (target) target.scrollIntoView({ behavior: 'smooth' });
+          if (window.__koiOs) {
+            window.__koiOs.openWindow('projects');
+          } else {
+            const target = document.getElementById('projects');
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }
           if (typeof toastUi.filterApplied === 'function') showToast(toastUi.filterApplied(displayName));
         },
         { signal: this.signal }
@@ -2792,6 +2796,10 @@ class ScrollReveal {
     );
 
     nodes.forEach((el) => {
+      if (el.closest('.os-window, .proj-os-shell')) {
+        el.classList.add('is-in', 'is-revealed');
+        return;
+      }
       const rect = el.getBoundingClientRect();
       if (rect.bottom <= 0) {
         el.classList.add('is-in', 'is-revealed');
@@ -3401,472 +3409,6 @@ class CommandPalette {
       return;
     }
     softNavigateTo(item.href);
-  }
-}
-
-class QuickPeek {
-  constructor() {
-    if (window.__quickPeek) return window.__quickPeek;
-    this.open = false;
-    this.entries = [];
-    this.index = 0;
-    this.cache = new Map();
-    this.lastFocus = null;
-    this.loadToken = 0;
-    this.onKeyDown = this.onKeyDown.bind(this);
-    this.build();
-    window.__quickPeek = this;
-  }
-
-  build() {
-    this.root = document.createElement('div');
-    this.root.className = 'quick-peek';
-    this.root.hidden = true;
-    this.root.setAttribute('role', 'dialog');
-    this.root.setAttribute('aria-modal', 'true');
-
-    this.backdrop = document.createElement('button');
-    this.backdrop.type = 'button';
-    this.backdrop.className = 'quick-peek__backdrop';
-
-    this.panel = document.createElement('div');
-    this.panel.className = 'quick-peek__panel';
-
-    this.bar = document.createElement('div');
-    this.bar.className = 'quick-peek__bar';
-
-    this.metaEl = document.createElement('span');
-    this.metaEl.className = 'quick-peek__meta';
-
-    const controls = document.createElement('div');
-    controls.className = 'quick-peek__controls';
-
-    this.prevBtn = document.createElement('button');
-    this.prevBtn.type = 'button';
-    this.prevBtn.className = 'quick-peek__icon-btn';
-    this.prevBtn.textContent = '←';
-
-    this.nextBtn = document.createElement('button');
-    this.nextBtn.type = 'button';
-    this.nextBtn.className = 'quick-peek__icon-btn';
-    this.nextBtn.textContent = '→';
-
-    this.closeBtn = document.createElement('button');
-    this.closeBtn.type = 'button';
-    this.closeBtn.className = 'quick-peek__icon-btn';
-    this.closeBtn.textContent = '✕';
-
-    controls.append(this.prevBtn, this.nextBtn, this.closeBtn);
-    this.bar.append(this.metaEl, controls);
-
-    this.body = document.createElement('div');
-    this.body.className = 'quick-peek__body';
-
-    this.foot = document.createElement('div');
-    this.foot.className = 'quick-peek__foot';
-
-    this.panel.append(this.bar, this.body, this.foot);
-    this.root.append(this.backdrop, this.panel);
-    document.body.appendChild(this.root);
-
-    this.backdrop.addEventListener('click', () => this.close());
-    this.closeBtn.addEventListener('click', () => this.close());
-    this.prevBtn.addEventListener('click', () => this.showAt(this.index - 1));
-    this.nextBtn.addEventListener('click', () => this.showAt(this.index + 1));
-  }
-
-  collectEntries() {
-    return Array.from(document.querySelectorAll('.project-card'))
-      .filter((card) => {
-        if (card.classList.contains('filtered-out')) return false;
-        const link = card.querySelector('.project-link');
-        return link && link.target !== '_blank' && link.getAttribute('href');
-      })
-      .map((card) => ({
-        id: card.getAttribute('data-project-id') || '',
-        title: card.querySelector('.project-title')?.textContent?.trim() || '',
-        href: card.querySelector('.project-link').getAttribute('href')
-      }));
-  }
-
-  openProject(projectId) {
-    this.entries = this.collectEntries();
-    if (!this.entries.length) return;
-    const idx = Math.max(0, this.entries.findIndex((e) => e.id === projectId));
-    const ui = uiStrings().quickPeek || {};
-    this.root.setAttribute('aria-label', ui.dialogLabel || 'Project quick preview');
-    this.backdrop.setAttribute('aria-label', ui.close || 'Close');
-    this.closeBtn.setAttribute('aria-label', ui.close || 'Close');
-    this.prevBtn.setAttribute('aria-label', ui.prev || 'Previous project');
-    this.nextBtn.setAttribute('aria-label', ui.next || 'Next project');
-
-    if (!this.open) {
-      this.lastFocus = document.activeElement;
-      this.open = true;
-      this.root.hidden = false;
-      document.body.classList.add('quick-peek-open');
-      document.addEventListener('keydown', this.onKeyDown);
-      requestAnimationFrame(() => {
-        this.root.classList.add('is-open');
-        this.closeBtn.focus();
-      });
-    }
-    this.showAt(idx);
-  }
-
-  async fetchProjectSummary(href) {
-    if (!isSafeSameOriginHref(href)) throw new Error('unsafe href');
-    if (this.cache.has(href)) return this.cache.get(href);
-    const res = await fetch(href, { headers: { Accept: 'text/html' }, credentials: 'same-origin' });
-    if (!res.ok) throw new Error('fetch failed');
-    const html = await res.text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const title = doc.querySelector('.project-hero__title')?.textContent?.trim() || '';
-    const lead = doc.querySelector('.project-hero__lead')?.textContent?.trim() || '';
-    const overviewP = doc.querySelector('.project-body .project-block p')?.textContent?.trim() || '';
-    const firstFig = doc.querySelector('.project-gallery figure');
-    const firstImg = firstFig?.querySelector('img');
-    const mediaSrc = resolveSafeSameOriginSrc(firstImg?.getAttribute('src') || '');
-    const media = firstImg && mediaSrc
-      ? {
-          src: mediaSrc,
-          alt: firstImg.getAttribute('alt') || title,
-          caption: firstFig.querySelector('figcaption')?.textContent?.trim() || ''
-        }
-      : null;
-    const flows = [];
-    const archSvg = doc.querySelector('.arch-svg');
-    if (archSvg) {
-      archSvg.querySelectorAll('g').forEach((g) => {
-        if (g.hasAttribute('data-arch-node')) return;
-        const line = g.querySelector('line');
-        const txt = g.querySelector('text')?.textContent?.trim();
-        if (line && txt) flows.push(txt);
-      });
-    }
-    const techs = Array.from(doc.querySelectorAll('.project-tech__item'))
-      .map((a) => a.textContent.trim())
-      .filter(Boolean);
-    const ghLink = doc.querySelector('.project-hero a[href*="github.com"], .project-actions a[href*="github.com"]');
-    const rawGh = ghLink ? ghLink.getAttribute('href') : null;
-    const data = {
-      title,
-      lead,
-      overview: overviewP,
-      media,
-      flows,
-      techs,
-      githubUrl: rawGh && isSafeHttpsHref(rawGh, { hosts: ['github.com'] }) ? rawGh : null
-    };
-    this.cache.set(href, data);
-    return data;
-  }
-
-  async showAt(index) {
-    if (!this.entries.length) return;
-    const nextIndex = (index + this.entries.length) % this.entries.length;
-    this.index = nextIndex;
-    const entry = this.entries[nextIndex];
-    const ui = uiStrings().quickPeek || {};
-    const num = String(nextIndex + 1).padStart(2, '0');
-    const tot = String(this.entries.length).padStart(2, '0');
-    this.metaEl.textContent = `${num} / ${tot}`;
-
-    const multi = this.entries.length > 1;
-    this.prevBtn.hidden = !multi;
-    this.nextBtn.hidden = !multi;
-
-    if (entry.id && !document.body.dataset.universe && window.__oceanEngine && !isOceanEffectivelyStill() && !isOceanPaused()) {
-      syncOceanAtmosphere({
-        animate: true,
-        duration: 750,
-        preserveFishCount: true,
-        fromPalette: window.__oceanCurrentPalette || readOceanPaletteFromCss(),
-        toPalette: readOceanPaletteForUniverse(entry.id)
-      });
-    }
-
-    this.body.innerHTML = '';
-    const titleEl = document.createElement('h2');
-    titleEl.className = 'quick-peek__title';
-    titleEl.textContent = entry.title;
-    const loading = document.createElement('p');
-    loading.className = 'quick-peek__lead';
-    loading.textContent = ui.loading || 'Loading…';
-    this.body.append(titleEl, loading);
-
-    this.foot.innerHTML = '';
-    const openBtn = document.createElement('a');
-    openBtn.className = 'btn btn--solid';
-    openBtn.href = entry.href;
-    openBtn.textContent = ui.openFull || 'Open case study →';
-    openBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      this.close(true);
-      softNavigateTo(entry.href);
-    });
-    this.foot.appendChild(openBtn);
-
-    const token = ++this.loadToken;
-    try {
-      const data = await this.fetchProjectSummary(entry.href);
-      if (!this.open || token !== this.loadToken) return;
-      this.renderContent(entry, data);
-    } catch {
-      if (!this.open || token !== this.loadToken) return;
-      loading.textContent = '';
-    }
-  }
-
-  renderContent(entry, data) {
-    const ui = uiStrings().quickPeek || {};
-    this.body.innerHTML = '';
-
-    const head = document.createElement('div');
-    const titleEl = document.createElement('h2');
-    titleEl.className = 'quick-peek__title';
-    titleEl.textContent = data.title || entry.title;
-    head.appendChild(titleEl);
-    if (data.lead) {
-      const leadEl = document.createElement('p');
-      leadEl.className = 'quick-peek__lead';
-      leadEl.style.marginTop = '0.5rem';
-      leadEl.textContent = data.lead;
-      head.appendChild(leadEl);
-    }
-    this.body.appendChild(head);
-
-    if (data.media?.src) {
-      const fig = document.createElement('figure');
-      fig.className = 'quick-peek__media';
-      const img = document.createElement('img');
-      img.src = data.media.src;
-      img.alt = data.media.alt || '';
-      img.loading = 'lazy';
-      fig.appendChild(img);
-      if (data.media.caption) {
-        const cap = document.createElement('figcaption');
-        cap.textContent = data.media.caption;
-        fig.appendChild(cap);
-      }
-      this.body.appendChild(fig);
-    }
-
-    if (data.flows?.length) {
-      const wrap = document.createElement('div');
-      const lbl = document.createElement('span');
-      lbl.className = 'quick-peek__section-label';
-      lbl.textContent = ui.architecture || 'Architecture';
-      const list = document.createElement('div');
-      list.className = 'quick-peek__flows';
-      data.flows.forEach((flow) => {
-        const chip = document.createElement('span');
-        chip.className = 'quick-peek__flow-chip';
-        chip.textContent = `⇄ ${flow}`;
-        list.appendChild(chip);
-      });
-      wrap.append(lbl, list);
-      this.body.appendChild(wrap);
-    }
-
-    if (data.overview) {
-      const wrap = document.createElement('div');
-      const lbl = document.createElement('span');
-      lbl.className = 'quick-peek__section-label';
-      lbl.textContent = ui.overview || 'Overview';
-      const p = document.createElement('p');
-      p.className = 'quick-peek__overview';
-      p.textContent = data.overview;
-      wrap.append(lbl, p);
-      this.body.appendChild(wrap);
-    }
-
-    if (data.techs?.length) {
-      const wrap = document.createElement('div');
-      const lbl = document.createElement('span');
-      lbl.className = 'quick-peek__section-label';
-      lbl.textContent = ui.stack || 'Technologies';
-      const tags = document.createElement('div');
-      tags.className = 'quick-peek__tags';
-      data.techs.slice(0, 12).forEach((tech) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tech-tag';
-        btn.textContent = tech;
-        btn.addEventListener('click', () => {
-          this.close();
-          if (window.__projectFilters) {
-            window.__projectFilters.applyTechFromSearch(normalizeFilterKey(tech), tech);
-            const toastUi = uiStrings().toast || {};
-            if (typeof toastUi.filterApplied === 'function') showToast(toastUi.filterApplied(tech));
-          }
-        });
-        tags.appendChild(btn);
-      });
-      wrap.append(lbl, tags);
-      this.body.appendChild(wrap);
-    }
-
-    this.foot.innerHTML = '';
-    const openBtn = document.createElement('a');
-    openBtn.className = 'btn btn--solid';
-    openBtn.href = entry.href;
-    openBtn.textContent = ui.openFull || 'Open case study →';
-    openBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      this.close(true);
-      softNavigateTo(entry.href);
-    });
-    this.foot.appendChild(openBtn);
-
-    if (data.githubUrl && isSafeHttpsHref(data.githubUrl, { hosts: ['github.com'] })) {
-      const gh = document.createElement('a');
-      gh.className = 'btn';
-      gh.href = data.githubUrl;
-      gh.target = '_blank';
-      gh.rel = 'noopener noreferrer';
-      gh.textContent = ui.github || 'GitHub ↗';
-      this.foot.appendChild(gh);
-    }
-  }
-
-  close(keepOcean = false) {
-    if (!this.open) return;
-    this.open = false;
-    this.root.classList.remove('is-open');
-    document.body.classList.remove('quick-peek-open');
-    document.removeEventListener('keydown', this.onKeyDown);
-
-    if (!keepOcean && !document.body.dataset.universe && window.__oceanEngine && !isOceanEffectivelyStill() && !isOceanPaused()) {
-      syncOceanAtmosphere({
-        animate: true,
-        duration: 850,
-        preserveFishCount: true,
-        fromPalette: window.__oceanCurrentPalette || readOceanPaletteFromCss(),
-        toPalette: readOceanPaletteFromCss()
-      });
-    }
-
-    const finish = () => {
-      if (this.open) return;
-      this.root.hidden = true;
-      if (this.lastFocus && typeof this.lastFocus.focus === 'function') {
-        this.lastFocus.focus();
-      }
-      this.lastFocus = null;
-    };
-    if (systemReducedMotion()) finish();
-    else window.setTimeout(finish, 210);
-  }
-
-  onKeyDown(e) {
-    if (!this.open) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      this.close();
-      return;
-    }
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      this.showAt(this.index - 1);
-      return;
-    }
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      this.showAt(this.index + 1);
-      return;
-    }
-    if (e.key === 'Tab') {
-      const focusable = Array.from(
-        this.panel.querySelectorAll('button:not([hidden]):not([disabled]), a[href]')
-      );
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && (document.activeElement === first || !this.panel.contains(document.activeElement))) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (document.activeElement === last || !this.panel.contains(document.activeElement))) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-  }
-}
-
-class QuickPeekTriggers {
-  constructor(signal) {
-    const cards = Array.from(document.querySelectorAll('.project-card[data-project-id]'));
-    if (!cards.length) return;
-    const ui = uiStrings().quickPeek || {};
-    let hoveredId = null;
-
-    cards.forEach((card) => {
-      const link = card.querySelector('.project-link');
-      const linksWrap = card.querySelector('.project-links');
-      const id = card.getAttribute('data-project-id');
-      if (!link || !linksWrap || !id || link.target === '_blank') return;
-
-      if (!linksWrap.querySelector('.project-peek-btn')) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'project-peek-btn';
-        const label = ui.trigger || 'Peek';
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 14 14');
-        svg.setAttribute('fill', 'none');
-        svg.setAttribute('stroke', 'currentColor');
-        svg.setAttribute('stroke-width', '1.25');
-        svg.setAttribute('aria-hidden', 'true');
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', '1.25');
-        rect.setAttribute('y', '1.75');
-        rect.setAttribute('width', '11.5');
-        rect.setAttribute('height', '10.5');
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', '8.25');
-        line.setAttribute('y1', '1.75');
-        line.setAttribute('x2', '8.25');
-        line.setAttribute('y2', '12.25');
-        svg.append(rect, line);
-        const labelEl = document.createElement('span');
-        labelEl.textContent = label;
-        btn.append(svg, labelEl);
-        btn.title = `${label} (P)`;
-        btn.setAttribute(
-          'aria-label',
-          `${label} · ${card.querySelector('.project-title')?.textContent?.trim() || id}`
-        );
-        btn.addEventListener(
-          'click',
-          (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (window.__quickPeek) window.__quickPeek.openProject(id);
-          },
-          { signal }
-        );
-        linksWrap.insertBefore(btn, linksWrap.firstChild);
-      }
-
-      card.addEventListener('pointerenter', () => { hoveredId = id; }, { signal });
-      card.addEventListener('pointerleave', () => { if (hoveredId === id) hoveredId = null; }, { signal });
-      card.addEventListener('focusin', () => { hoveredId = id; }, { signal });
-    });
-
-    document.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.key.toLowerCase() !== 'p' || e.ctrlKey || e.metaKey || e.altKey) return;
-        const t = e.target;
-        if (t instanceof HTMLElement && (t.closest('input, textarea, select, [contenteditable="true"]') || t.isContentEditable)) return;
-        if (document.body.classList.contains('cmd-palette-open') || document.body.classList.contains('quick-peek-open')) return;
-        if (!hoveredId) return;
-        e.preventDefault();
-        if (window.__quickPeek) window.__quickPeek.openProject(hoveredId);
-      },
-      { signal }
-    );
   }
 }
 
@@ -5709,6 +5251,758 @@ function loadThreeScenesBundle() {
   return threeScenesPromise;
 }
 
+class KoiOsDesktop {
+  constructor(signal) {
+    this.signal = signal;
+    this.site = document.querySelector('.site--os');
+    if (!this.site) {
+      window.__koiOs = null;
+      return;
+    }
+    window.__koiOs = this;
+    this.zCounter = 30;
+    this.windows = new Map();
+    this.activeWindowId = null;
+
+    document.querySelectorAll('[data-os-window]').forEach((win) => {
+      const id = win.getAttribute('data-os-window');
+      if (id) this.windows.set(id, win);
+    });
+
+    this.initWindowManager();
+    this.initSpatialParallax();
+    this.initSurfaceActions();
+    this.initDockPrompt();
+    this.initDispatchPresets();
+    this.initLedgerDivider();
+    this.hydrateFromLocation();
+
+    this.signal.addEventListener('abort', () => {
+      if (window.__koiOs === this) window.__koiOs = null;
+    });
+  }
+
+  isCompactViewport() {
+    return window.matchMedia('(max-width: 56em)').matches;
+  }
+
+  openWindow(id, { preserveTile = false } = {}) {
+    const win = this.windows.get(id);
+    if (!win) return;
+    if (!preserveTile) {
+      win.classList.remove('is-tiled-left', 'is-tiled-right');
+    }
+    if (this.isCompactViewport()) {
+      this.windows.forEach((other, otherId) => {
+        if (otherId !== id) other.classList.remove('is-open', 'is-focused');
+      });
+    }
+    win.classList.add('is-open');
+    win.classList.remove('is-minimized');
+    win.querySelectorAll('.scroll-reveal:not(.is-revealed)').forEach((el) => {
+      el.classList.add('is-in', 'is-revealed');
+    });
+    this.focusWindow(id);
+    this.syncChrome();
+    if (window.__oceanEngine?.ripple) {
+      window.__oceanEngine.ripple(window.innerWidth * 0.5, window.innerHeight * 0.45);
+    }
+  }
+
+  closeWindow(id) {
+    const win = this.windows.get(id);
+    if (!win) return;
+    win.classList.remove('is-open', 'is-focused', 'is-maximized', 'is-minimized');
+    win.style.removeProperty('--win-x');
+    win.style.removeProperty('--win-y');
+    if (this.activeWindowId === id) {
+      this.activeWindowId = null;
+      const openWins = Array.from(this.windows.entries()).filter(([, el]) => el.classList.contains('is-open'));
+      if (openWins.length) {
+        openWins.sort((a, b) => (Number(b[1].style.zIndex) || 0) - (Number(a[1].style.zIndex) || 0));
+        this.focusWindow(openWins[0][0]);
+      }
+    }
+    this.syncChrome();
+  }
+
+  minimizeWindow(id) {
+    const win = this.windows.get(id);
+    if (!win) return;
+    win.classList.remove('is-open', 'is-focused');
+    win.classList.add('is-minimized');
+    if (this.activeWindowId === id) this.activeWindowId = null;
+    this.syncChrome();
+  }
+
+  toggleMaximize(id) {
+    const win = this.windows.get(id);
+    if (!win) return;
+    const next = !win.classList.contains('is-maximized');
+    win.classList.toggle('is-maximized', next);
+    if (next) {
+      win.style.removeProperty('--win-x');
+      win.style.removeProperty('--win-y');
+    }
+    this.focusWindow(id);
+  }
+
+  toggleWindow(id) {
+    const win = this.windows.get(id);
+    if (!win) return;
+    if (win.classList.contains('is-open') && this.activeWindowId === id) {
+      this.minimizeWindow(id);
+    } else {
+      this.openWindow(id);
+    }
+  }
+
+  showSurface() {
+    this.windows.forEach((win) => {
+      win.classList.remove('is-open', 'is-focused', 'is-maximized');
+    });
+    this.activeWindowId = null;
+    this.syncChrome();
+  }
+
+  tileWindows() {
+    const isFr = currentLocale() === 'fr';
+    if (this.isCompactViewport()) {
+      this.openWindow('projects');
+      return;
+    }
+    this.windows.forEach((win) => {
+      win.classList.remove('is-maximized', 'is-minimized');
+      win.style.removeProperty('--win-x');
+      win.style.removeProperty('--win-y');
+    });
+    const proj = this.windows.get('projects');
+    const about = this.windows.get('about');
+    if (proj) {
+      proj.classList.add('is-open', 'is-tiled-left');
+      proj.classList.remove('is-tiled-right');
+    }
+    if (about) {
+      about.classList.add('is-open', 'is-tiled-right');
+      about.classList.remove('is-tiled-left');
+    }
+    this.closeWindow('contact');
+    this.focusWindow('projects');
+    this.syncChrome();
+    showToast(isFr ? 'Mosaïque active · /sys/projets + /usr/parcours' : 'Tile view active · /sys/projects + /usr/log');
+  }
+
+  focusWindow(id) {
+    const win = this.windows.get(id);
+    if (!win) return;
+    this.windows.forEach((el) => el.classList.remove('is-focused'));
+    win.classList.add('is-focused');
+    win.style.zIndex = String(++this.zCounter);
+    this.activeWindowId = id;
+    this.syncChrome();
+  }
+
+  syncChrome() {
+    let openCount = 0;
+    this.windows.forEach((win) => {
+      if (win.classList.contains('is-open')) openCount += 1;
+    });
+    this.site.classList.toggle('has-open-window', openCount > 0);
+
+    document.querySelectorAll('[data-os-toggle], [data-os-launch]').forEach((el) => {
+      const target = el.getAttribute('data-os-toggle') || el.getAttribute('data-os-launch');
+      if (target === 'surface') {
+        el.classList.toggle('is-active', openCount === 0);
+      } else {
+        const win = this.windows.get(target);
+        const isOpen = !!win?.classList.contains('is-open');
+        const isFocused = this.activeWindowId === target;
+        el.classList.toggle('is-open-app', isOpen);
+        el.classList.toggle('is-active', isFocused);
+      }
+    });
+
+    const statusEl = document.querySelector('[data-os-status]');
+    if (statusEl) {
+      const isFr = currentLocale() === 'fr';
+      if (openCount === 0) {
+        statusEl.textContent = isFr ? 'SURFACE // 0 FENÊTRE' : 'SURFACE // 0 WINDOWS';
+      } else {
+        const activeLabel = this.activeWindowId ? this.activeWindowId.toUpperCase() : 'ACTIVE';
+        statusEl.textContent = `${activeLabel} // ${openCount} ${isFr ? (openCount > 1 ? 'FENÊTRES' : 'FENÊTRE') : (openCount > 1 ? 'WINDOWS' : 'WINDOW')}`;
+      }
+    }
+  }
+
+  initWindowManager() {
+    document.querySelectorAll('[data-os-open]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = btn.getAttribute('data-os-open');
+        if (id) {
+          const win = this.windows.get(id);
+          win?.classList.remove('is-tiled-left', 'is-tiled-right');
+          this.openWindow(id);
+        }
+      }, { signal: this.signal });
+    });
+
+    document.querySelectorAll('[data-os-toggle]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = btn.getAttribute('data-os-toggle');
+        if (id) this.toggleWindow(id);
+      }, { signal: this.signal });
+    });
+
+    document.querySelectorAll('[data-os-launch]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        const target = el.getAttribute('data-os-launch');
+        if (!target) return;
+        e.preventDefault();
+        if (target === 'surface') {
+          this.showSurface();
+        } else {
+          const win = this.windows.get(target);
+          win?.classList.remove('is-tiled-left', 'is-tiled-right');
+          this.openWindow(target);
+        }
+      }, { signal: this.signal });
+    });
+
+    document.querySelectorAll('[data-os-close]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-os-close');
+        if (id) this.closeWindow(id);
+      }, { signal: this.signal });
+    });
+
+    document.querySelectorAll('[data-os-minimize]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-os-minimize');
+        if (id) this.minimizeWindow(id);
+      }, { signal: this.signal });
+    });
+
+    document.querySelectorAll('[data-os-maximize]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-os-maximize');
+        if (id) this.toggleMaximize(id);
+      }, { signal: this.signal });
+    });
+
+    document.querySelectorAll('[data-os-tile]').forEach((btn) => {
+      btn.addEventListener('click', () => this.tileWindows(), { signal: this.signal });
+    });
+
+    this.windows.forEach((win, id) => {
+      win.addEventListener('pointerdown', () => {
+        if (win.classList.contains('is-open')) this.focusWindow(id);
+      }, { signal: this.signal });
+
+      const handle = win.querySelector('[data-os-drag-handle]');
+      if (!handle) return;
+
+      handle.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button')) return;
+        this.toggleMaximize(id);
+      }, { signal: this.signal });
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.target.closest('button') || this.isCompactViewport()) return;
+        if (win.classList.contains('is-maximized')) return;
+        win.classList.remove('is-tiled-left', 'is-tiled-right');
+        this.focusWindow(id);
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origX = parseFloat(win.style.getPropertyValue('--win-x')) || 0;
+        const origY = parseFloat(win.style.getPropertyValue('--win-y')) || 0;
+        win.classList.add('is-dragging');
+        handle.setPointerCapture(e.pointerId);
+
+        const onMove = (ev) => {
+          const ws = document.querySelector('[data-os-workspace]');
+          const wsRect = ws ? ws.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+          const maxX = Math.max(120, wsRect.width * 0.48);
+          const minY = -20;
+          const maxY = Math.max(80, wsRect.height - 90);
+          const nextX = Math.max(-maxX, Math.min(maxX, origX + (ev.clientX - startX)));
+          const nextY = Math.max(minY, Math.min(maxY, origY + (ev.clientY - startY)));
+          win.style.setProperty('--win-x', `${nextX.toFixed(1)}px`);
+          win.style.setProperty('--win-y', `${nextY.toFixed(1)}px`);
+        };
+
+        const onUp = () => {
+          win.classList.remove('is-dragging');
+          handle.removeEventListener('pointermove', onMove);
+          handle.removeEventListener('pointerup', onUp);
+          handle.removeEventListener('pointercancel', onUp);
+        };
+
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', onUp);
+        handle.addEventListener('pointercancel', onUp);
+      }, { signal: this.signal });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      const inInput = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
+      if (e.key === 'Escape' && !inInput && this.activeWindowId && !window.__commandPalette?.open && !window.__miniTerminal?.open && !window.__quickPeek?.open) {
+        this.closeWindow(this.activeWindowId);
+      } else if (e.key === '/' && !inInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        window.__miniTerminal?.show();
+      } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && !window.__commandPalette?.open && !window.__miniTerminal?.open) {
+        if (e.key === '0') this.showSurface();
+        else if (e.key === '1') this.openWindow('projects');
+        else if (e.key === '2') this.openWindow('about');
+        else if (e.key === '3') this.openWindow('contact');
+      }
+    }, { signal: this.signal });
+  }
+
+  initSpatialParallax() {
+    const desktop = document.querySelector('[data-os-desktop]');
+    const coordsEl = document.querySelector('[data-os-coords]');
+    if (!desktop || systemReducedMotion()) return;
+    const layers = Array.from(desktop.querySelectorAll('[data-os-parallax]'));
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let rafId = 0;
+
+    const tick = () => {
+      curX += (targetX - curX) * 0.08;
+      curY += (targetY - curY) * 0.08;
+      layers.forEach((el) => {
+        const factor = parseFloat(el.getAttribute('data-os-parallax')) || 0.5;
+        el.style.transform = `translate3d(${(curX * factor * 18).toFixed(2)}px, ${(curY * factor * 12).toFixed(2)}px, 0)`;
+      });
+      if (Math.abs(targetX - curX) > 0.002 || Math.abs(targetY - curY) > 0.002) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || this.isCompactViewport()) return;
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      targetX = (e.clientX / w - 0.5) * -1;
+      targetY = (e.clientY / h - 0.5) * -1;
+      if (coordsEl) {
+        coordsEl.textContent = `X:${String(Math.round(e.clientX)).padStart(4, '0')} Y:${String(Math.round(e.clientY)).padStart(4, '0')} ─┘`;
+      }
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }, { passive: true, signal: this.signal });
+
+    this.signal.addEventListener('abort', () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    });
+  }
+
+  initDockPrompt() {
+    const form = document.querySelector('[data-os-prompt]');
+    const input = document.getElementById('os-cli');
+    if (!form || !input) return;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = input.value.trim();
+      const cmd = raw.toLowerCase();
+      input.value = '';
+      if (!cmd) return;
+
+      if (cmd === 'projects' || cmd === 'projets' || cmd === 'sys' || cmd === '01' || cmd === 'ls') {
+        this.openWindow('projects');
+      } else if (cmd === 'about' || cmd === 'parcours' || cmd === 'log' || cmd === 'whoami' || cmd === '02') {
+        this.openWindow('about');
+      } else if (cmd === 'contact' || cmd === 'signal' || cmd === '03') {
+        this.openWindow('contact');
+      } else if (cmd === 'surface' || cmd === 'clear' || cmd === 'home' || cmd === '00') {
+        this.showSurface();
+      } else if (cmd === 'tile' || cmd === 'split') {
+        this.tileWindows();
+      } else if (cmd === 'feed' || cmd === 'koi') {
+        window.__oceanEngine?.scatterFood?.(undefined, undefined, 6);
+        showToast(uiStrings().toast?.foodScattered || 'Koi fed');
+      } else if (cmd === 'sh' || cmd === 'term' || cmd === 'terminal' || cmd === 'help') {
+        window.__miniTerminal?.show();
+      } else if (cmd === 'cv' || cmd === 'resume') {
+        const pdf = currentLocale() === 'fr' ? '/assets/cv/melih-cetinkaya-cv.pdf' : '/assets/cv/melih-cetinkaya-resume.pdf';
+        window.open(pdf, '_blank', 'noopener,noreferrer');
+      } else if (cmd.startsWith('theme ')) {
+        const t = cmd.slice(6).trim();
+        setPondTheme(t);
+      } else {
+        this.openWindow('projects');
+        if (window.__projectFilters) {
+          const { key, label } = window.__projectFilters.resolveFilterLabel(raw);
+          if (key) window.__projectFilters.filterSingleTech(key, label);
+        }
+      }
+      input.blur();
+    }, { signal: this.signal });
+  }
+
+  hydrateFromLocation() {
+    const params = new URLSearchParams(location.search);
+    const hash = (location.hash || '').replace(/^#/, '');
+    if (params.has('tech') || hash === 'projects') {
+      this.openWindow('projects');
+    } else if (hash === 'about') {
+      this.openWindow('about');
+    } else if (hash === 'contact') {
+      this.openWindow('contact');
+    }
+    this.syncChrome();
+  }
+
+  initSurfaceActions() {
+    document.querySelectorAll('[data-hero-action]').forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        (e) => {
+          const action = btn.getAttribute('data-hero-action');
+          if (window.__oceanEngine?.ripple) {
+            window.__oceanEngine.ripple(e.clientX, e.clientY);
+          }
+          if (action === 'feed') {
+            if (window.__oceanEngine?.scatterFood) {
+              window.__oceanEngine.scatterFood(undefined, undefined, 6);
+            }
+            const toastMsg = uiStrings().toast?.foodScattered;
+            if (toastMsg) showToast(toastMsg);
+          } else if (action === 'term') {
+            window.__miniTerminal?.show();
+          } else if (action === 'cmd') {
+            window.__commandPalette?.show();
+          }
+        },
+        { signal: this.signal }
+      );
+    });
+  }
+
+  initDispatchPresets() {
+    const presets = Array.from(document.querySelectorAll('[data-dispatch-preset]'));
+    if (!presets.length) return;
+    const reasonEl = document.getElementById('reason');
+    const messageEl = document.getElementById('message');
+
+    presets.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        (e) => {
+          const reasonVal = btn.getAttribute('data-dispatch-preset');
+          const draft = btn.getAttribute('data-dispatch-draft') || '';
+          presets.forEach((p) => p.classList.toggle('is-selected', p === btn));
+          if (reasonEl && reasonVal) {
+            reasonEl.value = reasonVal;
+            reasonEl.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          if (messageEl && draft) {
+            messageEl.value = draft;
+            messageEl.focus();
+            messageEl.setSelectionRange(draft.length, draft.length);
+          }
+          if (window.__oceanEngine?.ripple) {
+            window.__oceanEngine.ripple(e.clientX, e.clientY);
+          }
+        },
+        { signal: this.signal }
+      );
+    });
+  }
+
+  initLedgerDivider() {
+    const list = document.querySelector('.projects-list--editorial');
+    if (!list) return;
+
+    const isFr = currentLocale() === 'fr';
+    const divider = document.createElement('li');
+    divider.className = 'ledger-divider';
+    divider.setAttribute('aria-hidden', 'true');
+    divider.innerHTML = isFr
+      ? '<span>├─ 06..19 // REGISTRE &amp; LABS</span><span class="ledger-divider__meta">INDEX COMPLET · MONOSPACE</span>'
+      : '<span>├─ 06..19 // ARCHIVE &amp; LABS</span><span class="ledger-divider__meta">FULL INDEX · MONOSPACE</span>';
+
+    const banner = list.previousElementSibling?.classList.contains('register-banner')
+      ? list.previousElementSibling
+      : null;
+
+    let observer = null;
+    const observeOpts = { childList: true, attributes: true, subtree: true, attributeFilter: ['class'] };
+    const syncDivider = () => {
+      const isBentoMode = list.classList.contains('projects-list--bento');
+      const cards = Array.from(list.children).filter(
+        (el) => el.classList.contains('project-card') && !el.classList.contains('filtered-out')
+      );
+      const hasFeatured = cards.some((c) => c.getAttribute('data-featured') === 'true');
+      const firstArchive = cards.find((c) => c.getAttribute('data-featured') !== 'true');
+      const shouldShow = !!(isBentoMode && hasFeatured && firstArchive);
+
+      if (banner) {
+        const labelSpan = banner.querySelector('span:first-child');
+        const hintSpan = banner.querySelector('.register-banner__hint');
+        const filters = window.__projectFilters;
+        const hasFilters = !!(filters && filters.activeFilters && filters.activeFilters.size > 0);
+        const isChrono = !!(filters && filters.sortMode === 'chrono');
+        if (labelSpan) {
+          if (hasFilters) {
+            labelSpan.textContent = isFr
+              ? `┌─ ${cards.length} RÉSULTAT${cards.length > 1 ? 'S' : ''} // REGISTRE FILTRÉ`
+              : `┌─ ${cards.length} MATCH${cards.length === 1 ? '' : 'ES'} // FILTERED LEDGER`;
+          } else if (isChrono || !isBentoMode) {
+            labelSpan.textContent = isFr
+              ? `┌─ 01..${String(cards.length).padStart(2, '0')} // REGISTRE CHRONOLOGIQUE`
+              : `┌─ 01..${String(cards.length).padStart(2, '0')} // CHRONOLOGICAL LEDGER`;
+          } else {
+            labelSpan.textContent = isFr
+              ? '┌─ 01..05 // ÉTUDES DE CAS & ARCHITECTURES'
+              : '┌─ 01..05 // CASE STUDIES & ARCHITECTURES';
+          }
+        }
+        if (hintSpan) {
+          hintSpan.textContent = isBentoMode
+            ? (isFr ? 'SURVOLEZ POUR TEINTER LE BASSIN · CLIC POUR INSPECTER' : 'HOVER TO SHIFT THE POND · CLICK TO INSPECT')
+            : (isFr ? '★ SYSTÈME PHARE · TRI CHRONOLOGIQUE UNIFIÉ' : '★ FLAGSHIP SYSTEM · UNIFIED CHRONOLOGICAL LEDGER');
+        }
+      }
+
+      if (shouldShow && divider.parentNode === list && divider.nextElementSibling === firstArchive) {
+        return;
+      }
+      if (!shouldShow && divider.parentNode !== list) {
+        return;
+      }
+
+      if (observer) observer.disconnect();
+      if (shouldShow) {
+        list.insertBefore(divider, firstArchive);
+      } else if (divider.parentNode === list) {
+        divider.remove();
+      }
+      if (observer) {
+        observer.takeRecords();
+        observer.observe(list, observeOpts);
+      }
+    };
+
+    syncDivider();
+    observer = new MutationObserver(() => syncDivider());
+    observer.observe(list, observeOpts);
+    this.signal.addEventListener('abort', () => {
+      observer.disconnect();
+      if (divider.parentNode) divider.remove();
+    });
+  }
+}
+
+/**
+ * Overhauls ALL 22 project detail pages (/fr/projets/*.html & /en/projects/*.html)
+ * into a KOI-OS Split-Pane System Inspector with ASCII file-tree navigation,
+ * Tabbed vs Full Scroll modes, and contact-sheet gallery indices.
+ */
+class ProjectOsWorkspace {
+  constructor(signal) {
+    this.signal = signal;
+    const hero = document.querySelector('.project-hero');
+    const body = document.querySelector('.project-body');
+    const main = document.getElementById('main');
+    if (!hero || !body || !main || main.querySelector('.proj-os-shell')) return;
+
+    const isFr = currentLocale() === 'fr';
+    const slug = document.body.dataset.universe || (location.pathname.split('/').pop() || 'spec').replace('.html', '');
+    const homeHref = isFr ? '/fr/#projects' : '/en/#projects';
+    const surfaceHref = isFr ? '/fr/' : '/en/';
+    const blocks = Array.from(body.querySelectorAll(':scope > .project-block'));
+    if (!blocks.length) return;
+
+    document.querySelector('.site')?.classList.add('site--proj-os');
+
+    // Tag gallery figures with contact-sheet indices (IMG_01, IMG_02...) & eager-preload images on tab hover/view
+    body.querySelectorAll('.project-gallery figure').forEach((fig, idx) => {
+      fig.setAttribute('data-frame-idx', `IMG_${String(idx + 1).padStart(2, '0')}`);
+      const img = fig.querySelector('img');
+      if (img) img.loading = 'eager';
+    });
+
+    // Read exact FR/EN alternate links from existing header before hiding duplicate navbar
+    const frHref = document.querySelector('.header__lang a[data-set-lang="fr"]')?.getAttribute('href') || '/fr/';
+    const enHref = document.querySelector('.header__lang a[data-set-lang="en"]')?.getAttribute('href') || '/en/';
+
+    // Build OS Window Shell
+    const shell = document.createElement('div');
+    shell.className = 'proj-os-shell is-tabbed';
+
+    // Unified Single OS Window Titlebar (replaces duplicate legacy top navbar)
+    const bar = document.createElement('header');
+    bar.className = 'proj-os-bar';
+    bar.innerHTML = `
+      <div class="proj-os-bar__left">
+        <a class="os-win-btn proj-os-bar__back" href="${homeHref}" title="${isFr ? 'Retour aux projets' : 'Back to projects'}">[←] ${isFr ? '/projets' : '/projects'}</a>
+        <span class="proj-os-bar__sep" aria-hidden="true">/</span>
+        <span class="proj-os-bar__path"><strong>${slug}</strong>.spec</span>
+      </div>
+      <div class="proj-os-bar__right">
+        <button type="button" class="os-win-btn" data-proj-mode>${isFr ? '[≡] Vue complète' : '[≡] Full scroll'}</button>
+        <button type="button" class="os-win-btn" data-proj-term title="${isFr ? 'Terminal (`)' : 'Terminal (`)'}">&gt;_</button>
+        <button type="button" class="os-win-btn proj-os-bar__cmd" data-proj-cmd title="${isFr ? 'Palette (⌘K)' : 'Palette (⌘K)'}">⌘K</button>
+        <span class="proj-os-bar__lang" aria-label="${isFr ? 'Langue' : 'Language'}">
+          <a href="${frHref}" data-set-lang="fr"${isFr ? ' aria-current="true"' : ''}>FR</a>
+          <span aria-hidden="true">/</span>
+          <a href="${enHref}" data-set-lang="en"${!isFr ? ' aria-current="true"' : ''}>EN</a>
+        </span>
+        <a class="os-win-btn os-win-btn--close" href="${surfaceHref}" title="${isFr ? 'Retour à la surface' : 'Back to surface'}">[×]</a>
+      </div>
+    `;
+
+    // Split Body: Left Sidebar (Hero Info + File Tree) | Right Viewport (Blocks)
+    const split = document.createElement('div');
+    split.className = 'proj-os-split';
+
+    const sidebar = document.createElement('aside');
+    sidebar.className = 'proj-os-sidebar';
+    sidebar.setAttribute('aria-label', isFr ? 'Arborescence du projet' : 'Project file tree');
+
+    const titleEl = hero.querySelector('.project-hero__title');
+    const leadEl = hero.querySelector('.project-hero__lead');
+    const actionsEl = hero.querySelector('.hero__actions');
+    const techCount = body.querySelectorAll('.project-tech__item').length;
+
+    const metaHead = document.createElement('div');
+    metaHead.className = 'proj-os-meta';
+    metaHead.innerHTML = `
+      <div class="proj-os-meta__top">
+        <span class="proj-os-meta__tag">SPEC // ${String(techCount).padStart(2, '0')} TECH</span>
+        <span class="proj-os-meta__kanji" aria-hidden="true">構造</span>
+      </div>
+    `;
+    if (titleEl) metaHead.appendChild(titleEl);
+    if (leadEl) metaHead.appendChild(leadEl);
+    if (actionsEl) metaHead.appendChild(actionsEl);
+
+    const treeWrap = document.createElement('nav');
+    treeWrap.className = 'proj-os-tree';
+    treeWrap.setAttribute('aria-label', isFr ? 'Sections de la fiche' : 'Spec sections');
+
+    const treeLabel = document.createElement('div');
+    treeLabel.className = 'proj-os-tree__label';
+    treeLabel.textContent = isFr ? '┌─ FICHIERS // SECTIONS' : '┌─ FILES // SECTIONS';
+    treeWrap.appendChild(treeLabel);
+
+    const treeList = document.createElement('ul');
+    treeList.className = 'proj-os-tree__list';
+
+    const extMap = (heading) => {
+      const h = heading.toLowerCase();
+      if (h.includes('arch')) return 'arch.iso';
+      if (h.includes('galer') || h.includes('galler')) return 'gallery.dir';
+      if (h.includes('fonct') || h.includes('featur')) return 'features.log';
+      if (h.includes('tech')) return 'stack.json';
+      if (h.includes('action')) return 'actions.sh';
+      return 'overview.md';
+    };
+
+    const tabBtns = [];
+    blocks.forEach((block, idx) => {
+      const h2 = block.querySelector('h2');
+      const rawTitle = h2 ? h2.textContent.trim() : `Section ${idx + 1}`;
+      const fileSlug = `${String(idx + 1).padStart(2, '0')}_${extMap(rawTitle)}`;
+      block.setAttribute('data-proj-pane', String(idx));
+      if (idx === 0) block.classList.add('is-active-pane');
+
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `proj-os-tree__btn${idx === 0 ? ' is-active' : ''}`;
+      btn.innerHTML = `<span class="proj-os-tree__branch" aria-hidden="true">${idx === blocks.length - 1 ? '└─' : '├─'}</span><span class="proj-os-tree__file">${fileSlug}</span><span class="proj-os-tree__name">${rawTitle}</span>`;
+      btn.addEventListener('click', () => {
+        tabBtns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
+        blocks.forEach((blk, i) => {
+          const active = i === idx;
+          blk.classList.toggle('is-active-pane', active);
+          if (active) blk.classList.add('is-in', 'is-revealed');
+        });
+        if (!shell.classList.contains('is-tabbed')) {
+          block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          viewport.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      }, { signal: this.signal });
+
+      tabBtns.push(btn);
+      li.appendChild(btn);
+      treeList.appendChild(li);
+    });
+
+    treeWrap.appendChild(treeList);
+
+    const sideFoot = document.createElement('div');
+    sideFoot.className = 'proj-os-sidefoot';
+    sideFoot.innerHTML = `
+      <a class="proj-os-sidefoot__link" href="${surfaceHref}">[←] 00 Surface</a>
+      <button type="button" class="proj-os-sidefoot__link" data-proj-feed>[F] ${isFr ? 'Nourrir' : 'Feed'}</button>
+    `;
+
+    sidebar.append(metaHead, treeWrap, sideFoot);
+
+    const viewport = document.createElement('div');
+    viewport.className = 'proj-os-viewport';
+    viewport.appendChild(body);
+
+    split.append(sidebar, viewport);
+    shell.append(bar, split);
+
+    hero.replaceWith(shell);
+
+    const modeBtn = bar.querySelector('[data-proj-mode]');
+    if (modeBtn) {
+      modeBtn.addEventListener('click', () => {
+        const tabbed = shell.classList.toggle('is-tabbed');
+        modeBtn.textContent = tabbed
+          ? (isFr ? '[≡] Vue complète' : '[≡] Full scroll')
+          : (isFr ? '[⊞] Vue onglets' : '[⊞] Tabbed OS');
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      }, { signal: this.signal });
+    }
+
+    const termBtn = bar.querySelector('[data-proj-term]');
+    if (termBtn) {
+      termBtn.addEventListener('click', () => window.__miniTerminal?.show(), { signal: this.signal });
+    }
+
+    const cmdBtn = bar.querySelector('[data-proj-cmd]');
+    if (cmdBtn) {
+      cmdBtn.addEventListener('click', () => window.__commandPalette?.show(), { signal: this.signal });
+    }
+
+    bar.querySelectorAll('[data-set-lang]').forEach((a) => {
+      a.addEventListener('click', () => {
+        try {
+          localStorage.setItem('preferredLanguage', a.getAttribute('data-set-lang'));
+        } catch (e) {}
+      }, { signal: this.signal });
+    });
+
+    const feedBtn = sideFoot.querySelector('[data-proj-feed]');
+    if (feedBtn) {
+      feedBtn.addEventListener('click', () => {
+        window.__oceanEngine?.scatterFood?.(undefined, undefined, 6);
+        showToast(uiStrings().toast?.foodScattered || 'Koi fed');
+      }, { signal: this.signal });
+    }
+  }
+}
+
 function bootPage(options = {}) {
   if (window.__pageAbort) window.__pageAbort.abort();
   window.__pageAbort = new AbortController();
@@ -5750,7 +6044,6 @@ function bootPage(options = {}) {
   }
   new FeaturedOceanPreview(signal);
   new ProjectBuoyancy(signal);
-  new QuickPeekTriggers(signal);
   if (document.querySelector('.project-gallery')) {
     window.__gallerySpotlight = new GallerySpotlight();
   }
@@ -5761,6 +6054,8 @@ function bootPage(options = {}) {
   new ArchDiagram(signal);
   new ProjectFeatures(signal);
   new ProjectDiscussAction(signal);
+  new KoiOsDesktop(signal);
+  new ProjectOsWorkspace(signal);
   new ScrollReveal(signal);
 }
 
@@ -6089,6 +6384,94 @@ class SumiInkTransition {
   }
 }
 
+/**
+ * OS Spatial Mount Transition for HP ⇄ Project Inspector navigation.
+ * Keeps the live ASCII Koi Pond visible underneath while zooming/materializing
+ * windows with a brief ASCII mount HUD.
+ */
+class OsSpatialTransition {
+  constructor() {
+    if (window.__osTransition) return;
+    window.__osTransition = this;
+    this.el = document.createElement('div');
+    this.el.className = 'os-trans-hud';
+    this.el.setAttribute('aria-hidden', 'true');
+    this.el.hidden = true;
+    this.el.innerHTML = `
+      <div class="os-trans-hud__frame">
+        <span class="os-trans-hud__kanji">構造</span>
+        <span class="os-trans-hud__line" data-trans-line>MOUNTING // SPEC</span>
+        <span class="os-trans-hud__bar" aria-hidden="true"><span></span></span>
+      </div>
+    `;
+    document.body.appendChild(this.el);
+    this.kanjiEl = this.el.querySelector('.os-trans-hud__kanji');
+    this.lineEl = this.el.querySelector('[data-trans-line]');
+  }
+
+  enter(direction, targetPathname, targetHash = '') {
+    const slug = (targetPathname.split('/').pop() || 'surface').replace('.html', '');
+    const isToProject = direction === 'to-project';
+    const isFr = currentLocale() === 'fr';
+    if (this.kanjiEl) {
+      this.kanjiEl.textContent = isToProject ? '構造' : '水面';
+    }
+    if (this.lineEl) {
+      if (isToProject) {
+        this.lineEl.textContent = isFr
+          ? `OUVERTURE // /sys/projects/${slug}.spec`
+          : `MOUNTING // /sys/projects/${slug}.spec`;
+      } else {
+        const dest = targetHash === '#projects' ? '/sys/projects' : '/surface';
+        this.lineEl.textContent = isFr
+          ? `RETOUR // ${dest}`
+          : `RETURNING // ${dest}`;
+      }
+    }
+
+    document.documentElement.classList.remove('is-os-enter-project', 'is-os-enter-home');
+    document.documentElement.classList.add(isToProject ? 'is-os-leave-home' : 'is-os-leave-project');
+
+    this.el.hidden = false;
+    this.el.classList.remove('is-out');
+    void this.el.offsetWidth;
+    this.el.classList.add('is-in');
+
+    return new Promise((resolve) => window.setTimeout(resolve, 210));
+  }
+
+  reveal(direction) {
+    const isToProject = direction === 'to-project';
+    document.documentElement.classList.remove('is-os-leave-home', 'is-os-leave-project');
+    document.documentElement.classList.add(isToProject ? 'is-os-enter-project' : 'is-os-enter-home');
+
+    this.el.classList.remove('is-in');
+    this.el.classList.add('is-out');
+
+    return new Promise((resolve) => {
+      window.setTimeout(() => {
+        this.el.hidden = true;
+        this.el.classList.remove('is-out');
+        window.setTimeout(() => {
+          document.documentElement.classList.remove('is-os-enter-project', 'is-os-enter-home');
+        }, 260);
+        resolve();
+      }, 220);
+    });
+  }
+
+  abort() {
+    document.documentElement.classList.remove(
+      'is-os-leave-home',
+      'is-os-leave-project',
+      'is-os-enter-project',
+      'is-os-enter-home'
+    );
+    this.el.hidden = true;
+    this.el.classList.remove('is-in', 'is-out');
+  }
+}
+
 class SoftNav {
   constructor() {
     this.pending = false;
@@ -6280,16 +6663,16 @@ class SoftNav {
     }
     let skeletonTimer = 0;
     let shownSkeleton = false;
-    const ink = window.__sumiInk;
-    const useInkWave =
-      !!ink?.supported &&
-      !systemReducedMotion() &&
-      !document.documentElement.classList.contains('ocean-power-save');
-    let inkBloomPromise = null;
+    const osTrans = window.__osTransition;
+    const targetUrl = new URL(href, location.href);
+    const toProject = this.isProjectPath(targetUrl.pathname);
+    const fromProject = this.isProjectPath(location.pathname);
+    const direction = toProject ? 'to-project' : 'to-home';
+    const useOsSpatial = !!osTrans && !systemReducedMotion() && (toProject || fromProject);
+    let transPromise = null;
     try {
-      const targetUrl = new URL(href, location.href);
-      if (useInkWave) {
-        inkBloomPromise = ink.bloomIn(origin, window.__oceanCurrentPalette || readOceanPaletteFromCss());
+      if (useOsSpatial) {
+        transPromise = osTrans.enter(direction, targetUrl.pathname, targetUrl.hash);
       } else {
         skeletonTimer = window.setTimeout(() => {
           shownSkeleton = true;
@@ -6313,7 +6696,7 @@ class SoftNav {
       skeletonTimer = 0;
 
       if (!res.ok || !doc) {
-        if (useInkWave) ink.abort();
+        if (useOsSpatial) osTrans.abort();
         location.assign(href);
         return;
       }
@@ -6322,7 +6705,7 @@ class SoftNav {
       const curSite = document.querySelector('.site');
       const nextOcean = doc.querySelector('[data-ocean]');
       if (!nextSite || !curSite || !nextOcean) {
-        if (useInkWave) ink.abort();
+        if (useOsSpatial) osTrans.abort();
         location.assign(href);
         return;
       }
@@ -6366,11 +6749,10 @@ class SoftNav {
         }
       };
 
-      if (useInkWave && inkBloomPromise) {
-        await inkBloomPromise;
+      if (useOsSpatial && transPromise) {
+        await transPromise;
         commitSwap();
-        const nextPalette = readOceanPaletteFromCss();
-        await ink.dissolveOut(nextPalette);
+        await osTrans.reveal(direction);
       } else {
         const canViewTransition =
           !shownSkeleton &&
@@ -6407,7 +6789,7 @@ class SoftNav {
         }
       }
     } catch {
-      if (useInkWave) ink.abort();
+      if (useOsSpatial) osTrans.abort();
       location.assign(href);
     } finally {
       clearTimeout(skeletonTimer);
@@ -6421,9 +6803,8 @@ document.addEventListener('DOMContentLoaded', () => {
   getProjectsCatalog();
   new OceanBoot();
   bootPage();
-  new SumiInkTransition();
+  new OsSpatialTransition();
   new SoftNav();
   new CommandPalette();
   new MiniTerminal();
-  new QuickPeek();
 });
