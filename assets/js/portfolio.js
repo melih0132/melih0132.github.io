@@ -12,7 +12,11 @@ const I18N = {
       sortFeatured: 'Featured',
       sortChrono: 'Chronological',
       sortAriaLabel: 'Sort projects (Featured or Chronological)',
-      resultsCount: (n) => `${n} project${n === 1 ? '' : 's'}`
+      resultsCount: (n) => `${n} project${n === 1 ? '' : 's'}`,
+      indexBtn: (n) => `Index · ${n}`,
+      indexTitle: (n) => `Available stack · ${n} technologies`,
+      notFound: (q) => `“${q}” is not in this portfolio`,
+      closestHint: 'Try one of the available technologies:'
     },
     contactForm: {
       sending: 'Sending…',
@@ -161,7 +165,12 @@ const I18N = {
     archBlueprint: {
       hint: 'Hover a node to inspect · click to filter projects',
       hintTouch: 'Tap a node to inspect · tap again to filter',
-      filterCta: 'Filter →'
+      filterCta: 'Filter →',
+      modeAscii: 'ASCII',
+      mode3d: '3D Iso',
+      reset3d: 'Reset',
+      hint3d: 'Drag · orbit 3D · Hover · trace flows',
+      hint3dTouch: 'Drag · orbit · Tap a block · inspect'
     },
     projectPager: {
       prev: '← Previous project',
@@ -187,7 +196,11 @@ const I18N = {
       sortFeatured: 'Sélection',
       sortChrono: 'Chronologique',
       sortAriaLabel: 'Trier les projets (Sélection ou Chronologique)',
-      resultsCount: (n) => `${n} projet${n === 1 ? '' : 's'}`
+      resultsCount: (n) => `${n} projet${n === 1 ? '' : 's'}`,
+      indexBtn: (n) => `Index · ${n}`,
+      indexTitle: (n) => `Stack disponible · ${n} technologies`,
+      notFound: (q) => `« ${q} » n’est pas présent dans ce portfolio`,
+      closestHint: 'Technologies disponibles :'
     },
     contactForm: {
       sending: 'Envoi…',
@@ -311,7 +324,7 @@ const I18N = {
       feed: 'F · nourrir',
       pause: 'Espace · pause',
       paused: 'Espace · en pause',
-      term: '` · terminal',
+      term: '² · terminal',
       cmd: (key) => `${key} · commandes`
     },
     contactAside: {
@@ -336,7 +349,12 @@ const I18N = {
     archBlueprint: {
       hint: 'Survolez un nœud pour inspecter · cliquez pour filtrer les projets',
       hintTouch: 'Touchez un nœud pour inspecter · retouchez pour filtrer',
-      filterCta: 'Filtrer →'
+      filterCta: 'Filtrer →',
+      modeAscii: 'ASCII',
+      mode3d: '3D Iso',
+      reset3d: 'Réinit.',
+      hint3d: 'Glisser · pivoter 3D · Survoler · tracer les flux',
+      hint3dTouch: 'Glisser · pivoter · Toucher un bloc · inspecter'
     },
     projectPager: {
       prev: '← Projet précédent',
@@ -438,6 +456,10 @@ function setPondTheme(themeId, { animate = true, silent = false } = {}) {
     toPalette: targetPalette
   });
   syncPondThemeButtons();
+  const threePal = readThreeScenesPalette();
+  if (window.__arch3DInstances) {
+    window.__arch3DInstances.forEach((inst) => inst.setPalette?.(threePal));
+  }
   if (!silent) {
     const t = uiStrings().toast || {};
     const names = uiStrings().pondThemes || {};
@@ -900,6 +922,18 @@ class ProjectFilters {
     
     this.technologies = Array.from(technologies).sort();
     this.techMap = techMap; // Stocker le mapping pour l'affichage
+
+    // Compter le nombre de projets distincts par technologie (pour la jauge ASCII)
+    const projectCounts = new Map();
+    let maxProjects = 1;
+    this.technologies.forEach((tech) => {
+      const key = normalizeFilterKey(tech);
+      const count = this.getProjectsForTech(tech).projects.length;
+      projectCounts.set(key, count);
+      if (count > maxProjects) maxProjects = count;
+    });
+    this.techProjectCounts = projectCounts;
+    this.maxTechProjects = maxProjects;
   }
 
   createFilterSearchUi() {
@@ -932,6 +966,25 @@ class ProjectFilters {
     input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-expanded', 'false');
 
+    const indexBtn = document.createElement('button');
+    indexBtn.type = 'button';
+    indexBtn.className = 'projects-filters-search__index-btn';
+    indexBtn.setAttribute('aria-expanded', 'false');
+    const techTotal = (this.technologies || []).length;
+    indexBtn.textContent = typeof ui.indexBtn === 'function' ? ui.indexBtn(techTotal) : `Index · ${techTotal}`;
+    indexBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!list.hidden && !input.value.trim()) {
+        this.closeSearchSuggestions();
+      } else {
+        input.value = '';
+        this.refreshSearchSuggestions();
+        this.openSearchSuggestions();
+        input.focus();
+      }
+    });
+    this.searchIndexBtn = indexBtn;
+
     const listId = 'projects-filter-suggestions';
     const list = document.createElement('ul');
     list.id = listId;
@@ -941,6 +994,7 @@ class ProjectFilters {
     input.setAttribute('aria-controls', listId);
 
     inner.appendChild(input);
+    inner.appendChild(indexBtn);
     inner.appendChild(list);
     wrap.appendChild(inner);
 
@@ -1055,29 +1109,157 @@ class ProjectFilters {
     });
   }
 
+  levenshtein(a, b) {
+    const m = a.length;
+    const n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    let prev = new Uint16Array(n + 1);
+    let curr = new Uint16Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) {
+      curr[0] = i;
+      const ca = a.charCodeAt(i - 1);
+      for (let j = 1; j <= n; j++) {
+        const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+        curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      }
+      const tmp = prev;
+      prev = curr;
+      curr = tmp;
+    }
+    return prev[n];
+  }
+
+  getTechAliases(label, key) {
+    const base = `${label} ${key}`.toLowerCase();
+    const aliases = [];
+    if (base.includes('javascript')) aliases.push('js', 'ecmascript');
+    if (base.includes('typescript')) aliases.push('ts');
+    if (base.includes('python')) aliases.push('py');
+    if (base.includes('kubernetes')) aliases.push('k8s', 'kube');
+    if (base.includes('postgresql')) aliases.push('pg', 'postgres', 'psql');
+    if (base.includes('.net') || base.includes('c#')) aliases.push('dotnet', 'csharp', 'cs');
+    if (base.includes('entity framework')) aliases.push('ef', 'efcore', 'orm');
+    if (base.includes('tailwind')) aliases.push('tw', 'css');
+    if (base.includes('vue')) aliases.push('vuejs');
+    if (base.includes('next')) aliases.push('nextjs');
+    if (base.includes('node')) aliases.push('nodejs');
+    if (base.includes('express')) aliases.push('expressjs');
+    if (base.includes('openai') || base.includes('scikit')) aliases.push('ai', 'ia', 'ml', 'llm');
+    if (base.includes('docker')) aliases.push('container', 'conteneur');
+    if (base.includes('compose')) aliases.push('android', 'jetpack');
+    return aliases;
+  }
+
+  buildAsciiBar(count) {
+    const max = Math.max(1, this.maxTechProjects || 1);
+    const slots = 5;
+    const filled = Math.max(1, Math.min(slots, Math.round((count / max) * slots)));
+    return `${'█'.repeat(filled)}${'░'.repeat(slots - filled)}`;
+  }
+
   getSearchMatches(query) {
-    const q = (query || '').trim().toLowerCase();
-    const rows = [];
-    (this.technologies || []).forEach(tech => {
+    const rawQ = (query || '').trim();
+    const q = rawQ.toLowerCase();
+    const allRows = (this.technologies || []).map((tech) => {
       const display = this.techMap.get(tech) || tech;
-      const hay = `${display} ${tech}`.toLowerCase();
-      if (!q || hay.includes(q)) {
-        rows.push({
-          key: normalizeFilterKey(tech),
-          label: display
+      const key = normalizeFilterKey(tech);
+      const count = this.techProjectCounts?.get(key) || 1;
+      return { key, label: display, tech, count, aliases: this.getTechAliases(display, key) };
+    });
+
+    if (!q) {
+      allRows.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
+      return { matches: allRows, exactCount: allRows.length, notFound: false };
+    }
+
+    const scored = [];
+    allRows.forEach((row) => {
+      const lowLabel = row.label.toLowerCase();
+      const lowKey = row.key.toLowerCase();
+
+      const subIdx = lowLabel.indexOf(q);
+      if (subIdx !== -1) {
+        const indices = [];
+        for (let i = 0; i < q.length; i++) indices.push(subIdx + i);
+        scored.push({
+          ...row,
+          score: (subIdx === 0 ? 120 : 90) + row.count * 2,
+          indices,
+          approx: false
         });
+        return;
+      }
+
+      if (row.aliases.some((al) => al === q || al.startsWith(q))) {
+        scored.push({ ...row, score: 85 + row.count * 2, indices: [], approx: false });
+        return;
+      }
+
+      const fz = typeof scoreFuzzyMatch === 'function' ? scoreFuzzyMatch(row.label, q) : null;
+      if (fz && fz.score > 0 && q.length >= 2) {
+        scored.push({ ...row, score: 50 + fz.score, indices: fz.indices || [], approx: true });
+        return;
+      }
+
+      if (q.length >= 3) {
+        const maxDist = q.length >= 5 ? 2 : 1;
+        const targets = [lowLabel, lowKey, ...lowLabel.split(/[\s./-]+/).filter(Boolean)];
+        let bestDist = Infinity;
+        for (const t of targets) {
+          const d = this.levenshtein(q, t.slice(0, Math.max(q.length + 1, t.length)));
+          if (d < bestDist) bestDist = d;
+        }
+        if (bestDist <= maxDist) {
+          scored.push({ ...row, score: 35 - bestDist * 10 + row.count, indices: [], approx: true });
+        }
       }
     });
-    rows.sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
-    return rows;
+
+    if (scored.length > 0) {
+      scored.sort((a, b) => b.score - a.score || b.count - a.count || a.label.localeCompare(b.label));
+      return { matches: scored, exactCount: scored.length, notFound: false };
+    }
+
+    allRows.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
+    return { matches: allRows.slice(0, 6), exactCount: 0, notFound: true };
   }
 
   refreshSearchSuggestions() {
     if (!this.searchList || !this.searchInput) {
       return;
     }
-    const matches = this.getSearchMatches(this.searchInput.value);
+    const ui = uiStrings().projectFilterUi || {};
+    const rawQuery = this.searchInput.value.trim();
+    const { matches, notFound } = this.getSearchMatches(rawQuery);
     this.searchList.innerHTML = '';
+    this.searchWrap?.classList.toggle('is-not-found', notFound);
+
+    if (!rawQuery) {
+      const head = document.createElement('li');
+      head.className = 'projects-filters-search__head';
+      head.setAttribute('aria-hidden', 'true');
+      head.textContent =
+        typeof ui.indexTitle === 'function'
+          ? ui.indexTitle((this.technologies || []).length)
+          : `Stack · ${(this.technologies || []).length}`;
+      this.searchList.appendChild(head);
+    } else if (notFound) {
+      const empty = document.createElement('li');
+      empty.className = 'projects-filters-search__empty';
+      empty.setAttribute('role', 'status');
+      const msg = typeof ui.notFound === 'function' ? ui.notFound(rawQuery) : `“${rawQuery}” not found`;
+      empty.innerHTML = `<span class="projects-filters-search__empty-x" aria-hidden="true">✕</span><span>${msg}</span>`;
+      this.searchList.appendChild(empty);
+
+      const hint = document.createElement('li');
+      hint.className = 'projects-filters-search__head';
+      hint.setAttribute('aria-hidden', 'true');
+      hint.textContent = ui.closestHint || 'Available technologies:';
+      this.searchList.appendChild(hint);
+    }
+
     matches.forEach((m, i) => {
       const li = document.createElement('li');
       li.setAttribute('role', 'option');
@@ -1085,13 +1267,40 @@ class ProjectFilters {
       li.setAttribute('data-filter', m.key);
       li.setAttribute('data-label', m.label);
       li.id = `filter-suggest-${i}`;
-      li.textContent = m.label;
       if (this.activeFilters.has(m.key)) {
         li.classList.add('is-already-active');
       }
+
+      const left = document.createElement('span');
+      left.className = 'projects-filters-search__opt-name';
+      if (m.approx && !notFound) {
+        const approx = document.createElement('span');
+        approx.className = 'projects-filters-search__approx';
+        approx.textContent = '≈ ';
+        left.appendChild(approx);
+      }
+      if (m.indices && m.indices.length && typeof buildHighlightedLabel === 'function') {
+        left.appendChild(buildHighlightedLabel(m.label, m.indices));
+      } else {
+        left.appendChild(document.createTextNode(m.label));
+      }
+
+      const right = document.createElement('span');
+      right.className = 'projects-filters-search__opt-meta';
+      const bar = document.createElement('span');
+      bar.className = 'projects-filters-search__bar';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.textContent = this.buildAsciiBar(m.count);
+      const num = document.createElement('span');
+      num.className = 'projects-filters-search__num';
+      num.textContent = this.activeFilters.has(m.key) ? '✓' : String(m.count);
+      right.append(bar, num);
+
+      li.append(left, right);
       this.searchList.appendChild(li);
     });
-    this.searchHighlightIndex = matches.length ? 0 : -1;
+
+    this.searchHighlightIndex = !notFound && matches.length ? 0 : -1;
     const items = this.searchList.querySelectorAll('[role="option"]');
     this.highlightSearchOption(items);
   }
@@ -1103,6 +1312,7 @@ class ProjectFilters {
     });
     if (this.searchInput && this.searchHighlightIndex >= 0 && items[this.searchHighlightIndex]) {
       this.searchInput.setAttribute('aria-activedescendant', items[this.searchHighlightIndex].id);
+      items[this.searchHighlightIndex].scrollIntoView({ block: 'nearest' });
     } else if (this.searchInput) {
       this.searchInput.removeAttribute('aria-activedescendant');
     }
@@ -1117,6 +1327,7 @@ class ProjectFilters {
     }
     this.searchList.hidden = false;
     this.searchInput.setAttribute('aria-expanded', 'true');
+    if (this.searchIndexBtn) this.searchIndexBtn.setAttribute('aria-expanded', 'true');
   }
 
   closeSearchSuggestions() {
@@ -1126,6 +1337,8 @@ class ProjectFilters {
     this.searchList.hidden = true;
     this.searchInput.setAttribute('aria-expanded', 'false');
     this.searchInput.removeAttribute('aria-activedescendant');
+    if (this.searchIndexBtn) this.searchIndexBtn.setAttribute('aria-expanded', 'false');
+    this.searchWrap?.classList.remove('is-not-found');
     this.searchHighlightIndex = -1;
   }
 
@@ -4449,9 +4662,34 @@ class ArchDiagram {
     const box = document.createElement('div');
     box.className = 'arch-ascii-box';
 
+    const toolbar = document.createElement('div');
+    toolbar.className = 'arch-ascii__toolbar';
+    toolbar.innerHTML = `
+      <div class="arch-ascii__modes" role="tablist" aria-label="Architecture view">
+        <button type="button" class="arch-ascii__mode is-active" data-arch-mode="ascii" aria-selected="true">${ui.modeAscii || 'ASCII'}</button>
+        <button type="button" class="arch-ascii__mode" data-arch-mode="3d" aria-selected="false">${ui.mode3d || '3D Iso'}</button>
+      </div>
+      <div class="arch-ascii__3d-actions" data-arch-3d-actions hidden>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="in" aria-label="Zoom in">+</button>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="out" aria-label="Zoom out">−</button>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-reset>${ui.reset3d || 'Reset'}</button>
+      </div>
+    `;
+
     const wrap = document.createElement('div');
     wrap.className = 'arch-ascii__wrap';
     wrap.append(pre, preV);
+
+    const stage3d = document.createElement('div');
+    stage3d.className = 'arch-3d__stage';
+    stage3d.hidden = true;
+    stage3d.innerHTML = `
+      <span class="arch-3d__corner is-tl" aria-hidden="true">┌</span>
+      <span class="arch-3d__corner is-tr" aria-hidden="true">┐</span>
+      <span class="arch-3d__corner is-bl" aria-hidden="true">└</span>
+      <span class="arch-3d__corner is-br" aria-hidden="true">┘</span>
+      <span class="arch-3d__hint" aria-hidden="true">${(typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches ? ui.hint3dTouch : ui.hint3d) || 'Drag · orbit 3D'}</span>
+    `;
 
     const status = document.createElement('div');
     status.className = 'arch-ascii__status';
@@ -4477,7 +4715,7 @@ class ArchDiagram {
     };
     setDefaultStatus();
 
-    box.append(wrap, status);
+    box.append(toolbar, wrap, stage3d, status);
     diagram.insertBefore(box, diagram.firstChild);
     diagram.classList.add('is-ascii');
 
@@ -4537,6 +4775,89 @@ class ArchDiagram {
       },
       { signal }
     );
+
+    // Lazy-loaded Three.js 3D Isometric Architecture toggle
+    const modeBtns = Array.from(toolbar.querySelectorAll('[data-arch-mode]'));
+    const actions3d = toolbar.querySelector('[data-arch-3d-actions]');
+    const zoomInBtn = toolbar.querySelector('[data-arch-3d-zoom="in"]');
+    const zoomOutBtn = toolbar.querySelector('[data-arch-3d-zoom="out"]');
+    const reset3dBtn = toolbar.querySelector('[data-arch-3d-reset]');
+    let arch3dInstance = null;
+
+    const setArchMode = async (mode) => {
+      const is3d = mode === '3d';
+      wrap.hidden = is3d;
+      stage3d.hidden = !is3d;
+      if (actions3d) actions3d.hidden = !is3d;
+      modeBtns.forEach((b) => {
+        const active = b.getAttribute('data-arch-mode') === mode;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      if (!is3d || arch3dInstance) return;
+
+      const bundle = await loadThreeScenesBundle();
+      if (!bundle?.ArchDiagram3D || signal.aborted) return;
+
+      const nodes3d = [];
+      const edges3d = [];
+      const leftIdx = [];
+      leftNodes.forEach((n) => {
+        leftIdx.push(nodes3d.length);
+        nodes3d.push({ title: n.title, eyebrow: n.eyebrow, layer: n.layer, col: 0, ref: n });
+      });
+      const coreIdx = nodes3d.length;
+      nodes3d.push({ title: coreNode.title, eyebrow: coreNode.eyebrow, layer: coreNode.layer, col: 1, isCore: true, ref: coreNode });
+      const rightIdx = [];
+      rightNodes.forEach((n) => {
+        rightIdx.push(nodes3d.length);
+        nodes3d.push({ title: n.title, eyebrow: n.eyebrow, layer: n.layer, col: 2, ref: n });
+      });
+      leftIdx.forEach((from, i) => edges3d.push({ from, to: coreIdx, label: leftFlows[i] || '' }));
+      rightIdx.forEach((to, i) => edges3d.push({ from: coreIdx, to, label: rightFlows[i] || '' }));
+
+      try {
+        arch3dInstance = new bundle.ArchDiagram3D(stage3d, {
+          nodes: nodes3d,
+          edges: edges3d,
+          palette: readThreeScenesPalette(),
+          onHover: (n3d) => {
+            if (!n3d?.ref) clear();
+            else highlight(n3d.ref);
+          },
+          onSelect: (n3d) => {
+            if (n3d?.ref?.techs?.length) goFilter(n3d.ref.techs);
+          }
+        });
+        window.__arch3DInstances = window.__arch3DInstances || new Set();
+        window.__arch3DInstances.add(arch3dInstance);
+        stage3d.classList.add('is-ready');
+      } catch {
+        setArchMode('ascii');
+      }
+    };
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const m = btn.getAttribute('data-arch-mode');
+          if (m === 'ascii' || m === '3d') setArchMode(m);
+        },
+        { signal }
+      );
+    });
+    zoomInBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(-1.4), { signal });
+    zoomOutBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(1.4), { signal });
+    reset3dBtn?.addEventListener('click', () => arch3dInstance?.resetView(), { signal });
+
+    signal.addEventListener('abort', () => {
+      if (arch3dInstance) {
+        arch3dInstance.destroy();
+        window.__arch3DInstances?.delete(arch3dInstance);
+        arch3dInstance = null;
+      }
+    });
 
     nodeEls.forEach(({ btn, node }) => {
       btn.addEventListener(
@@ -4975,9 +5296,10 @@ class TerminalTrigger {
 
     const btn = document.querySelector('[data-term-trigger]');
     if (btn) {
+      const termKey = currentLocale() === 'fr' ? '²' : '`';
       btn.textContent = '>_';
-      btn.title = `${label} (\`)`;
-      btn.setAttribute('aria-label', `${label} (\`)`);
+      btn.title = `${label} (${termKey})`;
+      btn.setAttribute('aria-label', `${label} (${termKey})`);
       btn.addEventListener(
         'click',
         () => {
@@ -5360,6 +5682,33 @@ class MiniTerminal {
   }
 }
 
+function readThreeScenesPalette() {
+  const pal = window.__oceanCurrentPalette || readOceanPaletteFromCss();
+  return {
+    accent: pal.accents?.[0] || '#dc382a',
+    cream: pal.accents?.[1] || '#f0ece4',
+    gold: pal.accents?.[2] || '#d4a84b'
+  };
+}
+
+let threeScenesPromise = null;
+function loadThreeScenesBundle() {
+  if (typeof window.ArchDiagram3D === 'function') {
+    return Promise.resolve({ ArchDiagram3D: window.ArchDiagram3D });
+  }
+  if (threeScenesPromise) return threeScenesPromise;
+  threeScenesPromise = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = '/assets/js/three-scenes.min.js';
+    s.async = true;
+    s.onload = () =>
+      resolve(typeof window.ArchDiagram3D === 'function' ? { ArchDiagram3D: window.ArchDiagram3D } : null);
+    s.onerror = () => resolve(null);
+    document.head.appendChild(s);
+  });
+  return threeScenesPromise;
+}
+
 function bootPage(options = {}) {
   if (window.__pageAbort) window.__pageAbort.abort();
   window.__pageAbort = new AbortController();
@@ -5506,6 +5855,238 @@ function normalizePathname(pathname) {
   let p = (pathname || '/').replace(/\/index\.html$/i, '/');
   if (p === '/fr' || p === '/en') p += '/';
   return p || '/';
+}
+
+/**
+ * Full-screen WebGL Sumi-e Ink Wave transition shader for SoftNav.
+ * Lightweight raw WebGL (no Three.js needed), 0% GPU when idle.
+ */
+class SumiInkTransition {
+  constructor() {
+    if (window.__sumiInk) return;
+    window.__sumiInk = this;
+    this.supported = false;
+    this.raf = 0;
+    this.canvas = document.createElement('canvas');
+    this.canvas.className = 'sumi-ink-canvas';
+    this.canvas.setAttribute('aria-hidden', 'true');
+    this.canvas.hidden = true;
+    document.body.appendChild(this.canvas);
+
+    const gl =
+      this.canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true }) ||
+      this.canvas.getContext('experimental-webgl', { alpha: true, antialias: false, depth: false, stencil: false });
+    if (!gl) return;
+    this.gl = gl;
+
+    const vertSrc = `
+      attribute vec2 aPos;
+      varying vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+
+    const fragSrc = `
+      precision mediump float;
+      uniform vec2 uRes;
+      uniform vec2 uOrigin;
+      uniform float uProgress;
+      uniform float uTime;
+      uniform vec3 uAccent;
+      uniform vec3 uGold;
+      varying vec2 vUv;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.52;
+        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p = rot * p * 2.04 + vec2(1.7, 9.2);
+          a *= 0.48;
+        }
+        return v;
+      }
+
+      void main() {
+        vec2 uv = vUv;
+        float aspect = uRes.x / max(1.0, uRes.y);
+        vec2 p = (uv - uOrigin) * vec2(aspect, 1.0);
+        float d = length(p);
+
+        // Domain-warped organic Sumi-e fluid field
+        vec2 q = uv * vec2(aspect * 2.4, 2.4);
+        float n1 = fbm(q + vec2(uTime * 0.28, -uTime * 0.22));
+        float n2 = fbm(q * 1.65 + vec2(n1 * 2.1, -n1 * 1.6) + uTime * 0.18);
+        float warp = (n2 - 0.5) * 0.52;
+
+        // Subtle ASCII cell grain along the frontier
+        vec2 cell = floor(gl_FragCoord.xy / 6.0);
+        float grain = hash(cell + floor(uTime * 12.0)) * 0.08;
+
+        float maxR = length(vec2(aspect, 1.0)) + 0.45;
+        float inkMask = 0.0;
+        float rim = 0.0;
+
+        if (uProgress <= 1.0) {
+          float front = uProgress * maxR - d + warp;
+          inkMask = smoothstep(-0.02, 0.14, front);
+          rim = smoothstep(-0.07, 0.02, front) * (1.0 - smoothstep(0.02, 0.17, front));
+        } else {
+          float outP = uProgress - 1.0;
+          float front = outP * (maxR + 0.18) - d + warp * 1.15;
+          inkMask = 1.0 - smoothstep(-0.02, 0.16, front);
+          rim = smoothstep(-0.08, 0.02, front) * (1.0 - smoothstep(0.02, 0.19, front));
+        }
+
+        if (inkMask < 0.005 && rim < 0.005) discard;
+
+        // Rich obsidian Sumi-e ink with delicate internal calligraphy veins
+        float vein = smoothstep(0.58, 0.78, n2) * 0.12;
+        vec3 inkCol = vec3(0.016, 0.015, 0.02) + uGold * vein;
+        vec3 rimCol = mix(uGold, uAccent, smoothstep(0.35, 0.72, n1 + grain));
+
+        vec3 col = mix(inkCol, rimCol * 1.25, clamp(rim * 0.92, 0.0, 1.0));
+        float alpha = clamp(inkMask * 0.96 + rim * 0.78, 0.0, 1.0);
+        gl_FragColor = vec4(col * alpha, alpha);
+      }
+    `;
+
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    };
+
+    const vs = compile(gl.VERTEX_SHADER, vertSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
+    if (!vs || !fs) return;
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+
+    this.prog = prog;
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    this.uRes = gl.getUniformLocation(prog, 'uRes');
+    this.uOrigin = gl.getUniformLocation(prog, 'uOrigin');
+    this.uProgress = gl.getUniformLocation(prog, 'uProgress');
+    this.uTime = gl.getUniformLocation(prog, 'uTime');
+    this.uAccent = gl.getUniformLocation(prog, 'uAccent');
+    this.uGold = gl.getUniformLocation(prog, 'uGold');
+
+    this.originX = 0.5;
+    this.originY = 0.5;
+    this.accentRgb = [0.86, 0.22, 0.16];
+    this.goldRgb = [0.83, 0.66, 0.29];
+    this.startClock = performance.now();
+    this.supported = true;
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = Math.max(1, Math.round(window.innerWidth * dpr));
+    const h = Math.max(1, Math.round(window.innerHeight * dpr));
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
+    this.gl.viewport(0, 0, w, h);
+  }
+
+  setColors(palette) {
+    if (!palette) return;
+    const acc = parseCssHexToRgb(palette.accents?.[0], [220, 56, 42]);
+    const gld = parseCssHexToRgb(palette.accents?.[2], [212, 168, 75]);
+    this.accentRgb = [acc[0] / 255, acc[1] / 255, acc[2] / 255];
+    this.goldRgb = [gld[0] / 255, gld[1] / 255, gld[2] / 255];
+  }
+
+  draw(progress) {
+    const gl = this.gl;
+    gl.useProgram(this.prog);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(this.uRes, this.canvas.width, this.canvas.height);
+    gl.uniform2f(this.uOrigin, this.originX, this.originY);
+    gl.uniform1f(this.uProgress, progress);
+    gl.uniform1f(this.uTime, (performance.now() - this.startClock) / 1000);
+    gl.uniform3fv(this.uAccent, this.accentRgb);
+    gl.uniform3fv(this.uGold, this.goldRgb);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  animate(fromP, toP, duration) {
+    cancelAnimationFrame(this.raf);
+    return new Promise((resolve) => {
+      const start = performance.now();
+      const step = (now) => {
+        const raw = Math.min(1, (now - start) / duration);
+        const eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+        this.draw(fromP + (toP - fromP) * eased);
+        if (raw < 1) {
+          this.raf = requestAnimationFrame(step);
+        } else {
+          this.raf = 0;
+          resolve();
+        }
+      };
+      this.raf = requestAnimationFrame(step);
+    });
+  }
+
+  bloomIn(origin, palette) {
+    if (!this.supported) return Promise.resolve();
+    this.resize();
+    this.originX = typeof origin?.x === 'number' ? Math.max(0.05, Math.min(0.95, origin.x / Math.max(1, window.innerWidth))) : 0.5;
+    this.originY = typeof origin?.y === 'number' ? 1 - Math.max(0.05, Math.min(0.95, origin.y / Math.max(1, window.innerHeight))) : 0.5;
+    this.setColors(palette);
+    this.canvas.hidden = false;
+    return this.animate(0, 1, 310);
+  }
+
+  async dissolveOut(palette) {
+    if (!this.supported) return;
+    if (palette) this.setColors(palette);
+    await this.animate(1, 2, 410);
+    this.canvas.hidden = true;
+  }
+
+  abort() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.canvas.hidden = true;
+  }
 }
 
 class SoftNav {
@@ -5699,12 +6280,22 @@ class SoftNav {
     }
     let skeletonTimer = 0;
     let shownSkeleton = false;
+    const ink = window.__sumiInk;
+    const useInkWave =
+      !!ink?.supported &&
+      !systemReducedMotion() &&
+      !document.documentElement.classList.contains('ocean-power-save');
+    let inkBloomPromise = null;
     try {
       const targetUrl = new URL(href, location.href);
-      skeletonTimer = window.setTimeout(() => {
-        shownSkeleton = true;
-        this.showSkeleton(targetUrl.pathname);
-      }, 180);
+      if (useInkWave) {
+        inkBloomPromise = ink.bloomIn(origin, window.__oceanCurrentPalette || readOceanPaletteFromCss());
+      } else {
+        skeletonTimer = window.setTimeout(() => {
+          shownSkeleton = true;
+          this.showSkeleton(targetUrl.pathname);
+        }, 180);
+      }
 
       let fetchPath = targetUrl.pathname;
       let res = await fetch(fetchPath, { headers: { Accept: 'text/html' }, credentials: 'same-origin' });
@@ -5722,6 +6313,7 @@ class SoftNav {
       skeletonTimer = 0;
 
       if (!res.ok || !doc) {
+        if (useInkWave) ink.abort();
         location.assign(href);
         return;
       }
@@ -5730,6 +6322,7 @@ class SoftNav {
       const curSite = document.querySelector('.site');
       const nextOcean = doc.querySelector('[data-ocean]');
       if (!nextSite || !curSite || !nextOcean) {
+        if (useInkWave) ink.abort();
         location.assign(href);
         return;
       }
@@ -5773,40 +6366,48 @@ class SoftNav {
         }
       };
 
-      const canViewTransition =
-        !shownSkeleton &&
-        !systemReducedMotion() &&
-        typeof document.startViewTransition === 'function';
-
-      if (canViewTransition) {
-        document.documentElement.classList.add('is-vt');
-        try {
-          const vt = document.startViewTransition(() => {
-            commitSwap();
-          });
-          await vt.updateCallbackDone.catch(() => {});
-          vt.finished.finally(() => {
-            document.documentElement.classList.remove('is-vt');
-          });
-        } catch {
-          document.documentElement.classList.remove('is-vt');
-          commitSwap();
-        }
-      } else {
+      if (useInkWave && inkBloomPromise) {
+        await inkBloomPromise;
         commitSwap();
-        if (!systemReducedMotion()) {
-          const nextMain = document.querySelector('.site main');
-          if (nextMain) {
-            nextMain.classList.add('is-page-enter');
-            nextMain.addEventListener(
-              'animationend',
-              () => nextMain.classList.remove('is-page-enter'),
-              { once: true }
-            );
+        const nextPalette = readOceanPaletteFromCss();
+        await ink.dissolveOut(nextPalette);
+      } else {
+        const canViewTransition =
+          !shownSkeleton &&
+          !systemReducedMotion() &&
+          typeof document.startViewTransition === 'function';
+
+        if (canViewTransition) {
+          document.documentElement.classList.add('is-vt');
+          try {
+            const vt = document.startViewTransition(() => {
+              commitSwap();
+            });
+            await vt.updateCallbackDone.catch(() => {});
+            vt.finished.finally(() => {
+              document.documentElement.classList.remove('is-vt');
+            });
+          } catch {
+            document.documentElement.classList.remove('is-vt');
+            commitSwap();
+          }
+        } else {
+          commitSwap();
+          if (!systemReducedMotion()) {
+            const nextMain = document.querySelector('.site main');
+            if (nextMain) {
+              nextMain.classList.add('is-page-enter');
+              nextMain.addEventListener(
+                'animationend',
+                () => nextMain.classList.remove('is-page-enter'),
+                { once: true }
+              );
+            }
           }
         }
       }
     } catch {
+      if (useInkWave) ink.abort();
       location.assign(href);
     } finally {
       clearTimeout(skeletonTimer);
@@ -5820,6 +6421,7 @@ document.addEventListener('DOMContentLoaded', () => {
   getProjectsCatalog();
   new OceanBoot();
   bootPage();
+  new SumiInkTransition();
   new SoftNav();
   new CommandPalette();
   new MiniTerminal();
