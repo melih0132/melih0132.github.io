@@ -38,11 +38,22 @@ export class OceanEngine {
   private powerSave = false;
   /** Adaptation: temporary freeze for reading (keeps current frame). */
   private paused = false;
-  /** Adaptation: long-press lure tracking on empty ocean areas. */
+  /** Adaptation: long-press lure & drag-current tracking on empty ocean areas. */
   private holdTimer = 0;
   private holdX = 0;
   private holdY = 0;
   private holdFired = false;
+  private pointerDownActive = false;
+  private isDragging = false;
+  private lastDragX = 0;
+  private lastDragY = 0;
+  private lastDragAt = 0;
+  /** Adaptation: touch double-tap tracking to scatter food with subtle haptic feedback. */
+  private lastTapAt = 0;
+  private lastTapX = 0;
+  private lastTapY = 0;
+  /** Adaptation: feed mode lets visitors click/drag to sow golden food pellets. */
+  private feedMode = false;
   /** Adaptation: last window.scrollY for scroll-driven water current. */
   private lastScrollY = typeof window !== "undefined" ? window.scrollY : 0;
 
@@ -244,6 +255,24 @@ export class OceanEngine {
     this.world.dropLure(x, y);
   }
 
+  /** Adaptation: scatter a cluster of golden food pellets across the pond. */
+  scatterFood(x?: number, y?: number, count = 5) {
+    if (this.disposed || this.isStill() || this.paused) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const rx = typeof x === "number" ? x - rect.left : this.world.pointer.active ? this.world.pointer.x : rect.width * 0.5;
+    const ry = typeof y === "number" ? y - rect.top : this.world.pointer.active ? this.world.pointer.y : rect.height * 0.48;
+    this.world.scatterFood(rx, ry, count);
+  }
+
+  /** Adaptation: toggle feed mode (click/drag sows golden pellets). */
+  setFeedMode(enabled: boolean) {
+    this.feedMode = !!enabled;
+  }
+
+  isFeedMode(): boolean {
+    return this.feedMode;
+  }
+
   /** Adaptation: trigger a gentle water ripple from UI transitions (page nav, sort/filter). */
   ripple(x?: number, y?: number) {
     if (this.disposed || this.isStill() || this.paused) return;
@@ -258,7 +287,7 @@ export class OceanEngine {
   private isInteractiveUiTarget(target: EventTarget | null): boolean {
     if (!(target instanceof Element)) return false;
     return !!target.closest(
-      'a, button, input, select, textarea, label, [role="button"], .header, .project-card, .contact-panel, .contact-aside, .cmd-palette, .quick-peek, .spotlight, .arch-diagram'
+      'a, button, input, select, textarea, label, [role="button"], .header, .project-card, .contact-panel, .contact-aside, .cmd-palette, .mini-term, .quick-peek, .spotlight, .arch-diagram'
     );
   }
 
@@ -268,16 +297,51 @@ export class OceanEngine {
       this.holdTimer = 0;
     }
     this.holdFired = false;
+    this.pointerDownActive = false;
+    this.isDragging = false;
   };
 
   private onPointerMove = (e: PointerEvent) => {
     const { x, y, inside } = this.toLocal(e);
     const p = this.world.pointer;
     const active = inside && e.pointerType !== "touch";
+    if (Math.hypot(x - p.x, y - p.y) > 3) {
+      this.world.pointerIdle = 0;
+    }
     p.x = x;
     p.y = y;
     p.active = active;
-    if (this.holdTimer && Math.hypot(x - this.holdX, y - this.holdY) > 16) {
+
+    if (this.pointerDownActive && inside && !this.isStill() && !this.paused) {
+      const moved = Math.hypot(x - this.holdX, y - this.holdY);
+      if (moved > 10) {
+        if (this.holdTimer) {
+          window.clearTimeout(this.holdTimer);
+          this.holdTimer = 0;
+        }
+        this.isDragging = true;
+      }
+      if (this.isDragging) {
+        const now = performance.now();
+        const dtMs = now - this.lastDragAt;
+        if (this.feedMode) {
+          if (dtMs >= 165 && Math.hypot(x - this.lastDragX, y - this.lastDragY) > 22) {
+            this.world.dropLure(x, y);
+            this.lastDragX = x;
+            this.lastDragY = y;
+            this.lastDragAt = now;
+          }
+        } else if (dtMs >= 28) {
+          const dt = Math.max(0.016, dtMs / 1000);
+          const vx = (x - this.lastDragX) / dt;
+          const vy = (y - this.lastDragY) / dt;
+          this.world.addCurrent(x, y, vx, vy);
+          this.lastDragX = x;
+          this.lastDragY = y;
+          this.lastDragAt = now;
+        }
+      }
+    } else if (this.holdTimer && Math.hypot(x - this.holdX, y - this.holdY) > 16) {
       this.clearHold();
     }
   };
@@ -287,17 +351,28 @@ export class OceanEngine {
     const { x, y, inside } = this.toLocal(e);
     if (!inside || this.isStill() || this.paused) return;
     this.clearHold();
+    this.world.pointerIdle = 0;
     if (this.isInteractiveUiTarget(e.target)) {
       this.world.splash(x, y);
       return;
     }
+    this.pointerDownActive = true;
+    this.isDragging = false;
     this.holdX = x;
     this.holdY = y;
+    this.lastDragX = x;
+    this.lastDragY = y;
+    this.lastDragAt = performance.now();
+    if (this.feedMode) {
+      this.world.dropLure(x, y);
+      return;
+    }
     this.holdTimer = window.setTimeout(() => {
       this.holdTimer = 0;
       this.holdFired = true;
       if (!this.disposed && !this.isStill() && !this.paused) {
         this.world.dropLure(this.holdX, this.holdY);
+        if (e.pointerType === "touch") navigator.vibrate?.(10);
       }
     }, 260);
   };
@@ -305,11 +380,31 @@ export class OceanEngine {
   private onPointerUp = (e: PointerEvent) => {
     const hadPending = !!this.holdTimer;
     const fired = this.holdFired;
+    const dragged = this.isDragging;
     this.clearHold();
-    if (fired || !hadPending) return;
+    if (fired || dragged || !hadPending || this.feedMode) return;
     const { x, y, inside } = this.toLocal(e);
     if (inside && !this.isStill() && !this.paused) {
-      this.world.splash(x, y);
+      if (e.pointerType === "touch") {
+        const now = performance.now();
+        if (now - this.lastTapAt <= 340 && Math.hypot(x - this.lastTapX, y - this.lastTapY) <= 44) {
+          this.lastTapAt = 0;
+          this.world.scatterFood(x, y, 5);
+          navigator.vibrate?.(12);
+          window.dispatchEvent(new CustomEvent("ocean:touch-feed", { detail: { x, y } }));
+          return;
+        }
+        this.lastTapAt = now;
+        this.lastTapX = x;
+        this.lastTapY = y;
+      }
+      const inspected = this.world.inspectKoiAt(x, y);
+      if (inspected) {
+        if (e.pointerType === "touch") navigator.vibrate?.(8);
+        window.dispatchEvent(new CustomEvent("ocean:koi-inspect", { detail: inspected }));
+      } else {
+        this.world.splash(x, y);
+      }
     }
   };
 

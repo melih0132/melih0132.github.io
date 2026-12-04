@@ -344,6 +344,7 @@ textarea {
 }
 
 .header__cmd-trigger,
+.header__term-trigger,
 .header__ocean-power {
   background: none;
   border: 1px solid var(--line);
@@ -358,6 +359,7 @@ textarea {
 }
 
 .header__cmd-trigger:active,
+.header__term-trigger:active,
 .header__ocean-power:active {
   transform: scale(0.97);
 }
@@ -370,12 +372,15 @@ textarea {
   margin-left: auto;
 }
 
-.header__cmd-trigger ~ .header__ocean-power {
+.header__cmd-trigger ~ .header__ocean-power,
+.header__term-trigger ~ .header__ocean-power {
   margin-left: 0;
 }
 
 .header__cmd-trigger:hover,
 .header__cmd-trigger:focus-visible,
+.header__term-trigger:hover,
+.header__term-trigger:focus-visible,
 .header__ocean-power:hover,
 .header__ocean-power[aria-pressed="true"] {
   color: var(--accent);
@@ -415,15 +420,26 @@ textarea {
   display: none;
 }
 
-@media (max-width: 64em) {
-  .header__links,
-  .header__lang,
-  .header__cmd-trigger {
-    display: none;
+@media (max-width: 64em), (hover: none), (pointer: coarse) {
+  .header__cmd-trigger,
+  .header__term-trigger,
+  .header__panel-cmd,
+  .header__panel-term,
+  .cmd-palette,
+  .mini-term {
+    display: none !important;
   }
 
-  .header__cmd-trigger ~ .header__ocean-power {
+  .header__cmd-trigger ~ .header__ocean-power,
+  .header__term-trigger ~ .header__ocean-power {
     margin-left: auto;
+  }
+}
+
+@media (max-width: 64em) {
+  .header__links,
+  .header__lang {
+    display: none;
   }
 
   .header__toggle {
@@ -517,6 +533,37 @@ textarea {
     color: var(--accent);
     border-color: var(--accent);
     outline: none;
+  }
+
+  .header__panel-theme {
+    margin-top: 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 0.45rem 0.7rem;
+    font-family: var(--font);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .header__panel-theme:hover,
+  .header__panel-theme:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  .header__panel-theme-dot {
+    width: 0.48rem;
+    height: 0.48rem;
+    border-radius: 50%;
+    flex-shrink: 0;
   }
 
   .header__panel .header__lang {
@@ -3912,4 +3959,205 @@ html.is-soft-nav .header {
   --accent: var(--koi-kin);
   --muted: #988068;
   --ink: #ebe0d0;
+}
+
+/* Feed mode cursor cue on pond */
+html.ocean-feed-mode .ocean {
+  cursor: crosshair;
+}
+
+/* Interactive Mini-Terminal drawer */
+.mini-term {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  width: min(46rem, calc(100vw - 2rem));
+  z-index: 60;
+  background: var(--scrim-strong, rgba(6, 6, 8, 0.92));
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72);
+  font-family: var(--font);
+  color: var(--ink);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  animation: miniTermIn 0.22s var(--ease-out-expo, ease-out);
+}
+
+.mini-term[hidden] {
+  display: none;
+}
+
+@keyframes miniTermIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.mini-term__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mini-term__title {
+  color: var(--ink);
+}
+
+.mini-term__head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mini-term__hint {
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+.mini-term__close {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.1rem 0.35rem;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.mini-term__close:hover,
+.mini-term__close:focus-visible {
+  color: var(--accent);
+  border-color: var(--line);
+  outline: none;
+}
+
+.mini-term__log {
+  max-height: min(17rem, 42svh);
+  overflow-y: auto;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.mini-term__line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mini-term__line.is-cmd {
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.mini-term__line.is-muted {
+  color: var(--muted);
+}
+
+.mini-term__line.is-accent {
+  color: var(--accent);
+}
+
+.mini-term__line.is-gold {
+  color: var(--koi-kin, #d4a84b);
+}
+
+.mini-term__row {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 11rem) 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.mini-term__key {
+  color: var(--accent);
+}
+
+.mini-term__link {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(212, 168, 75, 0.45);
+  justify-self: start;
+}
+
+.mini-term__link:hover,
+.mini-term__link:focus-visible {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  outline: none;
+}
+
+.mini-term__val {
+  color: var(--ink);
+  opacity: 0.88;
+}
+
+.mini-term__form {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.mini-term__prompt {
+  color: var(--koi-kin, #d4a84b);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.mini-term__input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.mini-term__input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+@media (max-width: 40em) {
+  .mini-term {
+    bottom: 0.65rem;
+    width: calc(100vw - 1.3rem);
+  }
+
+  .mini-term__hint {
+    display: none;
+  }
+
+  .mini-term__row {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-term {
+    animation: none;
+  }
 }

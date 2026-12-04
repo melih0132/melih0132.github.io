@@ -59,6 +59,11 @@ const I18N = {
       oceanOff: 'Disable reduced ocean',
       oceanPause: 'Pause ocean',
       oceanResume: 'Resume ocean',
+      feedPond: 'Scatter food for koi',
+      feedModeOn: 'Enable feed mode (F)',
+      feedModeOff: 'Disable feed mode (F)',
+      openTerminal: 'Open mini-terminal',
+      pondThemes: 'Pond ambiance',
       footNav: '↑↓ navigate · ↵ open · Esc close'
     },
     projectToc: {
@@ -71,13 +76,67 @@ const I18N = {
       oceanReducedOn: 'Reduced ocean enabled',
       oceanReducedOff: 'Full ocean enabled',
       emailCopied: 'Email copied · m.ctk3201@gmail.com',
-      filterApplied: (tech) => `Filter active: ${tech}`
+      filterApplied: (tech) => `Filter active: ${tech}`,
+      feedModeOn: 'Feed mode active · click or drag on pond · F to exit',
+      feedModeOff: 'Feed mode disabled',
+      foodScattered: 'Golden pellets scattered across the pond',
+      themeApplied: (name) => `Pond ambiance: ${name}`,
+      koiInspect: (variety, depthPct, eaten) =>
+        `${variety} · depth ${depthPct}%${eaten > 0 ? ` · ${eaten} caught` : ''}`
+    },
+    pondThemes: {
+      ink: 'Night Ink',
+      momiji: 'Autumn Momiji',
+      dawn: 'Golden Dawn',
+      mist: 'Blue Mist'
+    },
+    koiVarieties: {
+      kohaku: 'Kohaku (cream & vermillion)',
+      showa: 'Showa (ink, cream & red)',
+      ogon: 'Ogon (metallic gold)'
+    },
+    terminal: {
+      triggerLabel: 'Mini-terminal',
+      dialogLabel: 'Interactive portfolio terminal',
+      placeholder: 'Type a command (help, whoami, projects, feed, theme)…',
+      welcome: 'melih@pond · type "help" for available commands · Tab to autocomplete · Esc to close',
+      unknown: (cmd) => `Command not found: ${cmd}. Type "help".`,
+      helpTitle: 'Available commands:',
+      helpLines: [
+        ['help', 'List available commands'],
+        ['whoami', 'About Melih Cetinkaya'],
+        ['projects', 'List portfolio projects'],
+        ['open <id>', 'Open a project page'],
+        ['stack [tech]', 'List skills or filter projects by tech'],
+        ['cv', 'Open resume PDF'],
+        ['contact', 'Copy email & jump to contact'],
+        ['feed', 'Scatter golden pellets for the koi'],
+        ['theme [id]', 'Switch pond ambiance (ink, momiji, dawn, mist)'],
+        ['pause', 'Pause / resume the koi pond'],
+        ['clear', 'Clear terminal output'],
+        ['exit', 'Close terminal']
+      ],
+      whoamiLines: [
+        'Melih Cetinkaya — Full-stack & distributed systems developer',
+        'Master MIASHS · Grenoble, France',
+        'Seeking a 1-year apprenticeship (Fall 2027) in software engineering & application architecture.',
+        'GitHub: github.com/melih0132 · LinkedIn: linkedin.com/in/melih-ctk'
+      ],
+      cvOpening: 'Opening resume (PDF)…',
+      contactLine: 'Email copied: m.ctk3201@gmail.com · scrolling to #contact',
+      feedDone: 'Scattered golden pellets into the pond.',
+      themeUsage: 'Available themes: ink, momiji, dawn, mist (e.g. "theme momiji")',
+      projectNotFound: (q) => `No project matching "${q}". Try "projects".`,
+      openingProject: (title) => `Opening ${title}…`,
+      filteringTech: (tech) => `Filtering projects by ${tech}…`
     },
     heroHint: {
       ripple: 'Click · ripple',
-      lure: 'Hold · attract koi',
+      drag: 'Drag · current',
+      feed: 'F · feed koi',
       pause: 'Space · pause',
       paused: 'Space · paused',
+      term: '` · terminal',
       cmd: (key) => `${key} · commands`
     },
     contactAside: {
@@ -175,6 +234,11 @@ const I18N = {
       oceanOff: 'Désactiver l’océan réduit',
       oceanPause: 'Mettre l’océan en pause',
       oceanResume: 'Reprendre l’océan',
+      feedPond: 'Nourrir les koïs',
+      feedModeOn: 'Activer le mode nourrir (F)',
+      feedModeOff: 'Quitter le mode nourrir (F)',
+      openTerminal: 'Ouvrir le mini-terminal',
+      pondThemes: 'Ambiance de l’étang',
       footNav: '↑↓ naviguer · ↵ ouvrir · Esc fermer'
     },
     projectToc: {
@@ -187,13 +251,67 @@ const I18N = {
       oceanReducedOn: 'Mode océan réduit activé',
       oceanReducedOff: 'Océan complet activé',
       emailCopied: 'Email copié · m.ctk3201@gmail.com',
-      filterApplied: (tech) => `Filtre actif : ${tech}`
+      filterApplied: (tech) => `Filtre actif : ${tech}`,
+      feedModeOn: 'Mode nourrir actif · cliquez ou glissez sur l’étang · F pour quitter',
+      feedModeOff: 'Mode nourrir désactivé',
+      foodScattered: 'Pétales dorés semés dans l’étang',
+      themeApplied: (name) => `Ambiance de l’étang : ${name}`,
+      koiInspect: (variety, depthPct, eaten) =>
+        `${variety} · profondeur ${depthPct}%${eaten > 0 ? ` · ${eaten} prise${eaten > 1 ? 's' : ''}` : ''}`
+    },
+    pondThemes: {
+      ink: 'Encre nocturne',
+      momiji: 'Automne Momiji',
+      dawn: 'Aube dorée',
+      mist: 'Brume bleue'
+    },
+    koiVarieties: {
+      kohaku: 'Kohaku (crème & vermillon)',
+      showa: 'Showa (encre, crème & rouge)',
+      ogon: 'Ogon (or métallique)'
+    },
+    terminal: {
+      triggerLabel: 'Mini-terminal',
+      dialogLabel: 'Terminal interactif du portfolio',
+      placeholder: 'Tapez une commande (help, whoami, projects, feed, theme)…',
+      welcome: 'melih@pond · tapez « help » pour la liste des commandes · Tab pour compléter · Esc pour fermer',
+      unknown: (cmd) => `Commande inconnue : ${cmd}. Tapez « help ».`,
+      helpTitle: 'Commandes disponibles :',
+      helpLines: [
+        ['help', 'Afficher la liste des commandes'],
+        ['whoami', 'Présentation de Melih Cetinkaya'],
+        ['projects', 'Lister les projets du portfolio'],
+        ['open <id>', 'Ouvrir une étude de cas'],
+        ['stack [tech]', 'Lister la stack ou filtrer les projets'],
+        ['cv', 'Ouvrir le CV (PDF)'],
+        ['contact', 'Copier l’email & aller vers #contact'],
+        ['feed', 'Semer des pétales dorés pour les koïs'],
+        ['theme [id]', 'Changer l’ambiance (ink, momiji, dawn, mist)'],
+        ['pause', 'Mettre en pause / relancer l’étang'],
+        ['clear', 'Effacer le terminal'],
+        ['exit', 'Fermer le terminal']
+      ],
+      whoamiLines: [
+        'Melih Cetinkaya — Développeur full stack & architectures distribuées',
+        'Master MIASHS · Grenoble, France',
+        'Recherche une alternance d’un an (rentrée 2027) en ingénierie logicielle et architecture applicative.',
+        'GitHub : github.com/melih0132 · LinkedIn : linkedin.com/in/melih-ctk'
+      ],
+      cvOpening: 'Ouverture du CV (PDF)…',
+      contactLine: 'Email copié : m.ctk3201@gmail.com · défilement vers #contact',
+      feedDone: 'Pétales dorés semés dans l’étang.',
+      themeUsage: 'Ambiances disponibles : ink, momiji, dawn, mist (ex. « theme momiji »)',
+      projectNotFound: (q) => `Aucun projet correspondant à « ${q} ». Essayez « projects ».`,
+      openingProject: (title) => `Ouverture de ${title}…`,
+      filteringTech: (tech) => `Filtrage des projets par ${tech}…`
     },
     heroHint: {
       ripple: 'Clic · onde',
-      lure: 'Maintenir · attirer',
+      drag: 'Glisser · courant',
+      feed: 'F · nourrir',
       pause: 'Espace · pause',
       paused: 'Espace · en pause',
+      term: '` · terminal',
       cmd: (key) => `${key} · commandes`
     },
     contactAside: {
@@ -258,6 +376,124 @@ const CONFIG = {
 };
 
 const OCEAN_POWER_KEY = 'ocean-power-save';
+const OCEAN_THEME_KEY = 'ocean-pond-theme';
+
+const POND_THEMES = {
+  ink: null, // default CSS variables
+  momiji: {
+    accents: ['#d93829', '#f2e4cf', '#d69f3a', '#e86a2c'],
+    bubbleRgb: [224, 186, 138],
+    koiRgb: [
+      [217, 56, 41],
+      [242, 228, 207],
+      [40, 28, 30],
+      [232, 106, 44],
+      [214, 159, 58]
+    ]
+  },
+  dawn: {
+    accents: ['#e07a5f', '#f6eee0', '#e9c46a', '#f2a65a'],
+    bubbleRgb: [238, 214, 174],
+    koiRgb: [
+      [224, 122, 95],
+      [246, 238, 224],
+      [48, 38, 44],
+      [242, 166, 90],
+      [233, 196, 106]
+    ]
+  },
+  mist: {
+    accents: ['#64a6bd', '#e4edf2', '#90c2e7', '#c5b88a'],
+    bubbleRgb: [182, 208, 224],
+    koiRgb: [
+      [100, 166, 189],
+      [228, 237, 242],
+      [28, 38, 48],
+      [144, 194, 231],
+      [197, 184, 138]
+    ]
+  }
+};
+
+function readPondThemePref() {
+  try {
+    const id = localStorage.getItem(OCEAN_THEME_KEY) || 'ink';
+    return Object.prototype.hasOwnProperty.call(POND_THEMES, id) ? id : 'ink';
+  } catch {
+    return 'ink';
+  }
+}
+
+function setPondTheme(themeId, { animate = true, silent = false } = {}) {
+  const id = Object.prototype.hasOwnProperty.call(POND_THEMES, themeId) ? themeId : 'ink';
+  try {
+    localStorage.setItem(OCEAN_THEME_KEY, id);
+  } catch {}
+  const targetPalette = POND_THEMES[id] || readOceanPaletteFromElement(document.documentElement);
+  syncOceanAtmosphere({
+    animate,
+    duration: 750,
+    preserveFishCount: true,
+    fromPalette: window.__oceanCurrentPalette || readOceanPaletteFromCss(),
+    toPalette: targetPalette
+  });
+  syncPondThemeButtons();
+  if (!silent) {
+    const t = uiStrings().toast || {};
+    const names = uiStrings().pondThemes || {};
+    const label = names[id] || id;
+    showToast(typeof t.themeApplied === 'function' ? t.themeApplied(label) : label);
+  }
+  return id;
+}
+
+const POND_THEME_SWATCHES = {
+  ink: '#dc382a',
+  momiji: '#e86a2c',
+  dawn: '#e9c46a',
+  mist: '#64a6bd'
+};
+
+function syncPondThemeButtons() {
+  const id = readPondThemePref();
+  const names = uiStrings().pondThemes || {};
+  const prefix = uiStrings().commandPalette?.pondThemes || 'Ambiance';
+  const label = names[id] || id;
+  const color = POND_THEME_SWATCHES[id] || '#d4a84b';
+  document.querySelectorAll('[data-pond-theme-cycle]').forEach((btn) => {
+    const dot = btn.querySelector('.header__panel-theme-dot');
+    const text = btn.querySelector('.header__panel-theme-label');
+    if (dot) dot.style.background = color;
+    if (text) text.textContent = `${prefix} · ${label}`;
+    btn.setAttribute('aria-label', `${prefix} : ${label}`);
+  });
+}
+
+function cyclePondTheme() {
+  const keys = Object.keys(POND_THEMES);
+  const cur = readPondThemePref();
+  const next = keys[(keys.indexOf(cur) + 1) % keys.length];
+  if (navigator.vibrate) navigator.vibrate(10);
+  return setPondTheme(next);
+}
+
+function toggleOceanFeedMode() {
+  const engine = window.__oceanEngine;
+  if (!engine || typeof engine.setFeedMode !== 'function' || isOceanEffectivelyStill() || isOceanPaused()) {
+    return false;
+  }
+  const next = !engine.isFeedMode();
+  engine.setFeedMode(next);
+  document.documentElement.classList.toggle('ocean-feed-mode', next);
+  const t = uiStrings().toast || {};
+  if (next) {
+    engine.scatterFood(undefined, undefined, 4);
+    showToast(t.feedModeOn || 'Feed mode active');
+  } else {
+    showToast(t.feedModeOff || 'Feed mode disabled');
+  }
+  return next;
+}
 const CONTACT_EMAIL = 'm.ctk3201@gmail.com';
 
 function showToast(message) {
@@ -387,6 +623,11 @@ function writeOceanPowerPref(enabled) {
 
 function systemReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function isDesktopKeyboardEnv() {
+  if (typeof window.matchMedia !== 'function') return true;
+  return window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 64.01em)').matches;
 }
 
 function applyOceanPowerSave(enabled) {
@@ -1541,7 +1782,10 @@ class AboutSkills {
       btn.addEventListener('blur', clearInfo, { signal: this.signal });
       btn.addEventListener(
         'click',
-        () => {
+        (e) => {
+          if (window.__oceanEngine?.ripple) {
+            window.__oceanEngine.ripple(e.clientX, e.clientY);
+          }
           filters.filterSingleTech(key, label);
           const target = document.getElementById('projects');
           if (target) target.scrollIntoView({ behavior: 'smooth' });
@@ -1615,8 +1859,10 @@ class HeroHint {
 
     const parts = [
       { text: ui.ripple || 'Click · ripple' },
-      { text: ui.lure || 'Hold · attract koi' },
+      { text: ui.drag || 'Drag · current' },
+      { text: ui.feed || 'F · feed koi' },
       { text: isOceanPaused() ? ui.paused || 'Space · paused' : ui.pause || 'Space · pause', pauseAttr: true },
+      { text: ui.term || '` · terminal' },
       { text: typeof ui.cmd === 'function' ? ui.cmd(cmdKey) : `${cmdKey} · commands` }
     ];
 
@@ -1948,9 +2194,10 @@ function readOceanPaletteFromElement(el = document.body) {
 
 function readOceanPaletteFromCss() {
   const universe = document.body?.dataset?.universe || '';
-  return universe
-    ? readOceanPaletteForUniverse(universe)
-    : readOceanPaletteFromElement(document.documentElement);
+  if (universe) return readOceanPaletteForUniverse(universe);
+  const themeId = readPondThemePref();
+  if (themeId && POND_THEMES[themeId]) return POND_THEMES[themeId];
+  return readOceanPaletteFromElement(document.documentElement);
 }
 
 function readOceanPaletteForUniverse(universe) {
@@ -2200,25 +2447,7 @@ class CommandPaletteTrigger {
       btn.addEventListener(
         'click',
         () => {
-          if (window.__commandPalette) {
-            window.__commandPalette.show();
-          }
-        },
-        { signal }
-      );
-    }
-
-    const panelBtn = document.querySelector('[data-cmd-panel-trigger]');
-    if (panelBtn) {
-      panelBtn.textContent = `${ui.triggerLabel || ui.dialogLabel} (${shortcut})`;
-      panelBtn.addEventListener(
-        'click',
-        () => {
-          const panel = document.querySelector('[data-nav-panel]');
-          const toggle = document.querySelector('[data-nav-toggle]');
-          if (panel) panel.classList.remove('is-open');
-          if (toggle) toggle.setAttribute('aria-expanded', 'false');
-          document.body.classList.remove('nav-open');
+          if (!isDesktopKeyboardEnv()) return;
           if (window.__commandPalette) {
             window.__commandPalette.show();
           }
@@ -2242,17 +2471,6 @@ class CommandPaletteTrigger {
       else if (lang) content.insertBefore(btn, lang);
       else if (toggle) content.insertBefore(btn, toggle);
       else content.appendChild(btn);
-    }
-
-    const panel = document.querySelector('[data-nav-panel]');
-    if (panel && !panel.querySelector('[data-cmd-panel-trigger]')) {
-      const pbtn = document.createElement('button');
-      pbtn.type = 'button';
-      pbtn.className = 'header__panel-cmd';
-      pbtn.setAttribute('data-cmd-panel-trigger', '');
-      const langList = panel.querySelector('.header__lang');
-      if (langList) panel.insertBefore(pbtn, langList);
-      else panel.appendChild(pbtn);
     }
   }
 }
@@ -2521,10 +2739,14 @@ class CommandPalette {
       this.renderList();
     });
     this.input.addEventListener('keydown', (e) => this.onInputKey(e));
+    window.addEventListener('resize', () => {
+      if (this.open && !isDesktopKeyboardEnv()) this.close();
+    }, { passive: true });
   }
 
   onGlobalKey(e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if (!isDesktopKeyboardEnv()) return;
       e.preventDefault();
       if (this.open) this.close();
       else this.show();
@@ -2680,6 +2902,37 @@ class CommandPalette {
       disabled: isOceanEffectivelyStill()
     });
 
+    const feeding = !!window.__oceanEngine?.isFeedMode?.();
+    items.push({
+      group: ui.actions,
+      label: feeding ? ui.feedModeOff || 'Disable feed mode' : ui.feedModeOn || 'Enable feed mode',
+      action: 'ocean-feed-mode',
+      meta: 'F',
+      keywords: 'feed nourrir koi koï food lure leurre pond étang',
+      disabled: isOceanEffectivelyStill() || paused
+    });
+
+    items.push({
+      group: ui.actions,
+      label: ui.openTerminal || 'Open mini-terminal',
+      action: 'open-terminal',
+      meta: '>_',
+      keywords: 'terminal cli console shell bash command commande'
+    });
+
+    const themeNames = uiStrings().pondThemes || {};
+    const activeTheme = readPondThemePref();
+    Object.keys(POND_THEMES).forEach((id) => {
+      items.push({
+        group: ui.pondThemes || 'Pond ambiance',
+        label: themeNames[id] || id,
+        action: 'pond-theme',
+        themeId: id,
+        meta: activeTheme === id ? '✓' : 'Palette',
+        keywords: `theme ambiance palette ocean pond étang ${id} ${themeNames[id] || ''}`
+      });
+    });
+
     return items;
   }
 
@@ -2712,6 +2965,7 @@ class CommandPalette {
   }
 
   show() {
+    if (!isDesktopKeyboardEnv()) return;
     const ui = this.ui();
     if (window.__quickPeek?.open) window.__quickPeek.close(true);
     this.items = this.collectItems();
@@ -2887,6 +3141,21 @@ class CommandPalette {
     if (item.action === 'ocean-pause') {
       toggleOceanPause();
       this.close();
+      return;
+    }
+    if (item.action === 'ocean-feed-mode') {
+      this.close();
+      toggleOceanFeedMode();
+      return;
+    }
+    if (item.action === 'open-terminal') {
+      this.close();
+      window.__miniTerminal?.show();
+      return;
+    }
+    if (item.action === 'pond-theme' && item.themeId) {
+      this.close(true);
+      setPondTheme(item.themeId);
       return;
     }
     if (item.action === 'copy-email') {
@@ -4464,6 +4733,171 @@ class ProjectDiscussAction {
   }
 }
 
+class OceanInteractHotkeys {
+  constructor(signal) {
+    const onKoiInspect = (e) => {
+      const info = e?.detail;
+      if (!info) return;
+      const varieties = uiStrings().koiVarieties || {};
+      const toastUi = uiStrings().toast || {};
+      const variety = varieties[info.kind] || info.kind;
+      const depthPct = Math.round(Math.max(0, Math.min(1, info.depth || 0.5)) * 100);
+      const msg =
+        typeof toastUi.koiInspect === 'function'
+          ? toastUi.koiInspect(variety, depthPct, info.eaten || 0)
+          : variety;
+      showToast(msg);
+    };
+
+    const onKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target;
+      if (
+        target instanceof Element &&
+        target.closest('input, textarea, select, [contenteditable="true"], .cmd-palette, .mini-term, .quick-peek, .spotlight')
+      ) {
+        return;
+      }
+      if (e.key === 'f' || e.key === 'F') {
+        if (isOceanEffectivelyStill() || isOceanPaused()) return;
+        e.preventDefault();
+        toggleOceanFeedMode();
+      } else if (e.key === 'Escape' && window.__oceanEngine?.isFeedMode?.()) {
+        toggleOceanFeedMode();
+      }
+    };
+
+    const onTouchFeed = () => {
+      const toastUi = uiStrings().toast || {};
+      showToast(toastUi.foodScattered || 'Golden pellets scattered');
+    };
+
+    window.addEventListener('ocean:koi-inspect', onKoiInspect, { signal });
+    window.addEventListener('ocean:touch-feed', onTouchFeed, { signal });
+    document.addEventListener('keydown', onKeyDown, { signal });
+  }
+}
+
+class PondThemeCycle {
+  constructor(signal) {
+    const panel = document.querySelector('[data-nav-panel]');
+    if (!panel) return;
+    let btn = panel.querySelector('[data-pond-theme-cycle]');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'header__panel-theme';
+      btn.setAttribute('data-pond-theme-cycle', '');
+      const dot = document.createElement('span');
+      dot.className = 'header__panel-theme-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span');
+      text.className = 'header__panel-theme-label';
+      btn.append(dot, text);
+      const langList = panel.querySelector('.header__lang');
+      if (langList) panel.insertBefore(btn, langList);
+      else panel.appendChild(btn);
+    }
+    syncPondThemeButtons();
+    btn.addEventListener(
+      'click',
+      () => {
+        cyclePondTheme();
+      },
+      { signal }
+    );
+  }
+}
+
+class AsciiScramble {
+  constructor(signal) {
+    if (systemReducedMotion()) return;
+    if (typeof window.matchMedia === 'function' && !window.matchMedia('(hover: hover)').matches) return;
+
+    const GLYPHS = ':;t%SX#@~·';
+    const selector = [
+      '.hero__brand',
+      '.hero__title',
+      '.hero__actions .btn',
+      '.section__title',
+      '.project-kicker',
+      '.header__brand',
+      '.header__cmd-trigger',
+      '.header__term-trigger'
+    ].join(', ');
+
+    const targets = Array.from(document.querySelectorAll(selector)).filter((el) => {
+      if (el.children.length > 0) return false;
+      const text = el.textContent?.trim();
+      return !!text && text.length >= 2 && text.length <= 48;
+    });
+
+    const active = new Map();
+
+    const restore = (el) => {
+      const state = active.get(el);
+      if (!state) return;
+      cancelAnimationFrame(state.raf);
+      el.textContent = state.original;
+      active.delete(el);
+    };
+
+    const run = (el) => {
+      const existing = active.get(el);
+      const original = existing ? existing.original : el.textContent;
+      if (!original) return;
+      if (existing) cancelAnimationFrame(existing.raf);
+
+      const len = original.length;
+      const duration = Math.min(340, Math.max(180, len * 16));
+      const start = performance.now();
+
+      const state = { original, raf: 0 };
+      const tick = (now) => {
+        if (signal.aborted) {
+          el.textContent = original;
+          active.delete(el);
+          return;
+        }
+        const progress = Math.min(1, (now - start) / duration);
+        const revealed = Math.floor(progress * len);
+        let out = '';
+        for (let i = 0; i < len; i++) {
+          const ch = original[i];
+          if (i < revealed || /\s/.test(ch)) {
+            out += ch;
+          } else {
+            out += GLYPHS[(Math.random() * GLYPHS.length) | 0];
+          }
+        }
+        el.textContent = out;
+        if (progress < 1) {
+          state.raf = requestAnimationFrame(tick);
+        } else {
+          el.textContent = original;
+          active.delete(el);
+        }
+      };
+
+      active.set(el, state);
+      state.raf = requestAnimationFrame(tick);
+    };
+
+    targets.forEach((el) => {
+      el.addEventListener('pointerenter', () => run(el), { signal });
+      el.addEventListener('pointerleave', () => restore(el), { signal });
+    });
+
+    signal.addEventListener('abort', () => {
+      active.forEach((state, el) => {
+        cancelAnimationFrame(state.raf);
+        el.textContent = state.original;
+      });
+      active.clear();
+    });
+  }
+}
+
 class ProjectBuoyancy {
   constructor(signal) {
     if (systemReducedMotion()) return;
@@ -4533,6 +4967,399 @@ class ProjectBuoyancy {
   }
 }
 
+class TerminalTrigger {
+  constructor(signal) {
+    this.mount();
+    const ui = uiStrings().terminal || {};
+    const label = ui.triggerLabel || 'Mini-terminal';
+
+    const btn = document.querySelector('[data-term-trigger]');
+    if (btn) {
+      btn.textContent = '>_';
+      btn.title = `${label} (\`)`;
+      btn.setAttribute('aria-label', `${label} (\`)`);
+      btn.addEventListener(
+        'click',
+        () => {
+          if (!isDesktopKeyboardEnv()) return;
+          window.__miniTerminal?.toggle();
+        },
+        { signal }
+      );
+    }
+  }
+
+  mount() {
+    const content = document.querySelector('.header__content');
+    if (content && !content.querySelector('[data-term-trigger]')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'header__term-trigger';
+      btn.setAttribute('data-term-trigger', '');
+      const cmdBtn = content.querySelector('[data-cmd-trigger]');
+      const powerBtn = content.querySelector('[data-ocean-power]');
+      const lang = content.querySelector('.header__lang');
+      if (cmdBtn && cmdBtn.nextSibling) content.insertBefore(btn, cmdBtn.nextSibling);
+      else if (powerBtn) content.insertBefore(btn, powerBtn);
+      else if (lang) content.insertBefore(btn, lang);
+      else content.appendChild(btn);
+    }
+  }
+}
+
+class MiniTerminal {
+  constructor() {
+    if (window.__miniTerminal) return;
+    window.__miniTerminal = this;
+    this.open = false;
+    this.history = [];
+    this.histIdx = -1;
+    this.lastFocus = null;
+    this.commands = ['help', 'whoami', 'projects', 'open', 'stack', 'cv', 'contact', 'feed', 'theme', 'pause', 'clear', 'exit'];
+    this.buildDom();
+    this.bindEvents();
+  }
+
+  ui() {
+    return uiStrings().terminal || {};
+  }
+
+  buildDom() {
+    const root = document.createElement('div');
+    root.className = 'mini-term';
+    root.hidden = true;
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'false');
+    root.innerHTML = `
+      <div class="mini-term__head">
+        <span class="mini-term__title">&gt;_ melih@pond</span>
+        <div class="mini-term__head-actions">
+          <span class="mini-term__hint">Tab · ↑↓ · Esc</span>
+          <button type="button" class="mini-term__close" data-term-close aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="mini-term__log" data-term-log role="log" aria-live="polite"></div>
+      <form class="mini-term__form" data-term-form autocomplete="off">
+        <span class="mini-term__prompt" aria-hidden="true">melih@pond:~$</span>
+        <input class="mini-term__input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" data-term-input />
+      </form>
+    `;
+    document.body.appendChild(root);
+    this.root = root;
+    this.log = root.querySelector('[data-term-log]');
+    this.form = root.querySelector('[data-term-form]');
+    this.input = root.querySelector('[data-term-input]');
+    this.closeBtn = root.querySelector('[data-term-close]');
+  }
+
+  bindEvents() {
+    this.closeBtn.addEventListener('click', () => this.close());
+    this.form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = this.input.value.trim();
+      this.input.value = '';
+      if (!raw) return;
+      this.history.push(raw);
+      this.histIdx = this.history.length;
+      this.printLine(`melih@pond:~$ ${raw}`, 'is-cmd');
+      this.execute(raw);
+    });
+
+    this.input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this.close();
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        if (!this.history.length) return;
+        e.preventDefault();
+        this.histIdx = Math.max(0, this.histIdx - 1);
+        this.input.value = this.history[this.histIdx] || '';
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        if (!this.history.length) return;
+        e.preventDefault();
+        this.histIdx = Math.min(this.history.length, this.histIdx + 1);
+        this.input.value = this.history[this.histIdx] || '';
+        return;
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        this.autocomplete();
+      }
+    });
+
+    this.log.addEventListener('click', (e) => {
+      const link = e.target instanceof Element ? e.target.closest('a[data-term-href]') : null;
+      if (!link) return;
+      e.preventDefault();
+      const href = link.getAttribute('data-term-href');
+      const external = link.getAttribute('data-term-external') === '1';
+      if (!href) return;
+      if (external) {
+        if (isSafeHttpsHref(href, { hosts: ['github.com', 'www.linkedin.com', 'linkedin.com'] })) {
+          window.open(href, '_blank', 'noopener,noreferrer');
+        }
+      } else if (isSafeSameOriginHref(href)) {
+        this.close();
+        softNavigateTo(href);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const isBackquote = e.code === 'Backquote' || e.key === '`' || e.key === '²';
+      if (isBackquote) {
+        if (!isDesktopKeyboardEnv()) return;
+        const target = e.target;
+        const inOtherInput =
+          target instanceof Element &&
+          target !== this.input &&
+          target.closest('input, textarea, select, [contenteditable="true"], .cmd-palette');
+        if (inOtherInput) return;
+        e.preventDefault();
+        this.toggle();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (this.open && !isDesktopKeyboardEnv()) this.close();
+    }, { passive: true });
+  }
+
+  autocomplete() {
+    const val = this.input.value;
+    const parts = val.trimStart().split(/\s+/);
+    if (parts.length <= 1) {
+      const prefix = (parts[0] || '').toLowerCase();
+      const match = this.commands.find((c) => c.startsWith(prefix));
+      if (match) this.input.value = match + (['open', 'theme', 'stack'].includes(match) ? ' ' : '');
+      return;
+    }
+    const cmd = parts[0].toLowerCase();
+    const arg = (parts[1] || '').toLowerCase();
+    if (cmd === 'theme') {
+      const match = Object.keys(POND_THEMES).find((t) => t.startsWith(arg));
+      if (match) this.input.value = `theme ${match}`;
+    } else if (cmd === 'open' && window.__projectsCatalog?.projects) {
+      const match = window.__projectsCatalog.projects.find((p) => p.id.toLowerCase().startsWith(arg));
+      if (match) this.input.value = `open ${match.id}`;
+    }
+  }
+
+  printLine(text, cls = '') {
+    const div = document.createElement('div');
+    div.className = `mini-term__line${cls ? ` ${cls}` : ''}`;
+    div.textContent = text;
+    this.log.appendChild(div);
+    this.log.scrollTop = this.log.scrollHeight;
+  }
+
+  printRow(left, right, href = null, external = false) {
+    const div = document.createElement('div');
+    div.className = 'mini-term__row';
+    if (href) {
+      const a = document.createElement('a');
+      a.className = 'mini-term__link';
+      a.href = href;
+      a.setAttribute('data-term-href', href);
+      if (external) a.setAttribute('data-term-external', '1');
+      a.textContent = left;
+      div.appendChild(a);
+    } else {
+      const k = document.createElement('span');
+      k.className = 'mini-term__key';
+      k.textContent = left;
+      div.appendChild(k);
+    }
+    if (right) {
+      const v = document.createElement('span');
+      v.className = 'mini-term__val';
+      v.textContent = right;
+      div.appendChild(v);
+    }
+    this.log.appendChild(div);
+    this.log.scrollTop = this.log.scrollHeight;
+  }
+
+  async execute(raw) {
+    const ui = this.ui();
+    const locale = currentLocale();
+    const parts = raw.trim().split(/\s+/);
+    const cmd = (parts[0] || '').toLowerCase();
+    const arg = parts.slice(1).join(' ').trim();
+
+    if (cmd === 'help' || cmd === '?') {
+      this.printLine(ui.helpTitle || 'Available commands:', 'is-accent');
+      (ui.helpLines || []).forEach(([k, v]) => this.printRow(k, v));
+      return;
+    }
+
+    if (cmd === 'clear' || cmd === 'cls') {
+      this.log.innerHTML = '';
+      return;
+    }
+
+    if (cmd === 'exit' || cmd === 'quit' || cmd === 'q') {
+      this.close();
+      return;
+    }
+
+    if (cmd === 'whoami' || cmd === 'about') {
+      (ui.whoamiLines || []).forEach((line, idx) => this.printLine(line, idx === 0 ? 'is-accent' : ''));
+      return;
+    }
+
+    if (cmd === 'cv' || cmd === 'resume') {
+      const href = locale === 'fr' ? '/assets/cv/melih-cetinkaya-cv.pdf' : '/assets/cv/melih-cetinkaya-resume.pdf';
+      this.printLine(ui.cvOpening || 'Opening CV…', 'is-accent');
+      window.open(href, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    if (cmd === 'contact' || cmd === 'email') {
+      copyToClipboard(CONTACT_EMAIL);
+      this.printLine(ui.contactLine || CONTACT_EMAIL, 'is-accent');
+      const contactEl = document.getElementById('contact');
+      if (contactEl) {
+        contactEl.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        softNavigateTo(`/${locale}/#contact`);
+      }
+      return;
+    }
+
+    if (cmd === 'feed' || cmd === 'koi') {
+      if (window.__oceanEngine?.scatterFood) {
+        window.__oceanEngine.scatterFood(undefined, undefined, 6);
+        this.printLine(ui.feedDone || 'Scattered golden pellets.', 'is-gold');
+      }
+      return;
+    }
+
+    if (cmd === 'pause') {
+      toggleOceanPause();
+      const paused = isOceanPaused();
+      this.printLine(paused ? (uiStrings().toast?.oceanPaused || 'Paused') : (uiStrings().toast?.oceanResumed || 'Resumed'), 'is-accent');
+      return;
+    }
+
+    if (cmd === 'theme' || cmd === 'ambiance') {
+      const id = arg.toLowerCase();
+      const names = uiStrings().pondThemes || {};
+      if (!id || !Object.prototype.hasOwnProperty.call(POND_THEMES, id)) {
+        const cur = readPondThemePref();
+        this.printLine(ui.themeUsage || 'Themes: ink, momiji, dawn, mist', 'is-muted');
+        Object.keys(POND_THEMES).forEach((k) => {
+          this.printRow(k, `${names[k] || k}${k === cur ? ' ✓' : ''}`);
+        });
+        return;
+      }
+      setPondTheme(id);
+      this.printLine(`✓ ${names[id] || id}`, 'is-gold');
+      return;
+    }
+
+    if (cmd === 'projects' || cmd === 'ls') {
+      const catalog = await getProjectsCatalog();
+      const list = catalog?.projects || [];
+      list.slice(0, 12).forEach((p) => {
+        const title = (p.titles && p.titles[locale]) || p.id;
+        const href = p.githubOnly ? p.githubUrl : p.detailPaths && p.detailPaths[locale];
+        const stack = (p.technologies || []).slice(0, 3).join(' · ');
+        this.printRow(p.id, `${title}${stack ? ` — ${stack}` : ''}`, href, !!p.githubOnly);
+      });
+      return;
+    }
+
+    if (cmd === 'open') {
+      if (!arg) {
+        this.printLine('Usage: open <project-id>', 'is-muted');
+        return;
+      }
+      const catalog = await getProjectsCatalog();
+      const q = arg.toLowerCase();
+      const match = (catalog?.projects || []).find(
+        (p) => p.id.toLowerCase() === q || p.id.toLowerCase().includes(q) || ((p.titles?.[locale] || '').toLowerCase().includes(q))
+      );
+      if (!match) {
+        this.printLine(typeof ui.projectNotFound === 'function' ? ui.projectNotFound(arg) : `Not found: ${arg}`, 'is-muted');
+        return;
+      }
+      const title = match.titles?.[locale] || match.id;
+      const href = match.githubOnly ? match.githubUrl : match.detailPaths?.[locale];
+      this.printLine(typeof ui.openingProject === 'function' ? ui.openingProject(title) : title, 'is-accent');
+      if (match.githubOnly) {
+        if (isSafeHttpsHref(href, { hosts: ['github.com'] })) window.open(href, '_blank', 'noopener,noreferrer');
+      } else if (href && isSafeSameOriginHref(href)) {
+        this.close();
+        softNavigateTo(href);
+      }
+      return;
+    }
+
+    if (cmd === 'stack' || cmd === 'skills') {
+      if (arg) {
+        const key = normalizeFilterKey(arg);
+        if (window.__projectFilters) {
+          window.__projectFilters.applyTechFromSearch(key, arg);
+          const target = document.getElementById('projects');
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+          if (window.__oceanEngine?.ripple) window.__oceanEngine.ripple();
+          this.printLine(typeof ui.filteringTech === 'function' ? ui.filteringTech(arg) : `Filter: ${arg}`, 'is-accent');
+        } else {
+          this.close();
+          softNavigateTo(`/${locale}/?tech=${encodeURIComponent(key)}#projects`);
+        }
+        return;
+      }
+      this.printRow('Backend', 'C# / .NET · Python / FastAPI · PHP / Laravel · Node.js');
+      this.printRow('Frontend', 'TypeScript · Vue.js · React / Next.js · Tailwind');
+      this.printRow('Mobile', 'Kotlin / Jetpack Compose · Swift · Flutter');
+      this.printRow('Infra & Data', 'PostgreSQL · Docker · Kubernetes · Git · CI/CD');
+      return;
+    }
+
+    this.printLine(typeof ui.unknown === 'function' ? ui.unknown(cmd) : `Unknown: ${cmd}`, 'is-muted');
+  }
+
+  toggle() {
+    if (!isDesktopKeyboardEnv()) return;
+    if (this.open) this.close();
+    else this.show();
+  }
+
+  show() {
+    if (this.open || !isDesktopKeyboardEnv()) return;
+    const ui = this.ui();
+    if (window.__commandPalette?.open) window.__commandPalette.close();
+    if (window.__quickPeek?.open) window.__quickPeek.close(true);
+    this.root.setAttribute('aria-label', ui.dialogLabel || 'Mini-terminal');
+    this.input.placeholder = ui.placeholder || 'help, whoami, projects, feed, theme…';
+    if (!this.log.childElementCount) {
+      this.printLine(ui.welcome || 'Type "help" for commands.', 'is-muted');
+    }
+    this.lastFocus = document.activeElement;
+    this.open = true;
+    this.root.hidden = false;
+    document.body.classList.add('mini-term-open');
+    requestAnimationFrame(() => this.input.focus());
+  }
+
+  close() {
+    if (!this.open) return;
+    this.open = false;
+    this.root.hidden = true;
+    document.body.classList.remove('mini-term-open');
+    if (this.lastFocus && typeof this.lastFocus.focus === 'function') {
+      this.lastFocus.focus();
+    }
+    this.lastFocus = null;
+  }
+}
+
 function bootPage(options = {}) {
   if (window.__pageAbort) window.__pageAbort.abort();
   window.__pageAbort = new AbortController();
@@ -4555,8 +5382,12 @@ function bootPage(options = {}) {
   ensureFooterRoseMark();
   new OceanPowerToggle(signal);
   new CommandPaletteTrigger(signal);
+  new TerminalTrigger(signal);
+  new PondThemeCycle(signal);
   new OceanPauseHotkey(signal);
+  new OceanInteractHotkeys(signal);
   new HeroHint(signal);
+  new AsciiScramble(signal);
   syncOceanAtmosphere({
     animate: !!options.animateOcean,
     duration: options.oceanDuration,
@@ -4991,5 +5822,6 @@ document.addEventListener('DOMContentLoaded', () => {
   bootPage();
   new SoftNav();
   new CommandPalette();
+  new MiniTerminal();
   new QuickPeek();
 });

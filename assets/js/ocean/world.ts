@@ -90,6 +90,10 @@ export interface Shark {
   kind: SharkKind;
   length: number;
   label?: string;
+  /** Adaptation: timestamp when temporary inspection label expires. */
+  labelUntil?: number;
+  /** Adaptation: number of fish/lures eaten by this koi. */
+  eaten: number;
   /** Spine positions, snout first: [x0, y0, x1, y1, ...]. */
   nodes: Float32Array;
   heading: number;
@@ -114,9 +118,27 @@ export interface Shark {
 }
 
 export interface WorldEvent {
-  kind: "eat" | "splash" | "lure" | "surface";
+  kind: "eat" | "splash" | "lure" | "surface" | "current";
   x: number;
   y: number;
+}
+
+/** Adaptation: directional water current stroke drawn by pointer drag. */
+export interface CurrentStroke {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+}
+
+/** Adaptation: inspection info returned when a visitor clicks a koi. */
+export interface KoiInspectInfo {
+  id: number;
+  kind: SharkKind;
+  depth: number;
+  eaten: number;
 }
 
 /** Adaptation: subtle golden lure dropped by long-press / double-click to gently attract koi. */
@@ -142,8 +164,12 @@ export class World {
   events: WorldEvent[] = [];
   /** Adaptation: active golden lures gently drawing koi. */
   lures: Lure[] = [];
+  /** Adaptation: directional current strokes drawn by pointer drag. */
+  currents: CurrentStroke[] = [];
   /** Adaptation: damped vertical water current driven by page scroll inertia. */
   scrollCurrent = 0;
+  /** Adaptation: seconds the active pointer has rested still (triggers fish curiosity). */
+  pointerIdle = 0;
   pointer = { x: 0, y: 0, active: false };
 
   /** Fish neighbourhood radius; the spatial hash bucket size matches it. */
@@ -247,6 +273,7 @@ export class World {
         kind,
         length,
         label,
+        eaten: 0,
         nodes,
         heading,
         speed,
@@ -319,9 +346,63 @@ export class World {
 
   /** Adaptation: drop a quiet golden lure that attracts nearby koi before dissipating. */
   dropLure(x: number, y: number) {
-    if (this.lures.length >= 3) this.lures.shift();
-    this.lures.push({ x, y, life: 6.5, maxLife: 6.5 });
+    if (this.lures.length >= 10) this.lures.shift();
+    this.lures.push({ x, y, life: 7.5, maxLife: 7.5 });
     this.events.push({ kind: "lure", x, y });
+  }
+
+  /** Adaptation: scatter a small cluster of golden food pellets around (x, y) or across the pond. */
+  scatterFood(x?: number, y?: number, count = 5) {
+    const { width: W, height: H } = this;
+    if (W <= 0 || H <= 0) return;
+    const cx = typeof x === "number" ? clamp(x, W * 0.1, W * 0.9) : W * 0.5;
+    const cy = typeof y === "number" ? clamp(y, H * 0.14, H * 0.86) : H * 0.48;
+    const spread = Math.min(W, H) * 0.16;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU + rand(-0.35, 0.35);
+      const r = rand(spread * 0.2, spread);
+      const lx = clamp(cx + Math.cos(a) * r, 36, W - 36);
+      const ly = clamp(cy + Math.sin(a) * r, 64, H - 36);
+      this.dropLure(lx, ly);
+    }
+  }
+
+  /** Adaptation: add a directional water current node along a pointer drag stroke. */
+  addCurrent(x: number, y: number, vx: number, vy: number) {
+    if (this.currents.length >= 28) this.currents.shift();
+    const speed = Math.hypot(vx, vy);
+    if (speed < 12) return;
+    const scale = Math.min(1, 520 / speed);
+    this.currents.push({
+      x,
+      y,
+      vx: vx * scale,
+      vy: vy * scale,
+      life: 1.15,
+      maxLife: 1.15,
+    });
+    this.events.push({ kind: "current", x, y });
+  }
+
+  /** Adaptation: hit-test koi from nearest to farthest and temporarily stamp its variety name on its back. */
+  inspectKoiAt(x: number, y: number): KoiInspectInfo | null {
+    const ordered = this.sharks.slice().sort((a, b) => b.depth - a.depth);
+    for (const sh of ordered) {
+      const depthScale = 0.72 + 0.34 * clamp(sh.depth, 0.18, 1);
+      const hitR = Math.max(22, sh.length * depthScale * 0.13);
+      const hitR2 = hitR * hitR;
+      for (let k = 0; k < SHARK_NODES; k += 2) {
+        const dx = x - sh.nodes[k * 2];
+        const dy = y - sh.nodes[k * 2 + 1];
+        if (dx * dx + dy * dy <= hitR2) {
+          sh.label = sh.kind.toUpperCase();
+          sh.labelUntil = this.time + 3.8;
+          this.events.push({ kind: "surface", x, y });
+          return { id: sh.id, kind: sh.kind, depth: sh.depth, eaten: sh.eaten };
+        }
+      }
+    }
+    return null;
   }
 
   /** Adaptation: translate vertical scroll deltas into a gentle water current. */
@@ -375,7 +456,10 @@ export class World {
     this.time += dt;
     this.scrollCurrent *= Math.exp(-dt * 2.6);
     if (Math.abs(this.scrollCurrent) < 0.4) this.scrollCurrent = 0;
+    if (this.pointer.active) this.pointerIdle = Math.min(12, this.pointerIdle + dt);
+    else this.pointerIdle = 0;
     this.stepLures(dt);
+    this.stepCurrents(dt);
     this.rebuildHash();
     this.stepFish(dt);
     this.stepSharks(dt);
@@ -386,6 +470,13 @@ export class World {
     for (let i = this.lures.length - 1; i >= 0; i--) {
       this.lures[i].life -= dt;
       if (this.lures[i].life <= 0) this.lures.splice(i, 1);
+    }
+  }
+
+  private stepCurrents(dt: number) {
+    for (let i = this.currents.length - 1; i >= 0; i--) {
+      this.currents[i].life -= dt;
+      if (this.currents[i].life <= 0) this.currents.splice(i, 1);
     }
   }
 
@@ -555,15 +646,44 @@ export class World {
       }
 
       if (pointer.active) {
-        const pr = 130;
+        const curiosity = clamp((this.pointerIdle - 2.2) / 1.8, 0, 1);
         const dx = f.x - pointer.x;
         const dy = f.y - pointer.y;
         const d = Math.hypot(dx, dy);
-        if (d < pr && d > 1e-3) {
-          const w = (1 - d / pr) ** 2;
-          ax += (dx / d) * FISH_FLEE_K * w;
-          ay += (dy / d) * FISH_FLEE_K * w;
-          fear = Math.max(fear, Math.sqrt(w) * 0.8);
+        if (curiosity < 0.99) {
+          const pr = 130;
+          if (d < pr && d > 1e-3) {
+            const w = (1 - d / pr) ** 2 * (1 - curiosity);
+            ax += (dx / d) * FISH_FLEE_K * w;
+            ay += (dy / d) * FISH_FLEE_K * w;
+            fear = Math.max(fear, Math.sqrt(w) * 0.8);
+          }
+        }
+        if (curiosity > 0.02) {
+          // Resting cursor: fish grow curious and softly orbit at a polite ring around the pointer.
+          const cr = 185;
+          if (d < cr && d > 1e-3) {
+            const k = (1 - d / cr) * curiosity;
+            const ring = clamp((d - 52) / 52, -0.9, 1);
+            const rx = -dx / d;
+            const ry = -dy / d;
+            const tx = -ry * f.millDir;
+            const ty = rx * f.millDir;
+            ax += (rx * ring * 135 + tx * 95) * k;
+            ay += (ry * ring * 135 + ty * 95) * k;
+          }
+        }
+      }
+
+      if (this.currents.length > 0) {
+        for (const st of this.currents) {
+          const dx = f.x - st.x;
+          const dy = f.y - st.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 22500) continue; // 150px radius
+          const w = (1 - Math.sqrt(d2) / 150) * (st.life / st.maxLife);
+          ax += st.vx * w * 2.1;
+          ay += st.vy * w * 2.1;
         }
       }
 
@@ -619,6 +739,10 @@ export class World {
     const cyW = H / 2;
 
     for (const sh of sharks) {
+      if (sh.label && sh.labelUntil && time >= sh.labelUntil) {
+        sh.label = undefined;
+        sh.labelUntil = undefined;
+      }
       const L = sh.length;
       const nodes = sh.nodes;
       const hx = nodes[0];
@@ -664,6 +788,7 @@ export class World {
             const reach = L * 0.08 + 18;
             if (d < reach) {
               bestLure.life = Math.min(bestLure.life, 0.25);
+              sh.eaten += 1;
               this.events.push({ kind: "eat", x: bestLure.x, y: bestLure.y });
             } else {
               const strength = 2.4 * Math.min(1, bestLure.life / 1.2);
@@ -747,6 +872,30 @@ export class World {
         dy += clamp(this.scrollCurrent * 0.0024, -0.5, 0.5);
       }
 
+      // Adaptation: resting cursor curiosity & drag water currents for koi.
+      if (!this.crossing) {
+        if (this.pointer.active && this.pointerIdle > 2.6 && !lured && !hunting) {
+          const curiosity = clamp((this.pointerIdle - 2.6) / 2.0, 0, 1);
+          const px = this.pointer.x - hx;
+          const py = this.pointer.y - hy;
+          const pd = Math.hypot(px, py) || 1;
+          if (pd < Math.max(W, H) * 0.6) {
+            const ring = clamp((pd - 85) / 85, -0.6, 1);
+            dx += ((px / pd) * ring * 0.85 + (-py / pd) * sh.orbitDir * 0.55) * curiosity;
+            dy += ((py / pd) * ring * 0.85 + (px / pd) * sh.orbitDir * 0.55) * curiosity;
+          }
+        }
+        if (this.currents.length > 0) {
+          for (const st of this.currents) {
+            const d = Math.hypot(hx - st.x, hy - st.y);
+            if (d > 190) continue;
+            const w = (1 - d / 190) * (st.life / st.maxLife) * 0.0045;
+            dx += st.vx * w;
+            dy += st.vy * w;
+          }
+        }
+      }
+
       const desired = Math.atan2(dy, dx);
       // Sharks can't pivot on the spot: the turning circle grows with speed.
       const agility = Math.min(hunting ? 1.7 + closing : 0.8, sh.speed / (L * 0.22));
@@ -818,6 +967,7 @@ export class World {
             f.alive = false;
             f.respawnAt = time + rand(3, 8);
             sh.hunger = Math.max(0, sh.hunger - 0.16);
+            sh.eaten += 1;
             this.events.push({ kind: "eat", x: f.x, y: f.y });
           }
         }

@@ -592,6 +592,8 @@ export class AsciiRenderer {
         this.stamp(this.energy, e.x, e.y, 4, 0.95);
       } else if (e.kind === "surface") {
         this.stamp(this.energy, e.x, e.y, 4, 0.85);
+      } else if (e.kind === "current") {
+        this.stamp(this.energy, e.x, e.y, 3, 0.72);
       } else {
         this.stamp(this.energy, e.x, e.y, 6, 1.4);
       }
