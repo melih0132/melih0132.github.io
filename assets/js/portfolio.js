@@ -67,8 +67,6 @@ const I18N = {
       feedModeOn: 'Enable feed mode (F)',
       feedModeOff: 'Disable feed mode (F)',
       openTerminal: 'Open mini-terminal',
-      oceanDepthOn: 'Enable 3D pond depth mode',
-      oceanDepthOff: 'Disable 3D pond depth mode',
       pondThemes: 'Pond ambiance',
       footNav: '↑↓ navigate · ↵ open · Esc close'
     },
@@ -86,8 +84,6 @@ const I18N = {
       feedModeOn: 'Feed mode active · click or drag on pond · F to exit',
       feedModeOff: 'Feed mode disabled',
       foodScattered: 'Golden pellets scattered across the pond',
-      oceanDepthOn: '3D pond depth active · click to ripple',
-      oceanDepthOff: 'Returned to 2D ASCII pond',
       themeApplied: (name) => `Pond ambiance: ${name}`,
       koiInspect: (variety, depthPct, eaten) =>
         `${variety} · depth ${depthPct}%${eaten > 0 ? ` · ${eaten} caught` : ''}`
@@ -119,7 +115,6 @@ const I18N = {
         ['cv', 'Open resume PDF'],
         ['contact', 'Copy email & jump to contact'],
         ['feed', 'Scatter golden pellets for the koi'],
-        ['depth', 'Toggle 3D wave projection of the koi pond'],
         ['theme [id]', 'Switch pond ambiance (ink, momiji, dawn, mist)'],
         ['pause', 'Pause / resume the koi pond'],
         ['clear', 'Clear terminal output'],
@@ -134,9 +129,6 @@ const I18N = {
       cvOpening: 'Opening resume (PDF)…',
       contactLine: 'Email copied: m.ctk3201@gmail.com · scrolling to #contact',
       feedDone: 'Scattered golden pellets into the pond.',
-      depthOn: '3D pond depth enabled — wave shader active (type "depth" again to exit).',
-      depthOff: '3D pond depth disabled — back to 2D ASCII surface.',
-      depthUnavailable: '3D pond depth requires motion enabled (disable reduced motion / power save).',
       themeUsage: 'Available themes: ink, momiji, dawn, mist (e.g. "theme momiji")',
       projectNotFound: (q) => `No project matching "${q}". Try "projects".`,
       openingProject: (title) => `Opening ${title}…`,
@@ -260,8 +252,6 @@ const I18N = {
       feedModeOn: 'Activer le mode nourrir (F)',
       feedModeOff: 'Quitter le mode nourrir (F)',
       openTerminal: 'Ouvrir le mini-terminal',
-      oceanDepthOn: 'Activer la vue 3D du bassin',
-      oceanDepthOff: 'Désactiver la vue 3D du bassin',
       pondThemes: 'Ambiance de l’étang',
       footNav: '↑↓ naviguer · ↵ ouvrir · Esc fermer'
     },
@@ -279,8 +269,6 @@ const I18N = {
       feedModeOn: 'Mode nourrir actif · cliquez ou glissez sur l’étang · F pour quitter',
       feedModeOff: 'Mode nourrir désactivé',
       foodScattered: 'Pétales dorés semés dans l’étang',
-      oceanDepthOn: 'Mode bassin 3D actif · cliquez pour onduler',
-      oceanDepthOff: 'Retour au bassin ASCII 2D',
       themeApplied: (name) => `Ambiance de l’étang : ${name}`,
       koiInspect: (variety, depthPct, eaten) =>
         `${variety} · profondeur ${depthPct}%${eaten > 0 ? ` · ${eaten} prise${eaten > 1 ? 's' : ''}` : ''}`
@@ -312,7 +300,6 @@ const I18N = {
         ['cv', 'Ouvrir le CV (PDF)'],
         ['contact', 'Copier l’email & aller vers #contact'],
         ['feed', 'Semer des pétales dorés pour les koïs'],
-        ['depth', 'Activer / désactiver la vue 3D du bassin'],
         ['theme [id]', 'Changer l’ambiance (ink, momiji, dawn, mist)'],
         ['pause', 'Mettre en pause / relancer l’étang'],
         ['clear', 'Effacer le terminal'],
@@ -327,9 +314,6 @@ const I18N = {
       cvOpening: 'Ouverture du CV (PDF)…',
       contactLine: 'Email copié : m.ctk3201@gmail.com · défilement vers #contact',
       feedDone: 'Pétales dorés semés dans l’étang.',
-      depthOn: 'Vue 3D du bassin activée — shader d’ondes actif (tapez « depth » pour quitter).',
-      depthOff: 'Vue 3D du bassin désactivée — retour à la surface ASCII 2D.',
-      depthUnavailable: 'La vue 3D nécessite le mouvement actif (désactivez océan réduit / pause).',
       themeUsage: 'Ambiances disponibles : ink, momiji, dawn, mist (ex. « theme momiji »)',
       projectNotFound: (q) => `Aucun projet correspondant à « ${q} ». Essayez « projects ».`,
       openingProject: (title) => `Ouverture de ${title}…`,
@@ -528,6 +512,10 @@ function toggleOceanFeedMode() {
   const next = !engine.isFeedMode();
   engine.setFeedMode(next);
   document.documentElement.classList.toggle('ocean-feed-mode', next);
+  document.querySelectorAll('[data-hero-action="feed"], [data-proj-feed]').forEach((btn) => {
+    btn.classList.toggle('is-active', next);
+    btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+  });
   const t = uiStrings().toast || {};
   if (next) {
     engine.scatterFood(undefined, undefined, 4);
@@ -677,9 +665,6 @@ function syncThreeScenesPause() {
   const paused = isOceanEffectivelyStill() || isOceanPaused();
   if (window.__threeSceneInstances) {
     window.__threeSceneInstances.forEach((inst) => inst.setPaused?.(paused));
-  }
-  if (isOceanEffectivelyStill() && window.__oceanDepth3D) {
-    disableOceanDepth3D();
   }
 }
 
@@ -3174,16 +3159,6 @@ class CommandPalette {
       keywords: 'terminal cli console shell bash command commande'
     });
 
-    const depthActive = !!window.__oceanDepth3D;
-    items.push({
-      group: ui.actions,
-      label: depthActive ? ui.oceanDepthOff || 'Disable 3D pond depth mode' : ui.oceanDepthOn || 'Enable 3D pond depth mode',
-      action: 'ocean-depth-3d',
-      meta: depthActive ? '3D ✓' : '3D',
-      keywords: '3d depth shader wave onde pond bassin ocean easter egg three',
-      disabled: isOceanEffectivelyStill() || paused
-    });
-
     const themeNames = uiStrings().pondThemes || {};
     const activeTheme = readPondThemePref();
     Object.keys(POND_THEMES).forEach((id) => {
@@ -3415,11 +3390,6 @@ class CommandPalette {
     if (item.action === 'open-terminal') {
       this.close();
       window.__miniTerminal?.show();
-      return;
-    }
-    if (item.action === 'ocean-depth-3d') {
-      this.close();
-      toggleOceanDepth3D();
       return;
     }
     if (item.action === 'pond-theme' && item.themeId) {
@@ -4645,11 +4615,13 @@ class ProjectDiscussAction {
   }
 
   async mount(body, signal) {
-    const actions = body.querySelector('.project-actions');
-    if (!actions || actions.querySelector('[data-discuss-project]')) return;
-
     const catalog = await getProjectsCatalog();
     if (signal.aborted || !catalog?.projects?.length) return;
+
+    const actions =
+      document.querySelector('.proj-os-meta .hero__actions') ||
+      body.querySelector('.project-actions');
+    if (!actions || actions.querySelector('[data-discuss-project]')) return;
 
     const locale = currentLocale();
     const ui = uiStrings().projectPager || {};
@@ -4952,7 +4924,7 @@ class MiniTerminal {
     this.history = [];
     this.histIdx = -1;
     this.lastFocus = null;
-    this.commands = ['help', 'whoami', 'projects', 'open', 'stack', 'cv', 'contact', 'feed', 'depth', '3d', 'theme', 'pause', 'clear', 'exit'];
+    this.commands = ['help', 'whoami', 'projects', 'open', 'stack', 'cv', 'contact', 'feed', 'theme', 'pause', 'clear', 'exit'];
     this.buildDom();
     this.bindEvents();
   }
@@ -5171,20 +5143,7 @@ class MiniTerminal {
     if (cmd === 'feed' || cmd === 'koi') {
       if (window.__oceanEngine?.scatterFood) {
         window.__oceanEngine.scatterFood(undefined, undefined, 6);
-        window.__oceanDepth3D?.triggerFeedBurst?.();
         this.printLine(ui.feedDone || 'Scattered golden pellets.', 'is-gold');
-      }
-      return;
-    }
-
-    if (cmd === 'depth' || cmd === '3d') {
-      const res = await toggleOceanDepth3D({ silent: true });
-      if (res === 'unavailable') {
-        this.printLine(ui.depthUnavailable || '3D pond depth requires motion enabled.', 'is-muted');
-      } else if (res === 'on') {
-        this.printLine(ui.depthOn || '3D pond depth enabled.', 'is-gold');
-      } else {
-        this.printLine(ui.depthOff || '3D pond depth disabled.', 'is-accent');
       }
       return;
     }
@@ -5323,8 +5282,7 @@ let threeScenesPromise = null;
 function collectThreeScenesGlobals() {
   if (typeof window.ArchDiagram3D !== 'function') return null;
   return {
-    ArchDiagram3D: window.ArchDiagram3D,
-    OceanDepth3D: window.OceanDepth3D
+    ArchDiagram3D: window.ArchDiagram3D
   };
 }
 
@@ -5341,100 +5299,6 @@ function loadThreeScenesBundle() {
     document.head.appendChild(s);
   });
   return threeScenesPromise;
-}
-
-function mountOceanDepthHud(inst) {
-  unmountOceanDepthHud();
-  const isFr = currentLocale() === 'fr';
-  const labels = isFr
-    ? { angled: 'Inclinée', low: 'Ras de l’eau', top: 'Plongée' }
-    : { angled: 'Angled', low: 'Low angle', top: 'Top-down' };
-
-  const hud = document.createElement('div');
-  hud.className = 'ocean-depth-hud';
-  hud.setAttribute('role', 'region');
-  hud.setAttribute('aria-label', isFr ? 'Contrôles du bassin 3D' : '3D pond controls');
-  hud.innerHTML = `
-    <span class="ocean-depth-hud__dot" aria-hidden="true"></span>
-    <span class="ocean-depth-hud__label">${isFr ? 'BASSIN 3D' : '3D POND'}</span>
-    <button type="button" class="ocean-depth-hud__btn" data-depth-view>${labels[inst.getView?.() || 'angled']}</button>
-    <button type="button" class="ocean-depth-hud__btn" data-depth-ripple>${isFr ? 'Onde' : 'Ripple'}</button>
-    <button type="button" class="ocean-depth-hud__btn ocean-depth-hud__btn--close" data-depth-exit aria-label="${isFr ? 'Quitter le mode 3D' : 'Exit 3D mode'}">[×]</button>
-  `;
-
-  const viewBtn = hud.querySelector('[data-depth-view]');
-  const rippleBtn = hud.querySelector('[data-depth-ripple]');
-  const exitBtn = hud.querySelector('[data-depth-exit]');
-
-  viewBtn?.addEventListener('click', () => {
-    const next = inst.cycleView?.();
-    if (next && viewBtn) viewBtn.textContent = labels[next] || next;
-  });
-  rippleBtn?.addEventListener('click', () => {
-    inst.triggerFeedBurst?.();
-    if (window.__oceanEngine?.ripple) {
-      window.__oceanEngine.ripple(window.innerWidth * 0.5, window.innerHeight * 0.5);
-    }
-  });
-  exitBtn?.addEventListener('click', () => disableOceanDepth3D());
-
-  document.body.appendChild(hud);
-  window.__oceanDepthHud = hud;
-}
-
-function unmountOceanDepthHud() {
-  if (window.__oceanDepthHud) {
-    window.__oceanDepthHud.remove();
-    window.__oceanDepthHud = null;
-  }
-}
-
-function disableOceanDepth3D({ silent = false } = {}) {
-  const inst = window.__oceanDepth3D;
-  unmountOceanDepthHud();
-  if (!inst) return false;
-  inst.destroy?.();
-  window.__threeSceneInstances?.delete(inst);
-  window.__oceanDepth3D = null;
-  document.documentElement.classList.remove('ocean-depth-active');
-  if (!silent) {
-    const msg = uiStrings().toast?.oceanDepthOff;
-    if (msg) showToast(msg);
-  }
-  return true;
-}
-
-async function toggleOceanDepth3D({ silent = false } = {}) {
-  if (window.__oceanDepth3D) {
-    disableOceanDepth3D({ silent });
-    return 'off';
-  }
-  if (isOceanEffectivelyStill() || isOceanPaused()) {
-    return 'unavailable';
-  }
-  const sourceCanvas = document.querySelector('canvas.ocean[data-ocean]');
-  if (!(sourceCanvas instanceof HTMLCanvasElement)) return 'unavailable';
-
-  const bundle = await loadThreeScenesBundle();
-  if (!bundle?.OceanDepth3D) return 'unavailable';
-
-  try {
-    const inst = new bundle.OceanDepth3D(sourceCanvas, {
-      palette: readThreeScenesPalette()
-    });
-    window.__oceanDepth3D = inst;
-    window.__threeSceneInstances = window.__threeSceneInstances || new Set();
-    window.__threeSceneInstances.add(inst);
-    document.documentElement.classList.add('ocean-depth-active');
-    mountOceanDepthHud(inst);
-    if (!silent) {
-      const msg = uiStrings().toast?.oceanDepthOn;
-      if (msg) showToast(msg);
-    }
-    return 'on';
-  } catch {
-    return 'unavailable';
-  }
 }
 
 class KoiOsDesktop {
@@ -5823,8 +5687,6 @@ class KoiOsDesktop {
       } else if (cmd === 'cv' || cmd === 'resume') {
         const pdf = currentLocale() === 'fr' ? '/assets/cv/melih-cetinkaya-cv.pdf' : '/assets/cv/melih-cetinkaya-resume.pdf';
         window.open(pdf, '_blank', 'noopener,noreferrer');
-      } else if (cmd === 'depth' || cmd === '3d') {
-        toggleOceanDepth3D();
       } else if (cmd.startsWith('theme ')) {
         const t = cmd.slice(6).trim();
         setPondTheme(t);
@@ -5862,12 +5724,7 @@ class KoiOsDesktop {
             window.__oceanEngine.ripple(e.clientX, e.clientY);
           }
           if (action === 'feed') {
-            if (window.__oceanEngine?.scatterFood) {
-              window.__oceanEngine.scatterFood(undefined, undefined, 6);
-            }
-            window.__oceanDepth3D?.triggerFeedBurst?.();
-            const toastMsg = uiStrings().toast?.foodScattered;
-            if (toastMsg) showToast(toastMsg);
+            toggleOceanFeedMode();
           } else if (action === 'term') {
             window.__miniTerminal?.show();
           } else if (action === 'cmd') {
@@ -6092,19 +5949,32 @@ class ProjectOsWorkspace {
 
     const extMap = (heading) => {
       const h = heading.toLowerCase();
-      if (h.includes('arch')) return 'arch.iso';
-      if (h.includes('galer') || h.includes('galler')) return 'gallery.dir';
-      if (h.includes('fonct') || h.includes('featur')) return 'features.log';
-      if (h.includes('tech')) return 'stack.json';
-      if (h.includes('action')) return 'actions.sh';
-      return 'overview.md';
+      if (h.includes('arch')) return '.iso';
+      if (h.includes('galer') || h.includes('galler')) return '.dir';
+      if (h.includes('fonct') || h.includes('featur')) return '.log';
+      if (h.includes('tech') || h.includes('stack')) return '.json';
+      return '.md';
     };
 
+    // Hide redundant Actions block (GitHub & Discuss live in sidebar, Back lives in titlebar)
+    const visibleBlocks = [];
+    blocks.forEach((block) => {
+      const h2 = block.querySelector('h2');
+      const rawTitle = h2 ? h2.textContent.trim() : '';
+      if (rawTitle.toLowerCase().includes('action')) {
+        block.hidden = true;
+        block.setAttribute('data-proj-redundant', 'true');
+      } else {
+        visibleBlocks.push(block);
+      }
+    });
+
     const tabBtns = [];
-    blocks.forEach((block, idx) => {
+    visibleBlocks.forEach((block, idx) => {
       const h2 = block.querySelector('h2');
       const rawTitle = h2 ? h2.textContent.trim() : `Section ${idx + 1}`;
-      const fileSlug = `${String(idx + 1).padStart(2, '0')}_${extMap(rawTitle)}`;
+      const num = String(idx + 1).padStart(2, '0');
+      const ext = extMap(rawTitle);
       block.setAttribute('data-proj-pane', String(idx));
       if (idx === 0) block.classList.add('is-active-pane');
 
@@ -6112,10 +5982,10 @@ class ProjectOsWorkspace {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `proj-os-tree__btn${idx === 0 ? ' is-active' : ''}`;
-      btn.innerHTML = `<span class="proj-os-tree__branch" aria-hidden="true">${idx === blocks.length - 1 ? '└─' : '├─'}</span><span class="proj-os-tree__file">${fileSlug}</span><span class="proj-os-tree__name">${rawTitle}</span>`;
+      btn.innerHTML = `<span class="proj-os-tree__branch" aria-hidden="true">${idx === visibleBlocks.length - 1 ? '└─' : '├─'}</span><span class="proj-os-tree__file">${num} · ${rawTitle}</span><span class="proj-os-tree__name" aria-hidden="true">${ext}</span>`;
       btn.addEventListener('click', () => {
         tabBtns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
-        blocks.forEach((blk, i) => {
+        visibleBlocks.forEach((blk, i) => {
           const active = i === idx;
           blk.classList.toggle('is-active-pane', active);
           if (active) blk.classList.add('is-in', 'is-revealed');
@@ -6138,7 +6008,6 @@ class ProjectOsWorkspace {
     const sideFoot = document.createElement('div');
     sideFoot.className = 'proj-os-sidefoot';
     sideFoot.innerHTML = `
-      <a class="proj-os-sidefoot__link" href="${surfaceHref}">[←] 00 Surface</a>
       <button type="button" class="proj-os-sidefoot__link" data-proj-feed>[F] ${isFr ? 'Nourrir' : 'Feed'}</button>
     `;
 
@@ -6185,8 +6054,7 @@ class ProjectOsWorkspace {
     const feedBtn = sideFoot.querySelector('[data-proj-feed]');
     if (feedBtn) {
       feedBtn.addEventListener('click', () => {
-        window.__oceanEngine?.scatterFood?.(undefined, undefined, 6);
-        showToast(uiStrings().toast?.foodScattered || 'Koi fed');
+        toggleOceanFeedMode();
       }, { signal: this.signal });
     }
   }
