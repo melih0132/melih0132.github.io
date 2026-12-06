@@ -163,15 +163,14 @@ const I18N = {
       github: 'GitHub ↗'
     },
     archBlueprint: {
-      hint: 'Hover a node to inspect · click to filter projects',
-      hintTouch: 'Tap a node to inspect · tap again to filter',
-      filterCta: 'Filter →',
-      modeAscii: 'ASCII',
-      mode3d: '3D Iso',
-      layers3d: 'Layers',
-      reset3d: 'Reset',
-      hint3d: 'Drag · orbit · Click block · trace & focus',
-      hint3dTouch: 'Drag · orbit · Tap block · trace & focus'
+      hint: 'Select or hover a component to inspect its role & stack',
+      hintTouch: 'Tap a component to inspect its role & stack',
+      filterCta: 'Filter projects →',
+      layerIn: '01 · Clients & Edge',
+      layerCore: '02 · Core Logic',
+      layerOut: '03 · Data & Services',
+      allLayers: 'All layers',
+      openSvg: 'SVG ↗'
     },
     projectPager: {
       prev: '← Previous project',
@@ -348,15 +347,14 @@ const I18N = {
       github: 'GitHub ↗'
     },
     archBlueprint: {
-      hint: 'Survolez un nœud pour inspecter · cliquez pour filtrer les projets',
-      hintTouch: 'Touchez un nœud pour inspecter · retouchez pour filtrer',
-      filterCta: 'Filtrer →',
-      modeAscii: 'ASCII',
-      mode3d: '3D Iso',
-      layers3d: 'Couches',
-      reset3d: 'Réinit.',
-      hint3d: 'Glisser · pivoter · Clic bloc · tracer & focus',
-      hint3dTouch: 'Glisser · pivoter · Toucher bloc · tracer & focus'
+      hint: 'Survolez ou cliquez un bloc pour inspecter son rôle et sa stack',
+      hintTouch: 'Touchez un bloc pour inspecter son rôle et sa stack',
+      filterCta: 'Filtrer les projets →',
+      layerIn: '01 · Clients & Edge',
+      layerCore: '02 · Orchestration',
+      layerOut: '03 · Données & Services',
+      allLayers: 'Toutes couches',
+      openSvg: 'SVG ↗'
     },
     projectPager: {
       prev: '← Projet précédent',
@@ -4025,7 +4023,7 @@ class ArchDiagram {
     const svg = section.querySelector('.arch-svg');
     if (!diagram || !svg || !svg.querySelector('[data-arch-node]')) return;
 
-    const existing = diagram.querySelector('.arch-ascii-box');
+    const existing = diagram.querySelector('.arch-bp, .arch-ascii-box');
     if (existing) existing.remove();
 
     const ui = uiStrings().archBlueprint || {};
@@ -4056,445 +4054,406 @@ class ArchDiagram {
       else rightFlows.push(label);
     });
 
-    const nodeEls = [];
-    const pipeEls = [];
+    const svgHref = diagram.querySelector('.arch-link')?.getAttribute('href') || '';
 
-    const makeNode = (node, padTo = 0, isCore = false) => {
-      const wrap = document.createDocumentFragment();
+    // Build clean 2D Interactive Blueprint
+    const bp = document.createElement('div');
+    bp.className = 'arch-bp';
+    bp.setAttribute('role', 'region');
+    bp.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Architecture');
+
+    // Header bar with layer tabs + standalone SVG link
+    const head = document.createElement('div');
+    head.className = 'arch-bp__head';
+    const layerMeta = [
+      { col: 0, key: 'in', label: ui.layerIn || '01 · Clients & Edge' },
+      { col: 1, key: 'core', label: ui.layerCore || '02 · Core Logic' },
+      { col: 2, key: 'out', label: ui.layerOut || '03 · Data & Services' }
+    ];
+    const tabsWrap = document.createElement('div');
+    tabsWrap.className = 'arch-bp__layers';
+    const layerBtns = layerMeta.map((lm) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `arch-bp__layer-pill is-${lm.key}`;
+      b.dataset.bpCol = String(lm.col);
+      b.textContent = lm.label;
+      tabsWrap.appendChild(b);
+      return b;
+    });
+    head.appendChild(tabsWrap);
+
+    if (svgHref) {
+      const link = document.createElement('a');
+      link.className = 'arch-bp__svg-link';
+      link.href = svgHref;
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      link.textContent = ui.openSvg || 'SVG ↗';
+      head.appendChild(link);
+    }
+
+    // Stage with SVG connector layer + 3-column node grid
+    const stage = document.createElement('div');
+    stage.className = 'arch-bp__stage';
+
+    const wiresSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    wiresSvg.classList.add('arch-bp__wires');
+    wiresSvg.setAttribute('aria-hidden', 'true');
+
+    const flowLayer = document.createElement('div');
+    flowLayer.className = 'arch-bp__flow-labels';
+    flowLayer.setAttribute('aria-hidden', 'true');
+
+    const grid = document.createElement('div');
+    grid.className = 'arch-bp__grid';
+
+    const nodeRecords = [];
+
+    const createNodeCard = (node, roleClass) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `arch-ascii__node${isCore ? ' arch-ascii__node--core' : ''}`;
-      btn.textContent = node.title;
-      wrap.appendChild(btn);
-      const extra = Math.max(0, padTo - node.title.length);
-      if (extra > 0) wrap.appendChild(document.createTextNode(' '.repeat(extra)));
-      nodeEls.push({ btn, node });
-      return wrap;
-    };
+      btn.className = `arch-bp__node is-${roleClass}`;
+      btn.setAttribute('aria-pressed', 'false');
 
-    const makePipe = (text, relatedNodes) => {
-      const span = document.createElement('span');
-      span.className = 'arch-ascii__pipe';
-      span.textContent = text;
-      pipeEls.push({ el: span, nodes: relatedNodes });
-      return span;
-    };
+      const top = document.createElement('div');
+      top.className = 'arch-bp__node-top';
+      const dot = document.createElement('span');
+      dot.className = 'arch-bp__dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const eye = document.createElement('span');
+      eye.className = 'arch-bp__eyebrow';
+      eye.textContent = node.eyebrow || '';
+      top.append(dot, eye);
 
-    const dashR = (flow, maxLen) => {
-      const label = flow || '';
-      const trail = Math.max(2, maxLen - label.length + 2);
-      return label ? `── ${label} ${'─'.repeat(trail)}` : '─'.repeat(maxLen + 6);
-    };
+      const title = document.createElement('div');
+      title.className = 'arch-bp__title';
+      title.textContent = node.title;
 
-    const lNodeW = Math.max(...leftNodes.map((n) => n.title.length));
-    const lFlowW = leftFlows.length ? Math.max(...leftFlows.map((f) => f.length)) : 4;
-    const rFlowW = rightFlows.length ? Math.max(...rightFlows.map((f) => f.length)) : 4;
-    const coreW = coreNode.title.length;
+      btn.append(top, title);
 
-    const pre = document.createElement('pre');
-    pre.className = 'arch-ascii arch-ascii--horizontal';
-    pre.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Architecture');
-
-    const appendLineTo = (target, ...parts) => {
-      if (target.childNodes.length) target.appendChild(document.createTextNode('\n'));
-      parts.forEach((p) => {
-        if (typeof p === 'string') target.appendChild(document.createTextNode(p));
-        else if (p) target.appendChild(p);
-      });
-    };
-    const appendLine = (...parts) => appendLineTo(pre, ...parts);
-
-    if (leftNodes.length === 2 && rightNodes.length === 2) {
-      // Exact character-column math:
-      // Left junction col X_L = lNodeW + 1 + (lFlowW + 6)
-      // Right junction col X_R = X_L + 5 ('├──▶ ') + coreW + 3 (' ──') = X_L + coreW + 8
-      const xL = lNodeW + 1 + lFlowW + 6;
-      const gapMid = ' '.repeat(coreW + 7);
-      appendLine(
-        makeNode(leftNodes[0], lNodeW),
-        ' ',
-        makePipe(`${dashR(leftFlows[0], lFlowW)}┐`, [leftNodes[0], coreNode]),
-        gapMid,
-        makePipe(`┌${dashR(rightFlows[0], rFlowW)}▶`, [coreNode, rightNodes[0]]),
-        ' ',
-        makeNode(rightNodes[0])
-      );
-      appendLine(
-        ' '.repeat(xL),
-        makePipe('├──▶', [leftNodes[0], leftNodes[1], coreNode]),
-        ' ',
-        makeNode(coreNode, 0, true),
-        ' ',
-        makePipe('──┤', [coreNode, rightNodes[0], rightNodes[1]])
-      );
-      appendLine(
-        makeNode(leftNodes[1], lNodeW),
-        ' ',
-        makePipe(`${dashR(leftFlows[1], lFlowW)}┘`, [leftNodes[1], coreNode]),
-        gapMid,
-        makePipe(`└${dashR(rightFlows[1], rFlowW)}▶`, [coreNode, rightNodes[1]]),
-        ' ',
-        makeNode(rightNodes[1])
-      );
-    } else if (leftNodes.length === 1 && rightNodes.length === 2) {
-      // Right junction col X_R = lNodeW + 1 + (lFlowW + 6) + 1 ('▶') + 1 + coreW + 1 + 2 ('──')
-      const xR = lNodeW + lFlowW + coreW + 12;
-      appendLine(
-        ' '.repeat(xR),
-        makePipe(`┌${dashR(rightFlows[0], rFlowW)}▶`, [coreNode, rightNodes[0]]),
-        ' ',
-        makeNode(rightNodes[0])
-      );
-      appendLine(
-        makeNode(leftNodes[0], lNodeW),
-        ' ',
-        makePipe(`${dashR(leftFlows[0], lFlowW)}▶`, [leftNodes[0], coreNode]),
-        ' ',
-        makeNode(coreNode, 0, true),
-        ' ',
-        makePipe('──┤', [coreNode, rightNodes[0], rightNodes[1]])
-      );
-      appendLine(
-        ' '.repeat(xR),
-        makePipe(`└${dashR(rightFlows[1], rFlowW)}▶`, [coreNode, rightNodes[1]]),
-        ' ',
-        makeNode(rightNodes[1])
-      );
-    } else {
-      appendLine(
-        makeNode(leftNodes[0]),
-        ' ',
-        makePipe(`${dashR(leftFlows[0], lFlowW)}▶`, [leftNodes[0], coreNode]),
-        ' ',
-        makeNode(coreNode, 0, true),
-        ' ',
-        makePipe(`${dashR(rightFlows[0], rFlowW)}▶`, [coreNode, rightNodes[0]]),
-        ' ',
-        makeNode(rightNodes[0])
-      );
-    }
-
-    // Vertical ASCII topology for mobile / narrow viewports (zero horizontal scroll)
-    const preV = document.createElement('pre');
-    preV.className = 'arch-ascii arch-ascii--vertical';
-    preV.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Architecture');
-    const appendLineV = (...parts) => appendLineTo(preV, ...parts);
-
-    if (leftNodes.length === 2) {
-      appendLineV(makePipe('┌ ', [leftNodes[0], coreNode]), makeNode(leftNodes[0]));
-      appendLineV(makePipe(`│   ${leftFlows[0] || ''}`, [leftNodes[0], coreNode]));
-      appendLineV(
-        makePipe('├', [leftNodes[0], leftNodes[1], coreNode]),
-        makePipe(' ', [leftNodes[1], coreNode]),
-        makeNode(leftNodes[1])
-      );
-      appendLineV(
-        makePipe('│', [leftNodes[0], leftNodes[1], coreNode]),
-        makePipe(`   ${leftFlows[1] || ''}`, [leftNodes[1], coreNode])
-      );
-      appendLineV(makePipe('▼', [leftNodes[0], leftNodes[1], coreNode]));
-    } else {
-      appendLineV(makeNode(leftNodes[0]));
-      appendLineV(makePipe(`│   ${leftFlows[0] || ''}`, [leftNodes[0], coreNode]));
-      appendLineV(makePipe('▼', [leftNodes[0], coreNode]));
-    }
-
-    appendLineV(makeNode(coreNode, 0, true));
-
-    if (rightNodes.length === 2) {
-      appendLineV(
-        makePipe('├', [coreNode, rightNodes[0], rightNodes[1]]),
-        makePipe(`── ${rightFlows[0] || ''}`, [coreNode, rightNodes[0]])
-      );
-      appendLineV(
-        makePipe('│', [coreNode, rightNodes[1]]),
-        makePipe('   └─▶ ', [coreNode, rightNodes[0]]),
-        makeNode(rightNodes[0])
-      );
-      appendLineV(makePipe(`└── ${rightFlows[1] || ''}`, [coreNode, rightNodes[1]]));
-      appendLineV(makePipe('    └─▶ ', [coreNode, rightNodes[1]]), makeNode(rightNodes[1]));
-    } else {
-      appendLineV(makePipe(`│   ${rightFlows[0] || ''}`, [coreNode, rightNodes[0]]));
-      appendLineV(makePipe('▼', [coreNode, rightNodes[0]]));
-      appendLineV(makeNode(rightNodes[0]));
-    }
-
-    const box = document.createElement('div');
-    box.className = 'arch-ascii-box';
-
-    const toolbar = document.createElement('div');
-    toolbar.className = 'arch-ascii__toolbar';
-    toolbar.innerHTML = `
-      <div class="arch-ascii__modes" role="tablist" aria-label="Architecture view">
-        <button type="button" class="arch-ascii__mode is-active" data-arch-mode="ascii" aria-selected="true">${ui.modeAscii || 'ASCII'}</button>
-        <button type="button" class="arch-ascii__mode" data-arch-mode="3d" aria-selected="false">${ui.mode3d || '3D Iso'}</button>
-      </div>
-      <div class="arch-ascii__3d-actions" data-arch-3d-actions hidden>
-        <button type="button" class="arch-ascii__reset" data-arch-3d-layers aria-pressed="false">${ui.layers3d || 'Layers'}</button>
-        <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="in" aria-label="Zoom in">+</button>
-        <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="out" aria-label="Zoom out">−</button>
-        <button type="button" class="arch-ascii__reset" data-arch-3d-reset>${ui.reset3d || 'Reset'}</button>
-      </div>
-    `;
-
-    const wrap = document.createElement('div');
-    wrap.className = 'arch-ascii__wrap';
-    wrap.append(pre, preV);
-
-    const stage3d = document.createElement('div');
-    stage3d.className = 'arch-3d__stage';
-    stage3d.hidden = true;
-    stage3d.innerHTML = `
-      <span class="arch-3d__corner is-tl" aria-hidden="true">┌</span>
-      <span class="arch-3d__corner is-tr" aria-hidden="true">┐</span>
-      <span class="arch-3d__corner is-bl" aria-hidden="true">└</span>
-      <span class="arch-3d__corner is-br" aria-hidden="true">┘</span>
-      <span class="arch-3d__hint" aria-hidden="true">${(typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches ? ui.hint3dTouch : ui.hint3d) || 'Drag · orbit 3D'}</span>
-    `;
-
-    const status = document.createElement('div');
-    status.className = 'arch-ascii__status';
-    status.setAttribute('aria-live', 'polite');
-    const statusText = document.createElement('span');
-    statusText.className = 'arch-ascii__status-text';
-    const statusCta = document.createElement('button');
-    statusCta.type = 'button';
-    statusCta.className = 'arch-ascii__status-cta';
-    statusCta.hidden = true;
-    status.append(statusText, statusCta);
-
-    const isTouchEnv = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches;
-    let activeTouchNode = null;
-    let currentNode = null;
-
-    const setDefaultStatus = () => {
-      currentNode = null;
-      statusText.textContent = (isTouchEnv() ? ui.hintTouch : ui.hint) || 'Hover a node to inspect · click to filter projects';
-      statusText.removeAttribute('title');
-      statusCta.textContent = '';
-      statusCta.hidden = true;
-    };
-    setDefaultStatus();
-
-    box.append(toolbar, wrap, stage3d, status);
-    diagram.insertBefore(box, diagram.firstChild);
-    diagram.classList.add('is-ascii');
-
-    const clear = () => {
-      activeTouchNode = null;
-      nodeEls.forEach(({ btn }) => btn.classList.remove('is-hot', 'is-dim'));
-      pipeEls.forEach(({ el }) => el.classList.remove('is-hot', 'is-dim'));
-      setDefaultStatus();
-    };
-
-    const highlight = (targetNode) => {
-      currentNode = targetNode;
-      nodeEls.forEach(({ btn, node }) => {
-        const match = node === targetNode;
-        btn.classList.toggle('is-hot', match);
-        btn.classList.toggle('is-dim', !match);
-      });
-      pipeEls.forEach(({ el, nodes }) => {
-        const match = nodes.includes(targetNode);
-        el.classList.toggle('is-hot', match);
-        el.classList.toggle('is-dim', !match);
-      });
-
-      statusText.innerHTML = '';
-      const strong = document.createElement('strong');
-      const titleLabel = targetNode.eyebrow ? `${targetNode.eyebrow} · ${targetNode.title}` : targetNode.title;
-      strong.textContent = titleLabel;
-      statusText.appendChild(strong);
-      const specs = targetNode.items.length ? targetNode.items.join(' · ') : '';
-      const leg = legendMap.get(targetNode.layer) || '';
-      const detail = specs || leg;
-      if (detail) {
-        statusText.appendChild(document.createTextNode(` — ${detail}`));
-        statusText.title = `${titleLabel} — ${detail}`;
-      } else {
-        statusText.title = titleLabel;
+      if (node.items.length) {
+        const list = document.createElement('ul');
+        list.className = 'arch-bp__items';
+        node.items.forEach((item) => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          list.appendChild(li);
+        });
+        btn.appendChild(list);
       }
-      if (targetNode.techs.length) {
-        statusCta.textContent = ui.filterCta || 'Filter →';
-        statusCta.hidden = false;
-      } else {
-        statusCta.textContent = '';
-        statusCta.hidden = true;
-      }
+
+      const rec = { btn, node, roleClass };
+      nodeRecords.push(rec);
+      return rec;
     };
+
+    const col0 = document.createElement('div');
+    col0.className = 'arch-bp__col arch-bp__col--in';
+    const leftRecs = leftNodes.map((n) => {
+      const r = createNodeCard(n, 'in');
+      col0.appendChild(r.btn);
+      return r;
+    });
+
+    const col1 = document.createElement('div');
+    col1.className = 'arch-bp__col arch-bp__col--core';
+    const coreRec = createNodeCard(coreNode, 'core');
+    col1.appendChild(coreRec.btn);
+
+    const col2 = document.createElement('div');
+    col2.className = 'arch-bp__col arch-bp__col--out';
+    const rightRecs = rightNodes.map((n) => {
+      const r = createNodeCard(n, 'out');
+      col2.appendChild(r.btn);
+      return r;
+    });
+
+    // Mobile vertical flow dividers (visible only on compact viewports)
+    const makeMobileDivider = (flows) => {
+      const div = document.createElement('div');
+      div.className = 'arch-bp__mobile-flows';
+      div.setAttribute('aria-hidden', 'true');
+      const labels = flows.filter(Boolean);
+      div.innerHTML = `<span class="arch-bp__mobile-arrow">↓</span>${labels
+        .map((l) => `<span class="arch-bp__flow-pill">${l}</span>`)
+        .join('')}`;
+      return div;
+    };
+
+    grid.append(col0, makeMobileDivider(leftFlows), col1, makeMobileDivider(rightFlows), col2);
+    stage.append(wiresSvg, flowLayer, grid);
+
+    // Connections definition
+    const connections = [];
+    leftRecs.forEach((lr, idx) => {
+      connections.push({ from: lr, to: coreRec, label: leftFlows[idx] || '' });
+    });
+    rightRecs.forEach((rr, idx) => {
+      connections.push({ from: coreRec, to: rr, label: rightFlows[idx] || '' });
+    });
+
+    // Inspector panel
+    const inspector = document.createElement('div');
+    inspector.className = 'arch-bp__inspector';
+    inspector.setAttribute('aria-live', 'polite');
+
+    const inspBody = document.createElement('div');
+    inspBody.className = 'arch-bp__insp-body';
+    const inspTitle = document.createElement('div');
+    inspTitle.className = 'arch-bp__insp-title';
+    const inspDesc = document.createElement('p');
+    inspDesc.className = 'arch-bp__insp-desc';
+    const inspTags = document.createElement('div');
+    inspTags.className = 'arch-bp__insp-tags';
+    inspBody.append(inspTitle, inspDesc, inspTags);
+
+    const inspCta = document.createElement('button');
+    inspCta.type = 'button';
+    inspCta.className = 'arch-bp__insp-cta';
+    inspCta.hidden = true;
+
+    inspector.append(inspBody, inspCta);
+
+    bp.append(head, stage, inspector);
+    diagram.insertBefore(bp, diagram.firstChild);
+    diagram.classList.add('is-blueprint');
 
     const goFilter = (techs) => {
-      if (!techs.length) return;
+      if (!techs || !techs.length) return;
       const locale = currentLocale();
       softNavigateTo(`/${locale}/?tech=${encodeURIComponent(techs.join(','))}#projects`);
     };
 
-    statusCta.addEventListener(
-      'click',
-      () => {
-        if (currentNode?.techs?.length) goFilter(currentNode.techs);
-      },
-      { signal }
-    );
+    let selectedRec = coreRec;
+    let activeLayerCol = null;
+    const wireEls = [];
 
-    // Lazy-loaded Three.js 3D Isometric Architecture toggle
-    const modeBtns = Array.from(toolbar.querySelectorAll('[data-arch-mode]'));
-    const actions3d = toolbar.querySelector('[data-arch-3d-actions]');
-    const layers3dBtn = toolbar.querySelector('[data-arch-3d-layers]');
-    const zoomInBtn = toolbar.querySelector('[data-arch-3d-zoom="in"]');
-    const zoomOutBtn = toolbar.querySelector('[data-arch-3d-zoom="out"]');
-    const reset3dBtn = toolbar.querySelector('[data-arch-3d-reset]');
-    let arch3dInstance = null;
+    const drawWires = () => {
+      wiresSvg.innerHTML = '';
+      flowLayer.innerHTML = '';
+      wireEls.length = 0;
 
-    const setArchMode = async (mode) => {
-      const is3d = mode === '3d';
-      wrap.hidden = is3d;
-      stage3d.hidden = !is3d;
-      if (actions3d) actions3d.hidden = !is3d;
-      modeBtns.forEach((b) => {
-        const active = b.getAttribute('data-arch-mode') === mode;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      const stageRect = stage.getBoundingClientRect();
+      if (stageRect.width < 10 || window.matchMedia('(max-width: 52em)').matches) return;
+
+      wiresSvg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+      wiresSvg.setAttribute('width', String(stageRect.width));
+      wiresSvg.setAttribute('height', String(stageRect.height));
+
+      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      defs.innerHTML = `
+        <marker id="bp-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 7 4 L 0 7 z" fill="currentColor" />
+        </marker>
+      `;
+      wiresSvg.appendChild(defs);
+
+      connections.forEach((conn) => {
+        const r1 = conn.from.btn.getBoundingClientRect();
+        const r2 = conn.to.btn.getBoundingClientRect();
+        const x1 = r1.right - stageRect.left;
+        const y1 = r1.top + r1.height / 2 - stageRect.top;
+        const x2 = r2.left - stageRect.left;
+        const y2 = r2.top + r2.height / 2 - stageRect.top;
+        const dx = Math.max(24, (x2 - x1) * 0.48);
+        const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.classList.add('arch-bp__wire');
+
+        const basePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        basePath.setAttribute('d', d);
+        basePath.classList.add('arch-bp__wire-base');
+        basePath.setAttribute('marker-end', 'url(#bp-arrow)');
+        basePath.setAttribute('marker-start', 'url(#bp-arrow)');
+
+        const flowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        flowPath.setAttribute('d', d);
+        flowPath.classList.add('arch-bp__wire-flow');
+
+        g.append(basePath, flowPath);
+        wiresSvg.appendChild(g);
+
+        let badge = null;
+        if (conn.label) {
+          badge = document.createElement('span');
+          badge.className = 'arch-bp__flow-badge';
+          badge.textContent = conn.label;
+          badge.style.left = `${(x1 + x2) / 2}px`;
+          badge.style.top = `${(y1 + y2) / 2}px`;
+          flowLayer.appendChild(badge);
+        }
+
+        wireEls.push({ conn, g, badge });
       });
-      if (!is3d || arch3dInstance) return;
 
-      const bundle = await loadThreeScenesBundle();
-      if (!bundle?.ArchDiagram3D || signal.aborted) return;
+      applyVisualState(selectedRec, activeLayerCol);
+    };
 
-      const nodes3d = [];
-      const edges3d = [];
-      const leftIdx = [];
-      leftNodes.forEach((n) => {
-        leftIdx.push(nodes3d.length);
-        nodes3d.push({ title: n.title, eyebrow: n.eyebrow, layer: n.layer, col: 0, ref: n });
+    const renderInspector = (rec) => {
+      if (!rec) return;
+      const { node } = rec;
+      inspTitle.innerHTML = '';
+      const eyeSpan = document.createElement('span');
+      eyeSpan.className = 'arch-bp__insp-eyebrow';
+      eyeSpan.textContent = node.eyebrow || '';
+      const nameStrong = document.createElement('strong');
+      nameStrong.textContent = node.title;
+      inspTitle.append(eyeSpan, nameStrong);
+
+      const leg = legendMap.get(node.layer) || '';
+      inspDesc.textContent = leg || (node.items.length ? node.items.join(' · ') : '');
+
+      inspTags.innerHTML = '';
+      node.techs.slice(0, 6).forEach((t) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'arch-bp__tech-chip';
+        chip.textContent = t;
+        chip.addEventListener('click', () => goFilter([t]), { signal });
+        inspTags.appendChild(chip);
       });
-      const coreIdx = nodes3d.length;
-      nodes3d.push({ title: coreNode.title, eyebrow: coreNode.eyebrow, layer: coreNode.layer, col: 1, isCore: true, ref: coreNode });
-      const rightIdx = [];
-      rightNodes.forEach((n) => {
-        rightIdx.push(nodes3d.length);
-        nodes3d.push({ title: n.title, eyebrow: n.eyebrow, layer: n.layer, col: 2, ref: n });
-      });
-      leftIdx.forEach((from, i) => edges3d.push({ from, to: coreIdx, label: leftFlows[i] || '' }));
-      rightIdx.forEach((to, i) => edges3d.push({ from: coreIdx, to, label: rightFlows[i] || '' }));
 
-      try {
-        arch3dInstance = new bundle.ArchDiagram3D(stage3d, {
-          nodes: nodes3d,
-          edges: edges3d,
-          palette: readThreeScenesPalette(),
-          onHover: (n3d) => {
-            if (!n3d?.ref) clear();
-            else highlight(n3d.ref);
-          },
-          onSelect: (n3d) => {
-            if (n3d?.ref?.techs?.length) goFilter(n3d.ref.techs);
-          }
-        });
-        window.__arch3DInstances = window.__arch3DInstances || new Set();
-        window.__arch3DInstances.add(arch3dInstance);
-        window.__threeSceneInstances = window.__threeSceneInstances || new Set();
-        window.__threeSceneInstances.add(arch3dInstance);
-        arch3dInstance.setPaused?.(isOceanEffectivelyStill() || isOceanPaused());
-        stage3d.classList.add('is-ready');
-      } catch {
-        setArchMode('ascii');
+      if (node.techs.length) {
+        inspCta.textContent = ui.filterCta || 'Filter projects →';
+        inspCta.hidden = false;
+      } else {
+        inspCta.hidden = true;
       }
     };
 
-    modeBtns.forEach((btn) => {
-      btn.addEventListener(
-        'click',
-        () => {
-          const m = btn.getAttribute('data-arch-mode');
-          if (m === 'ascii' || m === '3d') setArchMode(m);
-        },
-        { signal }
-      );
-    });
-    layers3dBtn?.addEventListener('click', () => {
-      if (!arch3dInstance) return;
-      const exploded = arch3dInstance.toggleExploded?.();
-      layers3dBtn.setAttribute('aria-pressed', exploded ? 'true' : 'false');
-      layers3dBtn.classList.toggle('is-active', !!exploded);
-    }, { signal });
-    zoomInBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(-1.4), { signal });
-    zoomOutBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(1.4), { signal });
-    reset3dBtn?.addEventListener('click', () => {
-      arch3dInstance?.setExploded?.(false);
-      layers3dBtn?.setAttribute('aria-pressed', 'false');
-      layers3dBtn?.classList.remove('is-active');
-      arch3dInstance?.resetView();
-    }, { signal });
+    const applyVisualState = (focusRec, layerCol = null) => {
+      nodeRecords.forEach((rec) => {
+        let isHot = false;
+        let isConnected = false;
+        let isDim = false;
 
-    diagram.querySelectorAll('.arch-legend [data-arch-legend]').forEach((li) => {
-      li.addEventListener('click', () => {
-        if (!arch3dInstance || stage3d.hidden) return;
-        const layer = li.getAttribute('data-arch-legend');
-        if (layer) arch3dInstance.focusLayer?.(layer);
-      }, { signal });
-    });
+        if (layerCol !== null) {
+          isHot = rec.node.col === layerCol;
+          isDim = !isHot;
+        } else if (focusRec) {
+          isHot = rec === focusRec;
+          isConnected = connections.some(
+            (c) => (c.from === focusRec && c.to === rec) || (c.to === focusRec && c.from === rec)
+          );
+          isDim = !isHot && !isConnected;
+        }
 
-    signal.addEventListener('abort', () => {
-      if (arch3dInstance) {
-        arch3dInstance.destroy();
-        window.__arch3DInstances?.delete(arch3dInstance);
-        window.__threeSceneInstances?.delete(arch3dInstance);
-        arch3dInstance = null;
-      }
-    });
+        rec.btn.classList.toggle('is-hot', isHot);
+        rec.btn.classList.toggle('is-connected', isConnected);
+        rec.btn.classList.toggle('is-dim', isDim);
+        rec.btn.setAttribute('aria-pressed', isHot ? 'true' : 'false');
+      });
 
-    nodeEls.forEach(({ btn, node }) => {
-      btn.addEventListener(
-        'pointerenter',
-        (e) => {
-          if (e.pointerType === 'touch') return;
-          highlight(node);
-        },
-        { signal }
-      );
-      btn.addEventListener(
-        'pointerleave',
-        (e) => {
-          if (e.pointerType === 'touch') return;
-          clear();
-        },
-        { signal }
-      );
-      btn.addEventListener('focus', () => highlight(node), { signal });
-      btn.addEventListener(
-        'blur',
-        () => {
-          if (!isTouchEnv()) clear();
-        },
-        { signal }
-      );
-      btn.addEventListener(
-        'click',
-        (e) => {
-          e.preventDefault();
-          if (isTouchEnv() && activeTouchNode !== node) {
-            activeTouchNode = node;
-            highlight(node);
-            return;
-          }
-          goFilter(node.techs);
-        },
-        { signal }
-      );
-    });
+      wireEls.forEach(({ conn, g, badge }) => {
+        let active = false;
+        let dim = false;
+        if (layerCol !== null) {
+          active = conn.from.node.col === layerCol || conn.to.node.col === layerCol;
+          dim = !active;
+        } else if (focusRec) {
+          active = conn.from === focusRec || conn.to === focusRec;
+          dim = !active;
+        }
+        g.classList.toggle('is-hot', active);
+        g.classList.toggle('is-dim', dim);
+        if (badge) {
+          badge.classList.toggle('is-hot', active);
+          badge.classList.toggle('is-dim', dim);
+        }
+      });
 
-    document.addEventListener(
+      layerBtns.forEach((b) => {
+        const c = Number(b.dataset.bpCol);
+        const active = layerCol !== null ? c === layerCol : focusRec?.node.col === c;
+        b.classList.toggle('is-active', active);
+      });
+    };
+
+    inspCta.addEventListener(
       'click',
-      (e) => {
-        if (activeTouchNode && !box.contains(e.target)) clear();
+      () => {
+        if (selectedRec?.node?.techs?.length) goFilter(selectedRec.node.techs);
       },
       { signal }
     );
 
+    layerBtns.forEach((b) => {
+      b.addEventListener(
+        'click',
+        () => {
+          const col = Number(b.dataset.bpCol);
+          if (activeLayerCol === col) {
+            activeLayerCol = null;
+            applyVisualState(selectedRec, null);
+            renderInspector(selectedRec);
+          } else {
+            activeLayerCol = col;
+            const firstInCol = nodeRecords.find((r) => r.node.col === col) || selectedRec;
+            selectedRec = firstInCol;
+            applyVisualState(null, col);
+            renderInspector(firstInCol);
+          }
+        },
+        { signal }
+      );
+    });
+
+    nodeRecords.forEach((rec) => {
+      rec.btn.addEventListener(
+        'pointerenter',
+        (e) => {
+          if (e.pointerType === 'touch') return;
+          activeLayerCol = null;
+          applyVisualState(rec, null);
+          renderInspector(rec);
+        },
+        { signal }
+      );
+      rec.btn.addEventListener(
+        'pointerleave',
+        (e) => {
+          if (e.pointerType === 'touch') return;
+          applyVisualState(selectedRec, activeLayerCol);
+          renderInspector(selectedRec);
+        },
+        { signal }
+      );
+      rec.btn.addEventListener(
+        'click',
+        () => {
+          activeLayerCol = null;
+          selectedRec = rec;
+          applyVisualState(rec, null);
+          renderInspector(rec);
+        },
+        { signal }
+      );
+    });
+
+    renderInspector(coreRec);
+    applyVisualState(coreRec, null);
+
+    let rafId = 0;
+    const scheduleDraw = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        drawWires();
+      });
+    };
+
+    const ro = new ResizeObserver(scheduleDraw);
+    ro.observe(stage);
+    window.addEventListener('resize', scheduleDraw, { signal });
+    scheduleDraw();
+
     signal.addEventListener('abort', () => {
-      box.remove();
-      diagram.classList.remove('is-ascii');
+      if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
+      bp.remove();
+      diagram.classList.remove('is-blueprint');
     });
   }
 }
@@ -5371,6 +5330,8 @@ class KoiOsDesktop {
       if (openWins.length) {
         openWins.sort((a, b) => (Number(b[1].style.zIndex) || 0) - (Number(a[1].style.zIndex) || 0));
         this.focusWindow(openWins[0][0]);
+      } else {
+        this.clearLocationHash();
       }
     }
     this.syncChrome();
@@ -5412,7 +5373,14 @@ class KoiOsDesktop {
       win.classList.remove('is-open', 'is-focused', 'is-maximized');
     });
     this.activeWindowId = null;
+    this.clearLocationHash();
     this.syncChrome();
+  }
+
+  clearLocationHash() {
+    if (location.hash && /^#(projects|about|contact|home)$/.test(location.hash)) {
+      history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+    }
   }
 
   tileWindows() {
@@ -5703,13 +5671,10 @@ class KoiOsDesktop {
 
   hydrateFromLocation() {
     const params = new URLSearchParams(location.search);
-    const hash = (location.hash || '').replace(/^#/, '');
-    if (params.has('tech') || hash === 'projects') {
+    if (params.has('tech')) {
       this.openWindow('projects');
-    } else if (hash === 'about') {
-      this.openWindow('about');
-    } else if (hash === 'contact') {
-      this.openWindow('contact');
+    } else {
+      this.clearLocationHash();
     }
     this.syncChrome();
   }
@@ -5990,7 +5955,8 @@ class ProjectOsWorkspace {
           blk.classList.toggle('is-active-pane', active);
           if (active) blk.classList.add('is-in', 'is-revealed');
         });
-        if (!shell.classList.contains('is-tabbed')) {
+        const isCompact = window.matchMedia('(max-width: 56em)').matches;
+        if (isCompact || !shell.classList.contains('is-tabbed')) {
           block.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
           viewport.scrollTo({ top: 0, behavior: 'smooth' });
