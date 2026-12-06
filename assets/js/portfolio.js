@@ -4062,9 +4062,14 @@ class ArchDiagram {
     bp.setAttribute('role', 'region');
     bp.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Architecture');
 
-    // Header bar with layer tabs + standalone SVG link
+    // Header bar with layer tabs (desktop) + compact label (mobile) + standalone SVG link
     const head = document.createElement('div');
     head.className = 'arch-bp__head';
+    const mobileTitle = document.createElement('span');
+    mobileTitle.className = 'arch-bp__mobile-head-title';
+    mobileTitle.textContent = currentLocale() === 'fr' ? '01 → 03 · FLUX SYSTÈME' : '01 → 03 · SYSTEM FLOW';
+    head.appendChild(mobileTitle);
+
     const layerMeta = [
       { col: 0, key: 'in', label: ui.layerIn || '01 · Clients & Edge' },
       { col: 1, key: 'core', label: ui.layerCore || '02 · Core Logic' },
@@ -4169,19 +4174,7 @@ class ArchDiagram {
       return r;
     });
 
-    // Mobile vertical flow dividers (visible only on compact viewports)
-    const makeMobileDivider = (flows) => {
-      const div = document.createElement('div');
-      div.className = 'arch-bp__mobile-flows';
-      div.setAttribute('aria-hidden', 'true');
-      const labels = flows.filter(Boolean);
-      div.innerHTML = `<span class="arch-bp__mobile-arrow">↓</span>${labels
-        .map((l) => `<span class="arch-bp__flow-pill">${l}</span>`)
-        .join('')}`;
-      return div;
-    };
-
-    grid.append(col0, makeMobileDivider(leftFlows), col1, makeMobileDivider(rightFlows), col2);
+    grid.append(col0, col1, col2);
     stage.append(wiresSvg, flowLayer, grid);
 
     // Connections definition
@@ -4193,7 +4186,124 @@ class ArchDiagram {
       connections.push({ from: coreRec, to: rr, label: rightFlows[idx] || '' });
     });
 
-    // Inspector panel
+    const goFilter = (techs) => {
+      if (!techs || !techs.length) return;
+      const locale = currentLocale();
+      softNavigateTo(`/${locale}/?tech=${encodeURIComponent(techs.join(','))}#projects`);
+    };
+
+    // Dedicated Mobile Vertical Pipeline (clean timeline rail + inline accordion details)
+    const mobileWrap = document.createElement('div');
+    mobileWrap.className = 'arch-bp__mobile';
+
+    const buildMobileStage = (num, label, roleClass, items) => {
+      const sec = document.createElement('div');
+      sec.className = `arch-m__stage is-${roleClass}`;
+
+      const stageHead = document.createElement('div');
+      stageHead.className = 'arch-m__stage-head';
+      stageHead.innerHTML = `<span class="arch-m__step">${num}</span><span class="arch-m__stage-label">${label.replace(/^\d+\s*·\s*/, '')}</span>`;
+      sec.appendChild(stageHead);
+
+      const cards = document.createElement('div');
+      cards.className = 'arch-m__cards';
+
+      items.forEach(({ node, flow, flowPos }) => {
+        const card = document.createElement('details');
+        card.className = `arch-m__card is-${roleClass}`;
+
+        const summary = document.createElement('summary');
+        summary.className = 'arch-m__summary';
+
+        const mainCol = document.createElement('div');
+        mainCol.className = 'arch-m__main';
+
+        if (flow && flowPos === 'top') {
+          const fl = document.createElement('span');
+          fl.className = 'arch-m__flow';
+          fl.textContent = `⇄ ${flow}`;
+          mainCol.appendChild(fl);
+        }
+
+        const metaRow = document.createElement('div');
+        metaRow.className = 'arch-m__eyebrow';
+        metaRow.textContent = node.eyebrow || '';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'arch-m__title';
+        titleEl.textContent = node.title;
+
+        mainCol.append(metaRow, titleEl);
+
+        if (node.items.length) {
+          const specs = document.createElement('div');
+          specs.className = 'arch-m__specs';
+          specs.textContent = node.items.join(' · ');
+          mainCol.appendChild(specs);
+        }
+
+        if (flow && flowPos === 'bottom') {
+          const fl = document.createElement('span');
+          fl.className = 'arch-m__flow is-out';
+          fl.textContent = `↳ ${flow}`;
+          mainCol.appendChild(fl);
+        }
+
+        const chev = document.createElement('span');
+        chev.className = 'arch-m__chev';
+        chev.setAttribute('aria-hidden', 'true');
+        chev.textContent = '+';
+
+        summary.append(mainCol, chev);
+        card.appendChild(summary);
+
+        const body = document.createElement('div');
+        body.className = 'arch-m__detail';
+        const leg = legendMap.get(node.layer) || '';
+        if (leg) {
+          const p = document.createElement('p');
+          p.className = 'arch-m__desc';
+          p.textContent = leg;
+          body.appendChild(p);
+        }
+        if (node.techs.length) {
+          const tagsRow = document.createElement('div');
+          tagsRow.className = 'arch-m__tags';
+          node.techs.slice(0, 6).forEach((t) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'arch-bp__tech-chip';
+            chip.textContent = t;
+            chip.addEventListener('click', () => goFilter([t]), { signal });
+            tagsRow.appendChild(chip);
+          });
+          body.appendChild(tagsRow);
+        }
+        card.appendChild(body);
+        cards.appendChild(card);
+      });
+
+      sec.appendChild(cards);
+      return sec;
+    };
+
+    mobileWrap.append(
+      buildMobileStage(
+        '01',
+        layerMeta[0].label,
+        'in',
+        leftNodes.map((n, i) => ({ node: n, flow: leftFlows[i] || '', flowPos: 'bottom' }))
+      ),
+      buildMobileStage('02', layerMeta[1].label, 'core', [{ node: coreNode, flow: '', flowPos: '' }]),
+      buildMobileStage(
+        '03',
+        layerMeta[2].label,
+        'out',
+        rightNodes.map((n, i) => ({ node: n, flow: rightFlows[i] || '', flowPos: 'top' }))
+      )
+    );
+
+    // Inspector panel (desktop)
     const inspector = document.createElement('div');
     inspector.className = 'arch-bp__inspector';
     inspector.setAttribute('aria-live', 'polite');
@@ -4215,15 +4325,9 @@ class ArchDiagram {
 
     inspector.append(inspBody, inspCta);
 
-    bp.append(head, stage, inspector);
+    bp.append(head, stage, mobileWrap, inspector);
     diagram.insertBefore(bp, diagram.firstChild);
     diagram.classList.add('is-blueprint');
-
-    const goFilter = (techs) => {
-      if (!techs || !techs.length) return;
-      const locale = currentLocale();
-      softNavigateTo(`/${locale}/?tech=${encodeURIComponent(techs.join(','))}#projects`);
-    };
 
     let selectedRec = coreRec;
     let activeLayerCol = null;
