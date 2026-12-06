@@ -149,6 +149,7 @@
           <span class="tategaki-stamp" aria-hidden="true">水面・錦鯉</span>
           <div class="os-pond-hud__stack">
             <button type="button" class="pond-key-btn" data-hero-action="feed">[F] Nourrir koï</button>
+            <button type="button" class="pond-key-btn pond-key-btn--theme" data-pond-theme-cycle><span class="header__panel-theme-dot" aria-hidden="true"></span><span class="header__panel-theme-label">Brume bleue</span></button>
             <button type="button" class="pond-key-btn" data-hero-action="cmd">[⌘K] Palette</button>
             <button type="button" class="pond-key-btn" data-os-tile>[⊞] Mosaïque</button>
           </div>
@@ -168,7 +169,8 @@
             <span>Recherche alternance M2 · Rentrée 2027</span>
           </div>
           <div class="os-identity__actions">
-            <a class="btn btn--solid" href="/assets/cv/melih-cetinkaya-cv.pdf" target="_blank" rel="noreferrer">[↗] CV.pdf</a>
+            <button type="button" class="btn btn--solid" data-os-open="projects">Explorer les projets →</button>
+            <a class="btn" href="/assets/cv/melih-cetinkaya-cv.pdf" target="_blank" rel="noreferrer">[↗] CV.pdf</a>
           </div>
         </div>
 
@@ -603,6 +605,25 @@
             </div>
           </div>
 
+          <div class="dossier-kpis" aria-label="Repères clés">
+            <div class="dossier-kpi">
+              <span class="dossier-kpi__val">19</span>
+              <span class="dossier-kpi__label">Projets &amp; labs</span>
+            </div>
+            <div class="dossier-kpi">
+              <span class="dossier-kpi__val">2</span>
+              <span class="dossier-kpi__label">Expériences pro</span>
+            </div>
+            <div class="dossier-kpi">
+              <span class="dossier-kpi__val">MIASHS</span>
+              <span class="dossier-kpi__label">Master · UGA</span>
+            </div>
+            <div class="dossier-kpi">
+              <span class="dossier-kpi__val">2027</span>
+              <span class="dossier-kpi__label">Dispo alternance M2</span>
+            </div>
+          </div>
+
           <div class="dossier-split">
             <div class="dossier-pane dossier-pane--log">
               <div class="dossier-pane__head">
@@ -827,10 +848,10 @@
     <!-- Bottom Dock -->
     <footer class="os-dock footer" aria-label="Barre de navigation">
       <div class="os-dock__apps" role="toolbar" aria-label="Fenêtres">
-        <button type="button" class="os-dock__btn is-active" data-os-launch="surface"><span class="os-dock__dot" aria-hidden="true"></span>00 水面</button>
-        <button type="button" class="os-dock__btn" data-os-toggle="projects"><span class="os-dock__dot" aria-hidden="true"></span>01 Projets</button>
-        <button type="button" class="os-dock__btn" data-os-toggle="about"><span class="os-dock__dot" aria-hidden="true"></span>02 Parcours</button>
-        <button type="button" class="os-dock__btn" data-os-toggle="contact"><span class="os-dock__dot" aria-hidden="true"></span>03 Signal</button>
+        <button type="button" class="os-dock__btn is-active" data-os-launch="surface"><span class="os-dock__dot" aria-hidden="true"></span><span class="os-dock__desk">00 水面</span><span class="os-dock__mob">Accueil</span></button>
+        <button type="button" class="os-dock__btn" data-os-toggle="projects"><span class="os-dock__dot" aria-hidden="true"></span><span class="os-dock__desk">01 Projets</span><span class="os-dock__mob">Projets</span></button>
+        <button type="button" class="os-dock__btn" data-os-toggle="about"><span class="os-dock__dot" aria-hidden="true"></span><span class="os-dock__desk">02 Parcours</span><span class="os-dock__mob">Parcours</span></button>
+        <button type="button" class="os-dock__btn" data-os-toggle="contact"><span class="os-dock__dot" aria-hidden="true"></span><span class="os-dock__desk">03 Signal</span><span class="os-dock__mob">Contact</span></button>
         <button type="button" class="os-dock__btn" data-hero-action="term"><span class="os-dock__dot" aria-hidden="true"></span>&gt;_ Shell</button>
       </div>
 

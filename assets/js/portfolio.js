@@ -435,15 +435,15 @@ const POND_THEMES = {
 
 function readPondThemePref() {
   try {
-    const id = localStorage.getItem(OCEAN_THEME_KEY) || 'ink';
-    return Object.prototype.hasOwnProperty.call(POND_THEMES, id) ? id : 'ink';
+    const id = localStorage.getItem(OCEAN_THEME_KEY) || 'mist';
+    return Object.prototype.hasOwnProperty.call(POND_THEMES, id) ? id : 'mist';
   } catch {
-    return 'ink';
+    return 'mist';
   }
 }
 
 function setPondTheme(themeId, { animate = true, silent = false } = {}) {
-  const id = Object.prototype.hasOwnProperty.call(POND_THEMES, themeId) ? themeId : 'ink';
+  const id = Object.prototype.hasOwnProperty.call(POND_THEMES, themeId) ? themeId : 'mist';
   try {
     localStorage.setItem(OCEAN_THEME_KEY, id);
   } catch {}
@@ -489,7 +489,7 @@ function syncPondThemeButtons() {
     const dot = btn.querySelector('.header__panel-theme-dot');
     const text = btn.querySelector('.header__panel-theme-label');
     if (dot) dot.style.background = color;
-    if (text) text.textContent = `${prefix} · ${label}`;
+    if (text) text.textContent = btn.classList.contains('pond-key-btn--theme') ? label : `${prefix} · ${label}`;
     btn.setAttribute('aria-label', `${prefix} : ${label}`);
   });
 }
@@ -1387,6 +1387,17 @@ class ProjectFilters {
       chip.appendChild(x);
       this.chipsWrap.appendChild(chip);
     });
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'projects-filters-reset';
+    resetBtn.textContent = currentLocale() === 'fr' ? 'Réinitialiser ×' : 'Reset ×';
+    resetBtn.addEventListener('click', () => {
+      this.activeFilters.clear();
+      this.filterProjects();
+      this.syncUrlParams();
+    });
+    this.chipsWrap.appendChild(resetBtn);
   }
 
   resolveFilterLabel(rawKeyOrLabel) {
@@ -1792,8 +1803,18 @@ class ProjectFilters {
       return;
     }
     const ui = uiStrings().projectFilterUi || {};
-    const formatter = ui.resultsCount || ((n) => `${n}`);
-    this.resultsCountEl.textContent = formatter(count);
+    const total = this.projectCards ? this.projectCards.length : count;
+    if (this.activeFilters && this.activeFilters.size > 0 && total > 0) {
+      const noun = currentLocale() === 'fr'
+        ? (count === 1 ? 'projet' : 'projets')
+        : (count === 1 ? 'project' : 'projects');
+      this.resultsCountEl.textContent = `${count} / ${total} ${noun}`;
+      this.resultsCountEl.classList.add('is-filtered');
+    } else {
+      const formatter = ui.resultsCount || ((n) => `${n}`);
+      this.resultsCountEl.textContent = formatter(count);
+      this.resultsCountEl.classList.remove('is-filtered');
+    }
   }
 
   destroy() {
@@ -1882,7 +1903,12 @@ class ContactForm {
 
       if (response.ok) {
         this.showMessage(contactUi.success, 'success');
+        if (typeof showToast === 'function') showToast(contactUi.success);
         this.form.reset();
+        document.querySelectorAll('[data-dispatch-preset].is-selected').forEach((p) => {
+          p.classList.remove('is-selected');
+          p.setAttribute('aria-pressed', 'false');
+        });
       } else {
         this.showMessage(contactUi.error, 'error');
       }
@@ -1920,12 +1946,13 @@ class ContactForm {
     this.form.appendChild(messageElement);
 
     // Attendre un peu avant de commencer la disparition pour laisser le temps de voir le message
+    const visibleMs = type === 'success' ? 7000 : CONFIG.messageDisplayTime;
     setTimeout(() => {
       messageElement.classList.add('fade-out');
       setTimeout(() => {
         messageElement.remove();
       }, 400);
-    }, CONFIG.messageDisplayTime - 400);
+    }, visibleMs - 400);
   }
 }
 
@@ -3552,8 +3579,29 @@ class GallerySpotlight {
     this.nextBtn.setAttribute('aria-label', this.ui.next || 'Next image');
     this.nextBtn.textContent = '›';
 
+    this.thumbs = document.createElement('div');
+    this.thumbs.className = 'spotlight__thumbs';
+    this.thumbs.setAttribute('aria-label', this.ui.dialogLabel || 'Gallery thumbnails');
+    this.thumbBtns = this.items.map((fig, idx) => {
+      const srcImg = fig.querySelector('img');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'spotlight__thumb';
+      btn.setAttribute('aria-label', `${idx + 1} / ${this.items.length}`);
+      if (srcImg) {
+        const tImg = document.createElement('img');
+        tImg.src = srcImg.currentSrc || srcImg.src;
+        tImg.alt = '';
+        tImg.loading = 'lazy';
+        btn.appendChild(tImg);
+      }
+      btn.addEventListener('click', () => this.show(idx, idx > this.index ? 1 : -1));
+      this.thumbs.appendChild(btn);
+      return btn;
+    });
+
     this.panel.append(this.img, this.caption);
-    this.root.append(this.backdrop, this.counter, this.prevBtn, this.panel, this.nextBtn, this.closeBtn);
+    this.root.append(this.backdrop, this.counter, this.prevBtn, this.panel, this.nextBtn, this.closeBtn, this.thumbs);
     document.body.appendChild(this.root);
 
     this.backdrop.addEventListener('click', () => this.close());
@@ -3658,6 +3706,15 @@ class GallerySpotlight {
     const multi = this.items.length > 1;
     this.prevBtn.hidden = !multi;
     this.nextBtn.hidden = !multi;
+    if (this.thumbs) {
+      this.thumbs.hidden = !multi;
+      this.thumbBtns?.forEach((btn, idx) => {
+        const active = idx === nextIndex;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-current', active ? 'true' : 'false');
+        if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    }
     if (this.counter) {
       this.counter.hidden = !multi;
       const num = String(nextIndex + 1).padStart(2, '0');
@@ -5635,8 +5692,17 @@ class KoiOsDesktop {
 
       handle.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 || e.target.closest('button') || this.isCompactViewport()) return;
-        if (win.classList.contains('is-maximized')) return;
-        win.classList.remove('is-tiled-left', 'is-tiled-right');
+        const ws = document.querySelector('[data-os-workspace]');
+        const wsRect = ws ? ws.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+
+        // Allow dragging out of maximized or tiled state (native OS behavior)
+        if (win.classList.contains('is-maximized') || win.classList.contains('is-tiled-left') || win.classList.contains('is-tiled-right')) {
+          win.classList.remove('is-maximized', 'is-tiled-left', 'is-tiled-right');
+          const relX = e.clientX - wsRect.left - wsRect.width / 2;
+          win.style.setProperty('--win-x', `${(relX * 0.4).toFixed(1)}px`);
+          win.style.setProperty('--win-y', '0px');
+        }
+
         this.focusWindow(id);
         const startX = e.clientX;
         const startY = e.clientY;
@@ -5645,9 +5711,22 @@ class KoiOsDesktop {
         win.classList.add('is-dragging');
         handle.setPointerCapture(e.pointerId);
 
+        let snapZone = null;
+        let preview = ws?.querySelector('.os-snap-preview');
+        if (!preview && ws) {
+          preview = document.createElement('div');
+          preview.className = 'os-snap-preview';
+          preview.setAttribute('aria-hidden', 'true');
+          ws.appendChild(preview);
+        }
+
+        const updateSnapPreview = (zone) => {
+          snapZone = zone;
+          if (!preview) return;
+          preview.className = `os-snap-preview${zone ? ` is-visible is-${zone}` : ''}`;
+        };
+
         const onMove = (ev) => {
-          const ws = document.querySelector('[data-os-workspace]');
-          const wsRect = ws ? ws.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
           const maxX = Math.max(120, wsRect.width * 0.48);
           const minY = -20;
           const maxY = Math.max(80, wsRect.height - 90);
@@ -5655,6 +5734,18 @@ class KoiOsDesktop {
           const nextY = Math.max(minY, Math.min(maxY, origY + (ev.clientY - startY)));
           win.style.setProperty('--win-x', `${nextX.toFixed(1)}px`);
           win.style.setProperty('--win-y', `${nextY.toFixed(1)}px`);
+
+          // Detect edge snap zones (left, right, top)
+          const edgeMargin = 42;
+          if (ev.clientX <= wsRect.left + edgeMargin) {
+            updateSnapPreview('left');
+          } else if (ev.clientX >= wsRect.right - edgeMargin) {
+            updateSnapPreview('right');
+          } else if (ev.clientY <= wsRect.top + 28) {
+            updateSnapPreview('max');
+          } else {
+            updateSnapPreview(null);
+          }
         };
 
         const onUp = () => {
@@ -5662,6 +5753,25 @@ class KoiOsDesktop {
           handle.removeEventListener('pointermove', onMove);
           handle.removeEventListener('pointerup', onUp);
           handle.removeEventListener('pointercancel', onUp);
+          const zone = snapZone;
+          updateSnapPreview(null);
+
+          if (zone === 'left') {
+            win.classList.remove('is-maximized', 'is-tiled-right');
+            win.classList.add('is-tiled-left');
+            win.style.removeProperty('--win-x');
+            win.style.removeProperty('--win-y');
+          } else if (zone === 'right') {
+            win.classList.remove('is-maximized', 'is-tiled-left');
+            win.classList.add('is-tiled-right');
+            win.style.removeProperty('--win-x');
+            win.style.removeProperty('--win-y');
+          } else if (zone === 'max') {
+            win.classList.remove('is-tiled-left', 'is-tiled-right');
+            win.classList.add('is-maximized');
+            win.style.removeProperty('--win-x');
+            win.style.removeProperty('--win-y');
+          }
         };
 
         handle.addEventListener('pointermove', onMove);
@@ -5683,6 +5793,8 @@ class KoiOsDesktop {
         else if (e.key === '1') this.openWindow('projects');
         else if (e.key === '2') this.openWindow('about');
         else if (e.key === '3') this.openWindow('contact');
+        else if ((e.key === 'm' || e.key === 'M') && this.activeWindowId) this.toggleMaximize(this.activeWindowId);
+        else if (e.key === 't' || e.key === 'T') this.tileWindows();
       }
     }, { signal: this.signal });
   }
@@ -5803,6 +5915,20 @@ class KoiOsDesktop {
         { signal: this.signal }
       );
     });
+
+    document.querySelectorAll('.os-pond-hud [data-pond-theme-cycle]').forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        (e) => {
+          if (window.__oceanEngine?.ripple) {
+            window.__oceanEngine.ripple(e.clientX, e.clientY);
+          }
+          cyclePondTheme();
+        },
+        { signal: this.signal }
+      );
+    });
+    syncPondThemeButtons();
   }
 
   initDispatchPresets() {
@@ -5812,12 +5938,17 @@ class KoiOsDesktop {
     const messageEl = document.getElementById('message');
 
     presets.forEach((btn) => {
+      btn.setAttribute('aria-pressed', 'false');
       btn.addEventListener(
         'click',
         (e) => {
           const reasonVal = btn.getAttribute('data-dispatch-preset');
           const draft = btn.getAttribute('data-dispatch-draft') || '';
-          presets.forEach((p) => p.classList.toggle('is-selected', p === btn));
+          presets.forEach((p) => {
+            const active = p === btn;
+            p.classList.toggle('is-selected', active);
+            p.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
           if (reasonEl && reasonVal) {
             reasonEl.value = reasonVal;
             reasonEl.dispatchEvent(new Event('change', { bubbles: true }));
