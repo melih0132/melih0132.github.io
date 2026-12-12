@@ -207,8 +207,7 @@ textarea {
 .hero__hint,
 .project-hero .wrap,
 .skip-link,
-.cmd-palette,
-.toast-stack {
+.cmd-palette {
   pointer-events: auto;
 }
 
@@ -2393,48 +2392,10 @@ body.nav-open {
   text-transform: uppercase;
 }
 
-/* Minimalist toast notifications */
-.toast-stack {
-  position: fixed;
-  right: var(--pad);
-  bottom: max(var(--pad), env(safe-area-inset-bottom));
-  z-index: 95;
-  display: grid;
-  gap: 0.5rem;
-  max-width: min(calc(100vw - 2 * var(--pad)), 24rem);
-  pointer-events: none;
-}
-
 @media (max-width: 36em) {
-  .toast-stack {
-    left: var(--pad);
-    max-width: none;
-  }
-
   .cmd-palette {
     padding-top: max(1rem, 6vh);
   }
-}
-
-.toast {
-  pointer-events: auto;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--accent);
-  background: var(--scrim-strong);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  color: var(--koi-shiro);
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
-  opacity: 0;
-  transform: translateY(0.35rem);
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.toast.is-visible {
-  opacity: 1;
-  transform: none;
 }
 
 /* Project detail */

@@ -74,30 +74,11 @@ const I18N = {
       label: 'On this page',
       toggle: 'Contents'
     },
-    toast: {
-      oceanPaused: 'Ocean paused · Space to resume',
-      oceanResumed: 'Ocean resumed',
-      oceanReducedOn: 'Reduced ocean enabled',
-      oceanReducedOff: 'Full ocean enabled',
-      emailCopied: 'Email copied · m.ctk3201@gmail.com',
-      filterApplied: (tech) => `Filter active: ${tech}`,
-      feedModeOn: 'Feed mode active · click or drag on pond · F to exit',
-      feedModeOff: 'Feed mode disabled',
-      foodScattered: 'Golden pellets scattered across the pond',
-      themeApplied: (name) => `Pond ambiance: ${name}`,
-      koiInspect: (variety, depthPct, eaten) =>
-        `${variety} · depth ${depthPct}%${eaten > 0 ? ` · ${eaten} caught` : ''}`
-    },
     pondThemes: {
       ink: 'Night Ink',
       momiji: 'Autumn Momiji',
       dawn: 'Golden Dawn',
       mist: 'Blue Mist'
-    },
-    koiVarieties: {
-      kohaku: 'Kohaku (cream & vermillion)',
-      showa: 'Showa (ink, cream & red)',
-      ogon: 'Ogon (metallic gold)'
     },
     terminal: {
       triggerLabel: 'Mini-terminal',
@@ -130,6 +111,8 @@ const I18N = {
       contactLine: 'Email copied: m.ctk3201@gmail.com · scrolling to #contact',
       feedDone: 'Scattered golden pellets into the pond.',
       themeUsage: 'Available themes: ink, momiji, dawn, mist (e.g. "theme momiji")',
+      paused: 'Ocean paused · Space to resume',
+      resumed: 'Ocean resumed',
       projectNotFound: (q) => `No project matching "${q}". Try "projects".`,
       openingProject: (title) => `Opening ${title}…`,
       filteringTech: (tech) => `Filtering projects by ${tech}…`
@@ -258,30 +241,11 @@ const I18N = {
       label: 'Sur cette page',
       toggle: 'Sommaire'
     },
-    toast: {
-      oceanPaused: 'Océan en pause · Espace pour reprendre',
-      oceanResumed: 'Océan relancé',
-      oceanReducedOn: 'Mode océan réduit activé',
-      oceanReducedOff: 'Océan complet activé',
-      emailCopied: 'Email copié · m.ctk3201@gmail.com',
-      filterApplied: (tech) => `Filtre actif : ${tech}`,
-      feedModeOn: 'Mode nourrir actif · cliquez ou glissez sur l’étang · F pour quitter',
-      feedModeOff: 'Mode nourrir désactivé',
-      foodScattered: 'Pétales dorés semés dans l’étang',
-      themeApplied: (name) => `Ambiance de l’étang : ${name}`,
-      koiInspect: (variety, depthPct, eaten) =>
-        `${variety} · profondeur ${depthPct}%${eaten > 0 ? ` · ${eaten} prise${eaten > 1 ? 's' : ''}` : ''}`
-    },
     pondThemes: {
       ink: 'Encre nocturne',
       momiji: 'Automne Momiji',
       dawn: 'Aube dorée',
       mist: 'Brume bleue'
-    },
-    koiVarieties: {
-      kohaku: 'Kohaku (crème & vermillon)',
-      showa: 'Showa (encre, crème & rouge)',
-      ogon: 'Ogon (or métallique)'
     },
     terminal: {
       triggerLabel: 'Mini-terminal',
@@ -314,6 +278,8 @@ const I18N = {
       contactLine: 'Email copié : m.ctk3201@gmail.com · défilement vers #contact',
       feedDone: 'Pétales dorés semés dans l’étang.',
       themeUsage: 'Ambiances disponibles : ink, momiji, dawn, mist (ex. « theme momiji »)',
+      paused: 'Océan en pause · Espace pour reprendre',
+      resumed: 'Océan relancé',
       projectNotFound: (q) => `Aucun projet correspondant à « ${q} ». Essayez « projects ».`,
       openingProject: (title) => `Ouverture de ${title}…`,
       filteringTech: (tech) => `Filtrage des projets par ${tech}…`
@@ -442,7 +408,7 @@ function readPondThemePref() {
   }
 }
 
-function setPondTheme(themeId, { animate = true, silent = false } = {}) {
+function setPondTheme(themeId, { animate = true } = {}) {
   const id = Object.prototype.hasOwnProperty.call(POND_THEMES, themeId) ? themeId : 'mist';
   try {
     localStorage.setItem(OCEAN_THEME_KEY, id);
@@ -462,12 +428,6 @@ function setPondTheme(themeId, { animate = true, silent = false } = {}) {
   }
   if (window.__threeSceneInstances) {
     window.__threeSceneInstances.forEach((inst) => inst.setPalette?.(threePal));
-  }
-  if (!silent) {
-    const t = uiStrings().toast || {};
-    const names = uiStrings().pondThemes || {};
-    const label = names[id] || id;
-    showToast(typeof t.themeApplied === 'function' ? t.themeApplied(label) : label);
   }
   return id;
 }
@@ -514,41 +474,12 @@ function toggleOceanFeedMode() {
     btn.classList.toggle('is-active', next);
     btn.setAttribute('aria-pressed', next ? 'true' : 'false');
   });
-  const t = uiStrings().toast || {};
   if (next) {
     engine.scatterFood(undefined, undefined, 4);
-    showToast(t.feedModeOn || 'Feed mode active');
-  } else {
-    showToast(t.feedModeOff || 'Feed mode disabled');
   }
   return next;
 }
 const CONTACT_EMAIL = 'm.ctk3201@gmail.com';
-
-function showToast(message) {
-  if (!message) return;
-  let stack = document.querySelector('.toast-stack');
-  if (!stack) {
-    stack = document.createElement('div');
-    stack.className = 'toast-stack';
-    stack.setAttribute('role', 'status');
-    stack.setAttribute('aria-live', 'polite');
-    stack.setAttribute('aria-atomic', 'true');
-    document.body.appendChild(stack);
-  }
-  while (stack.children.length >= 2) {
-    stack.firstElementChild.remove();
-  }
-  const el = document.createElement('div');
-  el.className = 'toast';
-  el.textContent = message;
-  stack.appendChild(el);
-  requestAnimationFrame(() => el.classList.add('is-visible'));
-  window.setTimeout(() => {
-    el.classList.remove('is-visible');
-    window.setTimeout(() => el.remove(), 220);
-  }, 2600);
-}
 
 async function copyToClipboard(text) {
   try {
@@ -700,8 +631,6 @@ function toggleOceanPowerSave() {
   const next = !readOceanPowerPref();
   writeOceanPowerPref(next);
   applyOceanPowerSave(next);
-  const t = uiStrings().toast || {};
-  showToast(next ? t.oceanReducedOn : t.oceanReducedOff);
   return next;
 }
 
@@ -729,8 +658,6 @@ function toggleOceanPause() {
   if (isOceanEffectivelyStill()) return isOceanPaused();
   const next = !isOceanPaused();
   applyOceanPause(next);
-  const t = uiStrings().toast || {};
-  showToast(next ? t.oceanPaused : t.oceanResumed);
   return next;
 }
 
@@ -1903,7 +1830,6 @@ class ContactForm {
 
       if (response.ok) {
         this.showMessage(contactUi.success, 'success');
-        if (typeof showToast === 'function') showToast(contactUi.success);
         this.form.reset();
         document.querySelectorAll('[data-dispatch-preset].is-selected').forEach((p) => {
           p.classList.remove('is-selected');
@@ -1992,7 +1918,6 @@ class AboutSkills {
     this.hydrated = true;
 
     const ui = uiStrings().aboutSkills || {};
-    const toastUi = uiStrings().toast || {};
     const chips = Array.from(this.container.querySelectorAll('.skill-chip[data-skill]'));
 
     chips.forEach((chip) => {
@@ -2049,7 +1974,6 @@ class AboutSkills {
             const target = document.getElementById('projects');
             if (target) target.scrollIntoView({ behavior: 'smooth' });
           }
-          if (typeof toastUi.filterApplied === 'function') showToast(toastUi.filterApplied(displayName));
         },
         { signal: this.signal }
       );
@@ -2088,10 +2012,8 @@ class ContactAside {
           const ok = await copyToClipboard(email);
           if (!ok) return;
           const ui = uiStrings().contactAside || {};
-          const toastUi = uiStrings().toast || {};
           btn.textContent = ui.copied || 'Copied ✓';
           btn.classList.add('is-copied');
-          showToast(toastUi.emailCopied || email);
           window.clearTimeout(resetTimer);
           resetTimer = window.setTimeout(() => {
             btn.textContent = ui.copy || 'Copy';
@@ -3424,19 +3346,15 @@ class CommandPalette {
     }
     if (item.action === 'copy-email') {
       this.close();
-      copyToClipboard(CONTACT_EMAIL).then((ok) => {
-        if (ok) showToast((uiStrings().toast || {}).emailCopied || CONTACT_EMAIL);
-      });
+      copyToClipboard(CONTACT_EMAIL);
       return;
     }
     if (item.action === 'filter-tech' && item.techKey) {
       this.close();
-      const toastUi = uiStrings().toast || {};
       if (window.__projectFilters) {
         window.__projectFilters.applyTechFromSearch(item.techKey, item.techLabel);
         const target = document.getElementById('projects');
         if (target) target.scrollIntoView({ behavior: 'smooth' });
-        if (typeof toastUi.filterApplied === 'function') showToast(toastUi.filterApplied(item.techLabel));
       } else {
         const locale = currentLocale();
         softNavigateTo(`/${locale}/?tech=${encodeURIComponent(item.techKey)}#projects`);
@@ -4763,20 +4681,6 @@ class ProjectDiscussAction {
 
 class OceanInteractHotkeys {
   constructor(signal) {
-    const onKoiInspect = (e) => {
-      const info = e?.detail;
-      if (!info) return;
-      const varieties = uiStrings().koiVarieties || {};
-      const toastUi = uiStrings().toast || {};
-      const variety = varieties[info.kind] || info.kind;
-      const depthPct = Math.round(Math.max(0, Math.min(1, info.depth || 0.5)) * 100);
-      const msg =
-        typeof toastUi.koiInspect === 'function'
-          ? toastUi.koiInspect(variety, depthPct, info.eaten || 0)
-          : variety;
-      showToast(msg);
-    };
-
     const onKeyDown = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target;
@@ -4795,13 +4699,6 @@ class OceanInteractHotkeys {
       }
     };
 
-    const onTouchFeed = () => {
-      const toastUi = uiStrings().toast || {};
-      showToast(toastUi.foodScattered || 'Golden pellets scattered');
-    };
-
-    window.addEventListener('ocean:koi-inspect', onKoiInspect, { signal });
-    window.addEventListener('ocean:touch-feed', onTouchFeed, { signal });
     document.addEventListener('keydown', onKeyDown, { signal });
   }
 }
@@ -5271,7 +5168,7 @@ class MiniTerminal {
     if (cmd === 'pause') {
       toggleOceanPause();
       const paused = isOceanPaused();
-      this.printLine(paused ? (uiStrings().toast?.oceanPaused || 'Paused') : (uiStrings().toast?.oceanResumed || 'Resumed'), 'is-accent');
+      this.printLine(paused ? (ui.paused || 'Paused') : (ui.resumed || 'Resumed'), 'is-accent');
       return;
     }
 
@@ -5545,7 +5442,6 @@ class KoiOsDesktop {
   }
 
   tileWindows() {
-    const isFr = currentLocale() === 'fr';
     if (this.isCompactViewport()) {
       this.openWindow('projects');
       return;
@@ -5568,7 +5464,6 @@ class KoiOsDesktop {
     this.closeWindow('contact');
     this.focusWindow('projects');
     this.syncChrome();
-    showToast(isFr ? 'Mosaïque active · /sys/projets + /usr/parcours' : 'Tile view active · /sys/projects + /usr/log');
   }
 
   focusWindow(id) {
@@ -5865,7 +5760,6 @@ class KoiOsDesktop {
         this.tileWindows();
       } else if (cmd === 'feed' || cmd === 'koi') {
         window.__oceanEngine?.scatterFood?.(undefined, undefined, 6);
-        showToast(uiStrings().toast?.foodScattered || 'Koi fed');
       } else if (cmd === 'sh' || cmd === 'term' || cmd === 'terminal' || cmd === 'help') {
         window.__miniTerminal?.show();
       } else if (cmd === 'cv' || cmd === 'resume') {
