@@ -120,7 +120,7 @@ export class OceanEngine {
   }
 
   /** Adaptation: clock-driven chromatic drift & light/dark scheme. */
-  setPalette(opts: { accents?: string[]; bubble?: string; koiRgb?: [number, number, number][]; scheme?: "dark" | "light" }) {
+  setPalette(opts: { accents?: string[]; bubble?: string; koiRgb?: [number, number, number][]; scheme?: "dark" | "light"; wakeRgb?: [number, number, number] }) {
     this.renderer.setPalette(opts);
     if (this.isStill()) this.drawStill();
   }

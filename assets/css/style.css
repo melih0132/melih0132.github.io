@@ -6,11 +6,17 @@
   --koi-shiro: #e8dcc8;
   --koi-orange: #e89040;
   --koi-kin: #d4a05a;
+  --fish-1: #5b9bd5;
+  --fish-2: #8ec5f0;
+  --fish-3: #3b6fa8;
+  --fish-4: #6eb2d8;
+  --fish-5: #a8d4f5;
+  --water-tint: var(--fish-1);
   --rose-damask: var(--koi-beni);
   --rose-oil: var(--koi-kin);
   --ink: #ebe4d6;
   --muted: #a89880;
-  --line: color-mix(in srgb, var(--koi-shiro) 25%, transparent);
+  --line: color-mix(in srgb, var(--koi-shiro) 18%, color-mix(in srgb, var(--water-tint) 14%, transparent));
   --accent: var(--koi-kin);
   --on-accent: #000;
   --scrim: color-mix(in srgb, var(--surface-base) 78%, transparent);
@@ -40,9 +46,15 @@
     --koi-shiro: #5e554a;
     --koi-orange: #d4762c;
     --koi-kin: #9b6b1e;
+    --fish-1: #2b6cb0;
+    --fish-2: #4287c7;
+    --fish-3: #1f4f85;
+    --fish-4: #3578a8;
+    --fish-5: #5a9bd4;
+    --water-tint: var(--fish-1);
     --ink: #1a1816;
     --muted: #5e564c;
-    --line: color-mix(in srgb, var(--ink) 16%, transparent);
+    --line: color-mix(in srgb, var(--ink) 12%, color-mix(in srgb, var(--water-tint) 10%, transparent));
     --accent: #c93a42;
     --on-accent: #fdfbf7;
     --scrim: color-mix(in srgb, var(--surface-base) 82%, transparent);
@@ -4540,13 +4552,29 @@ html.ocean-feed-mode .ocean {
 }
 
 /* ==========================================================================
-   Clean Auto Light/Dark & Classic Mobile Polish
+   Clean Auto Light/Dark, Blue Fish / Global Color Coordination & Mobile Polish
    ========================================================================== */
 
 #projects,
 #about,
 #contact {
   scroll-margin-top: calc(var(--header-h) + 0.75rem);
+}
+
+.tech-tag,
+.skill-chip {
+  border-color: color-mix(in srgb, var(--water-tint) 26%, var(--line));
+}
+
+.tech-tag:hover,
+.skill-chip:hover,
+.project-card:hover {
+  border-color: color-mix(in srgb, var(--water-tint) 52%, var(--accent));
+}
+
+.project-kicker,
+.contact-aside__label {
+  color: color-mix(in srgb, var(--water-tint) 58%, var(--muted));
 }
 
 @media (max-width: 48em) {

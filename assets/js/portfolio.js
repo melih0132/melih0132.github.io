@@ -2289,19 +2289,34 @@ function parseCssHexToRgb(color, fallback) {
 
 function readOceanPaletteFromElement(el = document.body) {
   const cs = getComputedStyle(el);
-  const beni = parseCssHexToRgb(cs.getPropertyValue('--koi-beni'), [220, 56, 42]);
-  const shiro = parseCssHexToRgb(cs.getPropertyValue('--koi-shiro'), [240, 236, 228]);
-  const orange = parseCssHexToRgb(cs.getPropertyValue('--koi-orange'), [232, 140, 36]);
-  const kin = parseCssHexToRgb(cs.getPropertyValue('--koi-kin'), [210, 168, 58]);
-  const blueFish = getEffectiveColorScheme() === 'light' ? BLUE_FISH_LIGHT : BLUE_FISH_DARK;
+  const rootCs = getComputedStyle(document.documentElement);
+  const beni = parseCssHexToRgb(cs.getPropertyValue('--koi-beni'), [201, 58, 66]);
+  const shiro = parseCssHexToRgb(cs.getPropertyValue('--koi-shiro'), [232, 220, 200]);
+  const orange = parseCssHexToRgb(cs.getPropertyValue('--koi-orange'), [232, 144, 64]);
+  const kin = parseCssHexToRgb(cs.getPropertyValue('--koi-kin'), [212, 160, 90]);
+  const fallbackFish = getEffectiveColorScheme() === 'light' ? BLUE_FISH_LIGHT : BLUE_FISH_DARK;
+  const koiRgb = [
+    parseCssHexToRgb(rootCs.getPropertyValue('--fish-1'), fallbackFish[0]),
+    parseCssHexToRgb(rootCs.getPropertyValue('--fish-2'), fallbackFish[1]),
+    parseCssHexToRgb(rootCs.getPropertyValue('--fish-3'), fallbackFish[2]),
+    parseCssHexToRgb(rootCs.getPropertyValue('--fish-4'), fallbackFish[3]),
+    parseCssHexToRgb(rootCs.getPropertyValue('--fish-5'), fallbackFish[4])
+  ];
+  const waterTint = parseCssHexToRgb(rootCs.getPropertyValue('--water-tint'), koiRgb[0]);
+  const wakeRgb = [
+    Math.round(waterTint[0] * 0.65 + kin[0] * 0.35),
+    Math.round(waterTint[1] * 0.65 + kin[1] * 0.35),
+    Math.round(waterTint[2] * 0.65 + kin[2] * 0.35)
+  ];
   return {
     accents: [rgbToHex(beni), rgbToHex(shiro), rgbToHex(kin), rgbToHex(orange)],
     bubbleRgb: [
-      Math.round((shiro[0] + kin[0]) / 2),
-      Math.round((shiro[1] + kin[1]) / 2),
-      Math.round((shiro[2] + kin[2]) / 2)
+      Math.round((shiro[0] + waterTint[0]) / 2),
+      Math.round((shiro[1] + waterTint[1]) / 2),
+      Math.round((shiro[2] + waterTint[2]) / 2)
     ],
-    koiRgb: blueFish.map((c) => c.slice())
+    koiRgb,
+    wakeRgb
   };
 }
 
@@ -2347,6 +2362,7 @@ function applyOceanPalette(palette, fishCount, updateFish = true) {
       accents: palette.accents,
       bubble: `rgb(${br},${bg},${bb})`,
       koiRgb: palette.koiRgb,
+      wakeRgb: palette.wakeRgb,
       scheme: getEffectiveColorScheme()
     });
   }
@@ -2414,8 +2430,12 @@ function syncOceanAtmosphere(options = {}) {
       return rgbToHex(lerpRgb(a, b, t));
     });
     const bubbleRgb = lerpRgb(fromPalette.bubbleRgb, toPalette.bubbleRgb, t);
+    const wakeRgb =
+      fromPalette.wakeRgb && toPalette.wakeRgb
+        ? lerpRgb(fromPalette.wakeRgb, toPalette.wakeRgb, t)
+        : toPalette.wakeRgb;
     applyOceanPalette(
-      { accents, bubbleRgb, koiRgb },
+      { accents, bubbleRgb, koiRgb, wakeRgb },
       updateFish ? Math.round(fromFishNum + (toFishNum - fromFishNum) * t) : undefined,
       updateFish
     );
@@ -5602,7 +5622,6 @@ function bootPage(options = {}) {
   }
   new FeaturedOceanPreview(signal);
   new ProjectBuoyancy(signal);
-  new QuickPeekTriggers(signal);
   if (document.querySelector('.project-gallery')) {
     window.__gallerySpotlight = new GallerySpotlight();
   }
@@ -6277,5 +6296,4 @@ document.addEventListener('DOMContentLoaded', () => {
   new SoftNav();
   new CommandPalette();
   new MiniTerminal();
-  new QuickPeek();
 });

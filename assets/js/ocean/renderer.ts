@@ -66,6 +66,8 @@ export interface RendererOptions {
   koiRgb?: [number, number, number][];
   /** Adaptation: light or dark colour scheme for caustics, shadows, wake and koi contrast. */
   scheme?: "dark" | "light";
+  /** Adaptation: coordinated wake ripple RGB from global CSS palette. */
+  wakeRgb?: [number, number, number];
 }
 
 // Sparse glyphs on bright skin, dense glyphs in shadow, so the texture
@@ -413,11 +415,14 @@ export class AsciiRenderer {
   private koiRgb: [number, number, number][];
   /** Adaptation: light or dark colour scheme. */
   private scheme: "dark" | "light" = "dark";
+  /** Adaptation: coordinated wake RGB override. */
+  private wakeRgb: [number, number, number] | null = null;
 
   constructor(private canvas: HTMLCanvasElement, options: RendererOptions = {}) {
     // Adaptation: options with the original defaults (opaque canvas, built-in colours).
     this.transparent = options.transparent ?? false;
     this.scheme = options.scheme === "light" ? "light" : "dark";
+    this.wakeRgb = options.wakeRgb ? [options.wakeRgb[0], options.wakeRgb[1], options.wakeRgb[2]] : null;
     this.accents = options.accents ?? ACCENTS;
     this.bubble = options.bubble ?? BUBBLE;
     this.koiRgb =
@@ -439,8 +444,13 @@ export class AsciiRenderer {
     this.dotStyles.length = 0;
     const isLight = this.scheme === "light";
     for (let c = 0; c < DOT_RGB.length; c++) {
-      const [r, g, b] = c === WAKE && isLight ? [136, 102, 58] : DOT_RGB[c];
-      const baseAlpha = c === WAKE && isLight ? 0.72 : DOT_BASE_ALPHA[c];
+      const [r, g, b] =
+        c === WAKE && this.wakeRgb
+          ? this.wakeRgb
+          : c === WAKE && isLight
+            ? [43, 108, 176]
+            : DOT_RGB[c];
+      const baseAlpha = c === WAKE && isLight ? 0.65 : DOT_BASE_ALPHA[c];
       for (let l = 0; l < ALPHA_LEVELS; l++) {
         const a = (baseAlpha * (l + 1)) / ALPHA_LEVELS;
         this.dotStyles.push(`rgba(${r},${g},${b},${a.toFixed(3)})`);
@@ -467,10 +477,11 @@ export class AsciiRenderer {
   }
 
   /** Adaptation: live palette swap for clock-driven chromatic drift & light/dark scheme. */
-  setPalette(opts: { accents?: string[]; bubble?: string; koiRgb?: [number, number, number][]; scheme?: "dark" | "light" }) {
+  setPalette(opts: { accents?: string[]; bubble?: string; koiRgb?: [number, number, number][]; scheme?: "dark" | "light"; wakeRgb?: [number, number, number] }) {
+    let rebuildDots = false;
     if (opts.scheme && opts.scheme !== this.scheme) {
       this.scheme = opts.scheme === "light" ? "light" : "dark";
-      this.rebuildDotStyles();
+      rebuildDots = true;
       if (!opts.koiRgb) {
         this.koiRgb = (this.scheme === "light" ? KOI_RGB_LIGHT : KOI_RGB).map(
           (c) => [c[0], c[1], c[2]] as [number, number, number],
@@ -478,6 +489,11 @@ export class AsciiRenderer {
         this.rebuildFishStyles();
       }
     }
+    if (opts.wakeRgb) {
+      this.wakeRgb = [opts.wakeRgb[0], opts.wakeRgb[1], opts.wakeRgb[2]];
+      rebuildDots = true;
+    }
+    if (rebuildDots) this.rebuildDotStyles();
     if (opts.accents && opts.accents.length) this.accents = opts.accents.slice();
     if (opts.bubble) this.bubble = opts.bubble;
     if (opts.koiRgb && opts.koiRgb.length === KOI_COLOR_COUNT) {
