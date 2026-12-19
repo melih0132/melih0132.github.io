@@ -119,8 +119,8 @@ export class OceanEngine {
     window.removeEventListener("mouseout", this.onWindowMouseOut);
   }
 
-  /** Adaptation: clock-driven chromatic drift. */
-  setPalette(opts: { accents?: string[]; bubble?: string; koiRgb?: [number, number, number][] }) {
+  /** Adaptation: clock-driven chromatic drift & light/dark scheme. */
+  setPalette(opts: { accents?: string[]; bubble?: string; koiRgb?: [number, number, number][]; scheme?: "dark" | "light" }) {
     this.renderer.setPalette(opts);
     if (this.isStill()) this.drawStill();
   }
@@ -347,6 +347,7 @@ export class OceanEngine {
   };
 
   private onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
     const { x, y, inside } = this.toLocal(e);
     if (!inside || this.isStill() || this.paused) return;
@@ -378,6 +379,7 @@ export class OceanEngine {
   };
 
   private onPointerUp = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
     const hadPending = !!this.holdTimer;
     const fired = this.holdFired;
     const dragged = this.isDragging;

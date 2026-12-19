@@ -16,13 +16,21 @@ import { SHARK_NODES, type Shark, type SharkKind, type World } from "./world.ts"
 const ALPHA_LEVELS = 6;
 const FISH_ALPHAS = [0.28, 0.42, 0.58, 0.74, 0.9];
 
-/** Adaptation: koi skins - beni, shiro, sumi, orange, kin. */
+/** Adaptation: blue schooling fish palette (dark & light backgrounds). */
 const KOI_RGB: [number, number, number][] = [
-  [220, 56, 42],
-  [240, 236, 228],
-  [36, 34, 38],
-  [232, 140, 36],
-  [210, 168, 58],
+  [86, 168, 240],
+  [124, 196, 255],
+  [52, 128, 214],
+  [98, 182, 232],
+  [148, 212, 255],
+];
+
+const KOI_RGB_LIGHT: [number, number, number][] = [
+  [36, 108, 196],
+  [58, 134, 214],
+  [28, 86, 164],
+  [48, 124, 192],
+  [72, 148, 220],
 ];
 
 
@@ -56,6 +64,8 @@ export interface RendererOptions {
   bubble?: string;
   /** Adaptation: 5 koi fish RGB triples; falls back to KOI_RGB. */
   koiRgb?: [number, number, number][];
+  /** Adaptation: light or dark colour scheme for caustics, shadows, wake and koi contrast. */
+  scheme?: "dark" | "light";
 }
 
 // Sparse glyphs on bright skin, dense glyphs in shadow, so the texture
@@ -401,27 +411,38 @@ export class AsciiRenderer {
   private fishStyles: string[] = [];
   /** Adaptation: current koi RGB palette for setPalette rebuilds. */
   private koiRgb: [number, number, number][];
+  /** Adaptation: light or dark colour scheme. */
+  private scheme: "dark" | "light" = "dark";
 
   constructor(private canvas: HTMLCanvasElement, options: RendererOptions = {}) {
     // Adaptation: options with the original defaults (opaque canvas, built-in colours).
     this.transparent = options.transparent ?? false;
+    this.scheme = options.scheme === "light" ? "light" : "dark";
     this.accents = options.accents ?? ACCENTS;
     this.bubble = options.bubble ?? BUBBLE;
     this.koiRgb =
       options.koiRgb && options.koiRgb.length === KOI_COLOR_COUNT
         ? options.koiRgb.map((c) => [c[0], c[1], c[2]] as [number, number, number])
-        : KOI_RGB.map((c) => [c[0], c[1], c[2]] as [number, number, number]);
+        : (this.scheme === "light" ? KOI_RGB_LIGHT : KOI_RGB).map(
+            (c) => [c[0], c[1], c[2]] as [number, number, number],
+          );
     this.rebuildFishStyles();
     // Adaptation: the canvas keeps an alpha channel only in transparent mode.
     const ctx = canvas.getContext("2d", { alpha: this.transparent });
     if (!ctx) throw new Error("2D canvas unavailable");
     this.ctx = ctx;
     this.bg = document.createElement("canvas");
+    this.rebuildDotStyles();
+  }
 
+  private rebuildDotStyles() {
+    this.dotStyles.length = 0;
+    const isLight = this.scheme === "light";
     for (let c = 0; c < DOT_RGB.length; c++) {
-      const [r, g, b] = DOT_RGB[c];
+      const [r, g, b] = c === WAKE && isLight ? [136, 102, 58] : DOT_RGB[c];
+      const baseAlpha = c === WAKE && isLight ? 0.72 : DOT_BASE_ALPHA[c];
       for (let l = 0; l < ALPHA_LEVELS; l++) {
-        const a = (DOT_BASE_ALPHA[c] * (l + 1)) / ALPHA_LEVELS;
+        const a = (baseAlpha * (l + 1)) / ALPHA_LEVELS;
         this.dotStyles.push(`rgba(${r},${g},${b},${a.toFixed(3)})`);
       }
     }
@@ -445,8 +466,18 @@ export class AsciiRenderer {
     if (family) this.fontFamily = family;
   }
 
-  /** Adaptation: live palette swap for clock-driven chromatic drift. */
-  setPalette(opts: { accents?: string[]; bubble?: string; koiRgb?: [number, number, number][] }) {
+  /** Adaptation: live palette swap for clock-driven chromatic drift & light/dark scheme. */
+  setPalette(opts: { accents?: string[]; bubble?: string; koiRgb?: [number, number, number][]; scheme?: "dark" | "light" }) {
+    if (opts.scheme && opts.scheme !== this.scheme) {
+      this.scheme = opts.scheme === "light" ? "light" : "dark";
+      this.rebuildDotStyles();
+      if (!opts.koiRgb) {
+        this.koiRgb = (this.scheme === "light" ? KOI_RGB_LIGHT : KOI_RGB).map(
+          (c) => [c[0], c[1], c[2]] as [number, number, number],
+        );
+        this.rebuildFishStyles();
+      }
+    }
     if (opts.accents && opts.accents.length) this.accents = opts.accents.slice();
     if (opts.bubble) this.bubble = opts.bubble;
     if (opts.koiRgb && opts.koiRgb.length === KOI_COLOR_COUNT) {
@@ -987,8 +1018,11 @@ export class AsciiRenderer {
       const key = sharkKey[i];
       const shade = sharkShade[i];
       const z = sharkDepth[i];
-      // Adaptation: underwater atmospheric light falloff (deep koi fade softly into dark ink).
-      const dim = 0.26 + 0.74 * Math.pow(z, 0.85);
+      const isLight = this.scheme === "light";
+      // Adaptation: underwater atmospheric light falloff (deep koi fade softly into pond water).
+      const dim = isLight
+        ? 0.62 + 0.38 * Math.pow(z, 0.85)
+        : 0.26 + 0.74 * Math.pow(z, 0.85);
       const kind = KINDS[sharkKind[i]];
       const [tr, tg, tb] = SHAPES[kind].tint;
       const isKoi = kind === "kohaku" || kind === "showa" || kind === "ogon";
@@ -1009,12 +1043,21 @@ export class AsciiRenderer {
         // Soft, anti-aliased silhouette.
         const set = shade >= 0.5 ? EDGE_HEAVY : EDGE_LIGHT;
         if (isKoi) {
-          const base = kind === "ogon" ? [210, 170, 62] : [232, 214, 184];
-          const g = Math.min(1.22, (0.45 + shade * 0.55) * dim);
-          ctx.fillStyle =
-            roll < 0.1
-              ? this.accents[key % this.accents.length]
-              : `rgb(${Math.min(255, Math.round(base[0] * g))},${Math.min(255, Math.round(base[1] * g))},${Math.min(255, Math.round(base[2] * g))})`;
+          if (isLight) {
+            const base = kind === "ogon" ? [156, 112, 32] : [132, 118, 102];
+            const g = Math.min(1.15, (0.65 + shade * 0.35) * dim);
+            ctx.fillStyle =
+              roll < 0.1
+                ? this.accents[key % this.accents.length]
+                : `rgb(${Math.min(255, Math.round(base[0] * g))},${Math.min(255, Math.round(base[1] * g))},${Math.min(255, Math.round(base[2] * g))})`;
+          } else {
+            const base = kind === "ogon" ? [210, 170, 62] : [232, 214, 184];
+            const g = Math.min(1.22, (0.45 + shade * 0.55) * dim);
+            ctx.fillStyle =
+              roll < 0.1
+                ? this.accents[key % this.accents.length]
+                : `rgb(${Math.min(255, Math.round(base[0] * g))},${Math.min(255, Math.round(base[1] * g))},${Math.min(255, Math.round(base[2] * g))})`;
+          }
         } else {
           const g = (70 + shade * 80) * dim;
           ctx.fillStyle =
@@ -1053,29 +1096,29 @@ export class AsciiRenderer {
         let fg: number;
         let fb: number;
         if (flag === FLAG_HI) {
-          fr = 210 * dim;
-          fg = 48 * dim;
-          fb = 36 * dim;
+          fr = (isLight ? 204 : 210) * dim;
+          fg = (isLight ? 58 : 48) * dim;
+          fb = (isLight ? 44 : 36) * dim;
         } else if (flag === FLAG_MARK) {
           if (kind === "ogon") {
             fr = 120 * dim;
             fg = 90 * dim;
             fb = 30 * dim;
           } else {
-            fr = 22 * dim;
-            fg = 20 * dim;
-            fb = 24 * dim;
+            fr = (isLight ? 42 : 22) * dim;
+            fg = (isLight ? 40 : 20) * dim;
+            fb = (isLight ? 46 : 24) * dim;
           }
         } else if (kind === "ogon") {
-          const lift = 0.55 + shade * 0.45;
-          fr = 220 * lift * dim;
-          fg = 175 * lift * dim;
-          fb = 55 * lift * dim;
+          const lift = isLight ? 0.72 + shade * 0.28 : 0.55 + shade * 0.45;
+          fr = (isLight ? 218 : 220) * lift * dim;
+          fg = (isLight ? 168 : 175) * lift * dim;
+          fb = (isLight ? 58 : 55) * lift * dim;
         } else {
-          const lift = 0.7 + shade * 0.3;
-          fr = 235 * lift * dim;
-          fg = 225 * lift * dim;
-          fb = 205 * lift * dim;
+          const lift = isLight ? 0.82 + shade * 0.18 : 0.7 + shade * 0.3;
+          fr = (isLight ? 236 : 235) * lift * dim;
+          fg = (isLight ? 228 : 225) * lift * dim;
+          fb = (isLight ? 214 : 205) * lift * dim;
         }
         ctx.fillStyle = `rgb(${Math.min(255, Math.round(fr))},${Math.min(255, Math.round(fg))},${Math.min(255, Math.round(fb))})`;
       } else {
@@ -1175,15 +1218,16 @@ export class AsciiRenderer {
       }
     }
 
+    const isLight = this.scheme === "light";
     if (causticLow.length) {
-      ctx.fillStyle = "rgba(198,172,124,0.095)";
+      ctx.fillStyle = isLight ? "rgba(154,114,52,0.105)" : "rgba(198,172,124,0.095)";
       for (let k = 0; k < causticLow.length; k++) {
         const i = causticLow[k];
         ctx.fillText("·", (i % cols) * cw + cw / 2, ((i / cols) | 0) * ch + ch / 2 + 1);
       }
     }
     if (causticHigh.length) {
-      ctx.fillStyle = "rgba(236,212,166,0.175)";
+      ctx.fillStyle = isLight ? "rgba(182,128,48,0.175)" : "rgba(236,212,166,0.175)";
       for (let k = 0; k < causticHigh.length; k++) {
         const i = causticHigh[k];
         const glyph = (i % 3) === 0 ? "," : "·";
@@ -1192,24 +1236,24 @@ export class AsciiRenderer {
     }
 
     if (shadowSoft.length) {
-      ctx.fillStyle = "rgba(0,0,0,0.520)";
+      ctx.fillStyle = isLight ? "rgba(28,34,42,0.065)" : "rgba(0,0,0,0.520)";
       for (let k = 0; k < shadowSoft.length; k++) {
         const i = shadowSoft[k];
         ctx.fillRect((i % cols) * cw, ((i / cols) | 0) * ch, cw, ch);
       }
-      ctx.fillStyle = "rgba(130,114,92,0.140)";
+      ctx.fillStyle = isLight ? "rgba(86,74,58,0.110)" : "rgba(130,114,92,0.140)";
       for (let k = 0; k < shadowSoft.length; k++) {
         const i = shadowSoft[k];
         ctx.fillText("·", (i % cols) * cw + cw / 2, ((i / cols) | 0) * ch + ch / 2 + 1);
       }
     }
     if (shadowDeep.length) {
-      ctx.fillStyle = "rgba(0,0,0,0.820)";
+      ctx.fillStyle = isLight ? "rgba(24,30,38,0.120)" : "rgba(0,0,0,0.820)";
       for (let k = 0; k < shadowDeep.length; k++) {
         const i = shadowDeep[k];
         ctx.fillRect((i % cols) * cw, ((i / cols) | 0) * ch, cw, ch);
       }
-      ctx.fillStyle = "rgba(116,100,80,0.220)";
+      ctx.fillStyle = isLight ? "rgba(64,56,46,0.170)" : "rgba(116,100,80,0.220)";
       for (let k = 0; k < shadowDeep.length; k++) {
         const i = shadowDeep[k];
         ctx.fillText(":", (i % cols) * cw + cw / 2, ((i / cols) | 0) * ch + ch / 2 + 1);

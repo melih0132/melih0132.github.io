@@ -67,24 +67,46 @@ const I18N = {
       feedModeOn: 'Enable feed mode (F)',
       feedModeOff: 'Disable feed mode (F)',
       openTerminal: 'Open mini-terminal',
-      pondThemes: 'Pond ambiance',
+      siteThemes: 'Appearance',
       footNav: '↑↓ navigate · ↵ open · Esc close'
     },
     projectToc: {
       label: 'On this page',
       toggle: 'Contents'
     },
-    pondThemes: {
-      ink: 'Night Ink',
-      momiji: 'Autumn Momiji',
-      dawn: 'Golden Dawn',
-      mist: 'Blue Mist'
+    toast: {
+      oceanPaused: 'Ocean paused · Space to resume',
+      oceanResumed: 'Ocean resumed',
+      oceanReducedOn: 'Reduced ocean enabled',
+      oceanReducedOff: 'Full ocean enabled',
+      emailCopied: 'Email copied · m.ctk3201@gmail.com',
+      filterApplied: (tech) => `Filter active: ${tech}`,
+      feedModeOn: 'Feed mode active · click or drag on pond · F to exit',
+      feedModeOff: 'Feed mode disabled',
+      foodScattered: 'Golden pellets scattered across the pond',
+      themeApplied: (name) => `Pond ambiance: ${name}`,
+      koiInspect: (variety, depthPct, eaten) =>
+        `${variety} · depth ${depthPct}%${eaten > 0 ? ` · ${eaten} caught` : ''}`
+    },
+    siteThemes: {
+      auto: 'Auto (system)',
+      light: 'Light',
+      dark: 'Dark'
+    },
+    mobileProjects: {
+      showAll: (total, more) => `Show all ${total} projects (+${more})`,
+      showFeatured: 'Show featured only'
+    },
+    koiVarieties: {
+      kohaku: 'Kohaku (cream & vermillion)',
+      showa: 'Showa (ink, cream & red)',
+      ogon: 'Ogon (metallic gold)'
     },
     terminal: {
       triggerLabel: 'Mini-terminal',
       dialogLabel: 'Interactive portfolio terminal',
       placeholder: 'Type a command (help, whoami, projects, feed, theme)…',
-      welcome: 'melih@pond · type "help" for available commands · Tab to autocomplete · Esc to close',
+      welcome: 'melih@portfolio · type "help" for available commands · Tab to autocomplete · Esc to close',
       unknown: (cmd) => `Command not found: ${cmd}. Type "help".`,
       helpTitle: 'Available commands:',
       helpLines: [
@@ -96,7 +118,7 @@ const I18N = {
         ['cv', 'Open resume PDF'],
         ['contact', 'Copy email & jump to contact'],
         ['feed', 'Scatter golden pellets for the koi'],
-        ['theme [id]', 'Switch pond ambiance (ink, momiji, dawn, mist)'],
+        ['theme [mode]', 'Switch theme (auto, light, dark)'],
         ['pause', 'Pause / resume the koi pond'],
         ['clear', 'Clear terminal output'],
         ['exit', 'Close terminal']
@@ -110,9 +132,7 @@ const I18N = {
       cvOpening: 'Opening resume (PDF)…',
       contactLine: 'Email copied: m.ctk3201@gmail.com · scrolling to #contact',
       feedDone: 'Scattered golden pellets into the pond.',
-      themeUsage: 'Available themes: ink, momiji, dawn, mist (e.g. "theme momiji")',
-      paused: 'Ocean paused · Space to resume',
-      resumed: 'Ocean resumed',
+      themeUsage: 'Available modes: auto, light, dark (e.g. "theme light")',
       projectNotFound: (q) => `No project matching "${q}". Try "projects".`,
       openingProject: (title) => `Opening ${title}…`,
       filteringTech: (tech) => `Filtering projects by ${tech}…`
@@ -146,14 +166,14 @@ const I18N = {
       github: 'GitHub ↗'
     },
     archBlueprint: {
-      hint: 'Select or hover a component to inspect its role & stack',
-      hintTouch: 'Tap a component to inspect its role & stack',
-      filterCta: 'Filter projects →',
-      layerIn: '01 · Clients & Edge',
-      layerCore: '02 · Core Logic',
-      layerOut: '03 · Data & Services',
-      allLayers: 'All layers',
-      openSvg: 'SVG ↗'
+      hint: 'Hover a node to inspect · click to filter projects',
+      hintTouch: 'Tap a node to inspect · tap again to filter',
+      filterCta: 'Filter →',
+      modeAscii: 'ASCII',
+      mode3d: '3D Iso',
+      reset3d: 'Reset',
+      hint3d: 'Drag · orbit 3D · Hover · trace flows',
+      hint3dTouch: 'Drag · orbit · Tap a block · inspect'
     },
     projectPager: {
       prev: '← Previous project',
@@ -234,24 +254,46 @@ const I18N = {
       feedModeOn: 'Activer le mode nourrir (F)',
       feedModeOff: 'Quitter le mode nourrir (F)',
       openTerminal: 'Ouvrir le mini-terminal',
-      pondThemes: 'Ambiance de l’étang',
+      siteThemes: 'Apparence',
       footNav: '↑↓ naviguer · ↵ ouvrir · Esc fermer'
     },
     projectToc: {
       label: 'Sur cette page',
       toggle: 'Sommaire'
     },
-    pondThemes: {
-      ink: 'Encre nocturne',
-      momiji: 'Automne Momiji',
-      dawn: 'Aube dorée',
-      mist: 'Brume bleue'
+    toast: {
+      oceanPaused: 'Océan en pause · Espace pour reprendre',
+      oceanResumed: 'Océan relancé',
+      oceanReducedOn: 'Mode océan réduit activé',
+      oceanReducedOff: 'Océan complet activé',
+      emailCopied: 'Email copié · m.ctk3201@gmail.com',
+      filterApplied: (tech) => `Filtre actif : ${tech}`,
+      feedModeOn: 'Mode nourrir actif · cliquez ou glissez sur l’étang · F pour quitter',
+      feedModeOff: 'Mode nourrir désactivé',
+      foodScattered: 'Pétales dorés semés dans l’étang',
+      themeApplied: (name) => `Ambiance de l’étang : ${name}`,
+      koiInspect: (variety, depthPct, eaten) =>
+        `${variety} · profondeur ${depthPct}%${eaten > 0 ? ` · ${eaten} prise${eaten > 1 ? 's' : ''}` : ''}`
+    },
+    siteThemes: {
+      auto: 'Auto (système)',
+      light: 'Clair',
+      dark: 'Sombre'
+    },
+    mobileProjects: {
+      showAll: (total, more) => `Voir les ${total} projets (+${more})`,
+      showFeatured: 'Afficher uniquement la sélection'
+    },
+    koiVarieties: {
+      kohaku: 'Kohaku (crème & vermillon)',
+      showa: 'Showa (encre, crème & rouge)',
+      ogon: 'Ogon (or métallique)'
     },
     terminal: {
       triggerLabel: 'Mini-terminal',
       dialogLabel: 'Terminal interactif du portfolio',
       placeholder: 'Tapez une commande (help, whoami, projects, feed, theme)…',
-      welcome: 'melih@pond · tapez « help » pour la liste des commandes · Tab pour compléter · Esc pour fermer',
+      welcome: 'melih@portfolio · tapez « help » pour la liste des commandes · Tab pour compléter · Esc pour fermer',
       unknown: (cmd) => `Commande inconnue : ${cmd}. Tapez « help ».`,
       helpTitle: 'Commandes disponibles :',
       helpLines: [
@@ -263,7 +305,7 @@ const I18N = {
         ['cv', 'Ouvrir le CV (PDF)'],
         ['contact', 'Copier l’email & aller vers #contact'],
         ['feed', 'Semer des pétales dorés pour les koïs'],
-        ['theme [id]', 'Changer l’ambiance (ink, momiji, dawn, mist)'],
+        ['theme [mode]', 'Changer le thème (auto, light, dark)'],
         ['pause', 'Mettre en pause / relancer l’étang'],
         ['clear', 'Effacer le terminal'],
         ['exit', 'Fermer le terminal']
@@ -277,9 +319,7 @@ const I18N = {
       cvOpening: 'Ouverture du CV (PDF)…',
       contactLine: 'Email copié : m.ctk3201@gmail.com · défilement vers #contact',
       feedDone: 'Pétales dorés semés dans l’étang.',
-      themeUsage: 'Ambiances disponibles : ink, momiji, dawn, mist (ex. « theme momiji »)',
-      paused: 'Océan en pause · Espace pour reprendre',
-      resumed: 'Océan relancé',
+      themeUsage: 'Modes disponibles : auto, light, dark (ex. « theme light »)',
       projectNotFound: (q) => `Aucun projet correspondant à « ${q} ». Essayez « projects ».`,
       openingProject: (title) => `Ouverture de ${title}…`,
       filteringTech: (tech) => `Filtrage des projets par ${tech}…`
@@ -313,14 +353,14 @@ const I18N = {
       github: 'GitHub ↗'
     },
     archBlueprint: {
-      hint: 'Survolez ou cliquez un bloc pour inspecter son rôle et sa stack',
-      hintTouch: 'Touchez un bloc pour inspecter son rôle et sa stack',
-      filterCta: 'Filtrer les projets →',
-      layerIn: '01 · Clients & Edge',
-      layerCore: '02 · Orchestration',
-      layerOut: '03 · Données & Services',
-      allLayers: 'Toutes couches',
-      openSvg: 'SVG ↗'
+      hint: 'Survolez un nœud pour inspecter · cliquez pour filtrer les projets',
+      hintTouch: 'Touchez un nœud pour inspecter · retouchez pour filtrer',
+      filterCta: 'Filtrer →',
+      modeAscii: 'ASCII',
+      mode3d: '3D Iso',
+      reset3d: 'Réinit.',
+      hint3d: 'Glisser · pivoter 3D · Survoler · tracer les flux',
+      hint3dTouch: 'Glisser · pivoter · Toucher un bloc · inspecter'
     },
     projectPager: {
       prev: '← Projet précédent',
@@ -360,109 +400,30 @@ const CONFIG = {
 };
 
 const OCEAN_POWER_KEY = 'ocean-power-save';
-const OCEAN_THEME_KEY = 'ocean-pond-theme';
+const BLUE_FISH_DARK = [
+  [86, 168, 240],
+  [124, 196, 255],
+  [52, 128, 214],
+  [98, 182, 232],
+  [148, 212, 255]
+];
+const BLUE_FISH_LIGHT = [
+  [36, 108, 196],
+  [58, 134, 214],
+  [28, 86, 164],
+  [48, 124, 192],
+  [72, 148, 220]
+];
 
-const POND_THEMES = {
-  ink: null, // default CSS variables
-  momiji: {
-    accents: ['#d93829', '#f2e4cf', '#d69f3a', '#e86a2c'],
-    bubbleRgb: [224, 186, 138],
-    koiRgb: [
-      [217, 56, 41],
-      [242, 228, 207],
-      [40, 28, 30],
-      [232, 106, 44],
-      [214, 159, 58]
-    ]
-  },
-  dawn: {
-    accents: ['#e07a5f', '#f6eee0', '#e9c46a', '#f2a65a'],
-    bubbleRgb: [238, 214, 174],
-    koiRgb: [
-      [224, 122, 95],
-      [246, 238, 224],
-      [48, 38, 44],
-      [242, 166, 90],
-      [233, 196, 106]
-    ]
-  },
-  mist: {
-    accents: ['#64a6bd', '#e4edf2', '#90c2e7', '#c5b88a'],
-    bubbleRgb: [182, 208, 224],
-    koiRgb: [
-      [100, 166, 189],
-      [228, 237, 242],
-      [28, 38, 48],
-      [144, 194, 231],
-      [197, 184, 138]
-    ]
+function getEffectiveColorScheme() {
+  if (typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   }
-};
-
-function readPondThemePref() {
-  try {
-    const id = localStorage.getItem(OCEAN_THEME_KEY) || 'mist';
-    return Object.prototype.hasOwnProperty.call(POND_THEMES, id) ? id : 'mist';
-  } catch {
-    return 'mist';
-  }
-}
-
-function setPondTheme(themeId, { animate = true } = {}) {
-  const id = Object.prototype.hasOwnProperty.call(POND_THEMES, themeId) ? themeId : 'mist';
-  try {
-    localStorage.setItem(OCEAN_THEME_KEY, id);
-  } catch {}
-  const targetPalette = POND_THEMES[id] || readOceanPaletteFromElement(document.documentElement);
-  syncOceanAtmosphere({
-    animate,
-    duration: 750,
-    preserveFishCount: true,
-    fromPalette: window.__oceanCurrentPalette || readOceanPaletteFromCss(),
-    toPalette: targetPalette
-  });
-  syncPondThemeButtons();
-  const threePal = readThreeScenesPalette();
-  if (window.__arch3DInstances) {
-    window.__arch3DInstances.forEach((inst) => inst.setPalette?.(threePal));
-  }
-  if (window.__threeSceneInstances) {
-    window.__threeSceneInstances.forEach((inst) => inst.setPalette?.(threePal));
-  }
-  return id;
-}
-
-const POND_THEME_SWATCHES = {
-  ink: '#dc382a',
-  momiji: '#e86a2c',
-  dawn: '#e9c46a',
-  mist: '#64a6bd'
-};
-
-function syncPondThemeButtons() {
-  const id = readPondThemePref();
-  const names = uiStrings().pondThemes || {};
-  const prefix = uiStrings().commandPalette?.pondThemes || 'Ambiance';
-  const label = names[id] || id;
-  const color = POND_THEME_SWATCHES[id] || '#d4a84b';
-  document.querySelectorAll('[data-pond-theme-cycle]').forEach((btn) => {
-    const dot = btn.querySelector('.header__panel-theme-dot');
-    const text = btn.querySelector('.header__panel-theme-label');
-    if (dot) dot.style.background = color;
-    if (text) text.textContent = btn.classList.contains('pond-key-btn--theme') ? label : `${prefix} · ${label}`;
-    btn.setAttribute('aria-label', `${prefix} : ${label}`);
-  });
-}
-
-function cyclePondTheme() {
-  const keys = Object.keys(POND_THEMES);
-  const cur = readPondThemePref();
-  const next = keys[(keys.indexOf(cur) + 1) % keys.length];
-  if (navigator.vibrate) navigator.vibrate(10);
-  return setPondTheme(next);
+  return 'dark';
 }
 
 function toggleOceanFeedMode() {
+  if (!isDesktopKeyboardEnv()) return false;
   const engine = window.__oceanEngine;
   if (!engine || typeof engine.setFeedMode !== 'function' || isOceanEffectivelyStill() || isOceanPaused()) {
     return false;
@@ -470,16 +431,16 @@ function toggleOceanFeedMode() {
   const next = !engine.isFeedMode();
   engine.setFeedMode(next);
   document.documentElement.classList.toggle('ocean-feed-mode', next);
-  document.querySelectorAll('[data-hero-action="feed"], [data-proj-feed]').forEach((btn) => {
-    btn.classList.toggle('is-active', next);
-    btn.setAttribute('aria-pressed', next ? 'true' : 'false');
-  });
   if (next) {
     engine.scatterFood(undefined, undefined, 4);
   }
   return next;
 }
 const CONTACT_EMAIL = 'm.ctk3201@gmail.com';
+
+function showToast() {
+  // Toast notifications removed for a calmer, distraction-free UX.
+}
 
 async function copyToClipboard(text) {
   try {
@@ -590,13 +551,6 @@ function isDesktopKeyboardEnv() {
   return window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 64.01em)').matches;
 }
 
-function syncThreeScenesPause() {
-  const paused = isOceanEffectivelyStill() || isOceanPaused();
-  if (window.__threeSceneInstances) {
-    window.__threeSceneInstances.forEach((inst) => inst.setPaused?.(paused));
-  }
-}
-
 function applyOceanPowerSave(enabled) {
   const engine = window.__oceanEngine;
   if (engine && typeof engine.setPowerSave === 'function') {
@@ -604,7 +558,6 @@ function applyOceanPowerSave(enabled) {
   }
   document.documentElement.classList.toggle('ocean-power-save', enabled);
   document.querySelectorAll('[data-ocean-power]').forEach((btn) => syncOceanPowerButton(btn));
-  syncThreeScenesPause();
 }
 
 function syncOceanPowerButton(btn) {
@@ -631,6 +584,8 @@ function toggleOceanPowerSave() {
   const next = !readOceanPowerPref();
   writeOceanPowerPref(next);
   applyOceanPowerSave(next);
+  const t = uiStrings().toast || {};
+  showToast(next ? t.oceanReducedOn : t.oceanReducedOff);
   return next;
 }
 
@@ -645,7 +600,6 @@ function applyOceanPause(enabled) {
   }
   document.documentElement.classList.toggle('ocean-paused', enabled);
   syncHeroHintPause();
-  syncThreeScenesPause();
 }
 
 function isOceanPaused() {
@@ -658,6 +612,8 @@ function toggleOceanPause() {
   if (isOceanEffectivelyStill()) return isOceanPaused();
   const next = !isOceanPaused();
   applyOceanPause(next);
+  const t = uiStrings().toast || {};
+  showToast(next ? t.oceanPaused : t.oceanResumed);
   return next;
 }
 
@@ -1314,17 +1270,6 @@ class ProjectFilters {
       chip.appendChild(x);
       this.chipsWrap.appendChild(chip);
     });
-
-    const resetBtn = document.createElement('button');
-    resetBtn.type = 'button';
-    resetBtn.className = 'projects-filters-reset';
-    resetBtn.textContent = currentLocale() === 'fr' ? 'Réinitialiser ×' : 'Reset ×';
-    resetBtn.addEventListener('click', () => {
-      this.activeFilters.clear();
-      this.filterProjects();
-      this.syncUrlParams();
-    });
-    this.chipsWrap.appendChild(resetBtn);
   }
 
   resolveFilterLabel(rawKeyOrLabel) {
@@ -1730,18 +1675,8 @@ class ProjectFilters {
       return;
     }
     const ui = uiStrings().projectFilterUi || {};
-    const total = this.projectCards ? this.projectCards.length : count;
-    if (this.activeFilters && this.activeFilters.size > 0 && total > 0) {
-      const noun = currentLocale() === 'fr'
-        ? (count === 1 ? 'projet' : 'projets')
-        : (count === 1 ? 'project' : 'projects');
-      this.resultsCountEl.textContent = `${count} / ${total} ${noun}`;
-      this.resultsCountEl.classList.add('is-filtered');
-    } else {
-      const formatter = ui.resultsCount || ((n) => `${n}`);
-      this.resultsCountEl.textContent = formatter(count);
-      this.resultsCountEl.classList.remove('is-filtered');
-    }
+    const formatter = ui.resultsCount || ((n) => `${n}`);
+    this.resultsCountEl.textContent = formatter(count);
   }
 
   destroy() {
@@ -1831,10 +1766,6 @@ class ContactForm {
       if (response.ok) {
         this.showMessage(contactUi.success, 'success');
         this.form.reset();
-        document.querySelectorAll('[data-dispatch-preset].is-selected').forEach((p) => {
-          p.classList.remove('is-selected');
-          p.setAttribute('aria-pressed', 'false');
-        });
       } else {
         this.showMessage(contactUi.error, 'error');
       }
@@ -1872,13 +1803,12 @@ class ContactForm {
     this.form.appendChild(messageElement);
 
     // Attendre un peu avant de commencer la disparition pour laisser le temps de voir le message
-    const visibleMs = type === 'success' ? 7000 : CONFIG.messageDisplayTime;
     setTimeout(() => {
       messageElement.classList.add('fade-out');
       setTimeout(() => {
         messageElement.remove();
       }, 400);
-    }, visibleMs - 400);
+    }, CONFIG.messageDisplayTime - 400);
   }
 }
 
@@ -1918,6 +1848,7 @@ class AboutSkills {
     this.hydrated = true;
 
     const ui = uiStrings().aboutSkills || {};
+    const toastUi = uiStrings().toast || {};
     const chips = Array.from(this.container.querySelectorAll('.skill-chip[data-skill]'));
 
     chips.forEach((chip) => {
@@ -1968,12 +1899,9 @@ class AboutSkills {
             window.__oceanEngine.ripple(e.clientX, e.clientY);
           }
           filters.filterSingleTech(key, label);
-          if (window.__koiOs) {
-            window.__koiOs.openWindow('projects');
-          } else {
-            const target = document.getElementById('projects');
-            if (target) target.scrollIntoView({ behavior: 'smooth' });
-          }
+          const target = document.getElementById('projects');
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+          if (typeof toastUi.filterApplied === 'function') showToast(toastUi.filterApplied(displayName));
         },
         { signal: this.signal }
       );
@@ -2012,8 +1940,10 @@ class ContactAside {
           const ok = await copyToClipboard(email);
           if (!ok) return;
           const ui = uiStrings().contactAside || {};
+          const toastUi = uiStrings().toast || {};
           btn.textContent = ui.copied || 'Copied ✓';
           btn.classList.add('is-copied');
+          showToast(toastUi.emailCopied || email);
           window.clearTimeout(resetTimer);
           resetTimer = window.setTimeout(() => {
             btn.textContent = ui.copy || 'Copy';
@@ -2363,6 +2293,7 @@ function readOceanPaletteFromElement(el = document.body) {
   const shiro = parseCssHexToRgb(cs.getPropertyValue('--koi-shiro'), [240, 236, 228]);
   const orange = parseCssHexToRgb(cs.getPropertyValue('--koi-orange'), [232, 140, 36]);
   const kin = parseCssHexToRgb(cs.getPropertyValue('--koi-kin'), [210, 168, 58]);
+  const blueFish = getEffectiveColorScheme() === 'light' ? BLUE_FISH_LIGHT : BLUE_FISH_DARK;
   return {
     accents: [rgbToHex(beni), rgbToHex(shiro), rgbToHex(kin), rgbToHex(orange)],
     bubbleRgb: [
@@ -2370,15 +2301,13 @@ function readOceanPaletteFromElement(el = document.body) {
       Math.round((shiro[1] + kin[1]) / 2),
       Math.round((shiro[2] + kin[2]) / 2)
     ],
-    koiRgb: [beni, shiro, [36, 34, 38], orange, kin]
+    koiRgb: blueFish.map((c) => c.slice())
   };
 }
 
 function readOceanPaletteFromCss() {
   const universe = document.body?.dataset?.universe || '';
   if (universe) return readOceanPaletteForUniverse(universe);
-  const themeId = readPondThemePref();
-  if (themeId && POND_THEMES[themeId]) return POND_THEMES[themeId];
   return readOceanPaletteFromElement(document.documentElement);
 }
 
@@ -2417,7 +2346,8 @@ function applyOceanPalette(palette, fishCount, updateFish = true) {
     engine.setPalette({
       accents: palette.accents,
       bubble: `rgb(${br},${bg},${bb})`,
-      koiRgb: palette.koiRgb
+      koiRgb: palette.koiRgb,
+      scheme: getEffectiveColorScheme()
     });
   }
 }
@@ -2606,11 +2536,33 @@ class OceanBoot {
     const parsedFish = fishAttr ? Number(fishAttr) : NaN;
     const fishCount = Number.isFinite(parsedFish) && parsedFish > 0 ? parsedFish : undefined;
     window.__oceanEngine = new OceanEngine(canvas, undefined, {
-      fishCount
+      fishCount,
+      transparent: true,
+      scheme: getEffectiveColorScheme()
     });
     syncOceanAtmosphere();
     const powerOn = systemReducedMotion() || readOceanPowerPref();
     applyOceanPowerSave(powerOn);
+
+    if (typeof window.matchMedia === 'function') {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const onSchemeChange = () => {
+        const targetPalette = readOceanPaletteFromCss();
+        syncOceanAtmosphere({
+          animate: true,
+          duration: 380,
+          preserveFishCount: true,
+          fromPalette: window.__oceanCurrentPalette || targetPalette,
+          toPalette: targetPalette
+        });
+        const threePal = readThreeScenesPalette();
+        if (window.__arch3DInstances) {
+          window.__arch3DInstances.forEach((inst) => inst.setPalette?.(threePal));
+        }
+      };
+      if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onSchemeChange);
+      else mq.addListener(onSchemeChange);
+    }
   }
 }
 
@@ -2761,10 +2713,6 @@ class ScrollReveal {
     );
 
     nodes.forEach((el) => {
-      if (el.closest('.os-window, .proj-os-shell')) {
-        el.classList.add('is-in', 'is-revealed');
-        return;
-      }
       const rect = el.getBoundingClientRect();
       if (rect.bottom <= 0) {
         el.classList.add('is-in', 'is-revealed');
@@ -3106,19 +3054,6 @@ class CommandPalette {
       keywords: 'terminal cli console shell bash command commande'
     });
 
-    const themeNames = uiStrings().pondThemes || {};
-    const activeTheme = readPondThemePref();
-    Object.keys(POND_THEMES).forEach((id) => {
-      items.push({
-        group: ui.pondThemes || 'Pond ambiance',
-        label: themeNames[id] || id,
-        action: 'pond-theme',
-        themeId: id,
-        meta: activeTheme === id ? '✓' : 'Palette',
-        keywords: `theme ambiance palette ocean pond étang ${id} ${themeNames[id] || ''}`
-      });
-    });
-
     return items;
   }
 
@@ -3339,22 +3274,21 @@ class CommandPalette {
       window.__miniTerminal?.show();
       return;
     }
-    if (item.action === 'pond-theme' && item.themeId) {
-      this.close(true);
-      setPondTheme(item.themeId);
-      return;
-    }
     if (item.action === 'copy-email') {
       this.close();
-      copyToClipboard(CONTACT_EMAIL);
+      copyToClipboard(CONTACT_EMAIL).then((ok) => {
+        if (ok) showToast((uiStrings().toast || {}).emailCopied || CONTACT_EMAIL);
+      });
       return;
     }
     if (item.action === 'filter-tech' && item.techKey) {
       this.close();
+      const toastUi = uiStrings().toast || {};
       if (window.__projectFilters) {
         window.__projectFilters.applyTechFromSearch(item.techKey, item.techLabel);
         const target = document.getElementById('projects');
         if (target) target.scrollIntoView({ behavior: 'smooth' });
+        if (typeof toastUi.filterApplied === 'function') showToast(toastUi.filterApplied(item.techLabel));
       } else {
         const locale = currentLocale();
         softNavigateTo(`/${locale}/?tech=${encodeURIComponent(item.techKey)}#projects`);
@@ -3370,6 +3304,472 @@ class CommandPalette {
       return;
     }
     softNavigateTo(item.href);
+  }
+}
+
+class QuickPeek {
+  constructor() {
+    if (window.__quickPeek) return window.__quickPeek;
+    this.open = false;
+    this.entries = [];
+    this.index = 0;
+    this.cache = new Map();
+    this.lastFocus = null;
+    this.loadToken = 0;
+    this.onKeyDown = this.onKeyDown.bind(this);
+    this.build();
+    window.__quickPeek = this;
+  }
+
+  build() {
+    this.root = document.createElement('div');
+    this.root.className = 'quick-peek';
+    this.root.hidden = true;
+    this.root.setAttribute('role', 'dialog');
+    this.root.setAttribute('aria-modal', 'true');
+
+    this.backdrop = document.createElement('button');
+    this.backdrop.type = 'button';
+    this.backdrop.className = 'quick-peek__backdrop';
+
+    this.panel = document.createElement('div');
+    this.panel.className = 'quick-peek__panel';
+
+    this.bar = document.createElement('div');
+    this.bar.className = 'quick-peek__bar';
+
+    this.metaEl = document.createElement('span');
+    this.metaEl.className = 'quick-peek__meta';
+
+    const controls = document.createElement('div');
+    controls.className = 'quick-peek__controls';
+
+    this.prevBtn = document.createElement('button');
+    this.prevBtn.type = 'button';
+    this.prevBtn.className = 'quick-peek__icon-btn';
+    this.prevBtn.textContent = '←';
+
+    this.nextBtn = document.createElement('button');
+    this.nextBtn.type = 'button';
+    this.nextBtn.className = 'quick-peek__icon-btn';
+    this.nextBtn.textContent = '→';
+
+    this.closeBtn = document.createElement('button');
+    this.closeBtn.type = 'button';
+    this.closeBtn.className = 'quick-peek__icon-btn';
+    this.closeBtn.textContent = '✕';
+
+    controls.append(this.prevBtn, this.nextBtn, this.closeBtn);
+    this.bar.append(this.metaEl, controls);
+
+    this.body = document.createElement('div');
+    this.body.className = 'quick-peek__body';
+
+    this.foot = document.createElement('div');
+    this.foot.className = 'quick-peek__foot';
+
+    this.panel.append(this.bar, this.body, this.foot);
+    this.root.append(this.backdrop, this.panel);
+    document.body.appendChild(this.root);
+
+    this.backdrop.addEventListener('click', () => this.close());
+    this.closeBtn.addEventListener('click', () => this.close());
+    this.prevBtn.addEventListener('click', () => this.showAt(this.index - 1));
+    this.nextBtn.addEventListener('click', () => this.showAt(this.index + 1));
+  }
+
+  collectEntries() {
+    return Array.from(document.querySelectorAll('.project-card'))
+      .filter((card) => {
+        if (card.classList.contains('filtered-out')) return false;
+        const link = card.querySelector('.project-link');
+        return link && link.target !== '_blank' && link.getAttribute('href');
+      })
+      .map((card) => ({
+        id: card.getAttribute('data-project-id') || '',
+        title: card.querySelector('.project-title')?.textContent?.trim() || '',
+        href: card.querySelector('.project-link').getAttribute('href')
+      }));
+  }
+
+  openProject(projectId) {
+    this.entries = this.collectEntries();
+    if (!this.entries.length) return;
+    const idx = Math.max(0, this.entries.findIndex((e) => e.id === projectId));
+    const ui = uiStrings().quickPeek || {};
+    this.root.setAttribute('aria-label', ui.dialogLabel || 'Project quick preview');
+    this.backdrop.setAttribute('aria-label', ui.close || 'Close');
+    this.closeBtn.setAttribute('aria-label', ui.close || 'Close');
+    this.prevBtn.setAttribute('aria-label', ui.prev || 'Previous project');
+    this.nextBtn.setAttribute('aria-label', ui.next || 'Next project');
+
+    if (!this.open) {
+      this.lastFocus = document.activeElement;
+      this.open = true;
+      this.root.hidden = false;
+      document.body.classList.add('quick-peek-open');
+      document.addEventListener('keydown', this.onKeyDown);
+      requestAnimationFrame(() => {
+        this.root.classList.add('is-open');
+        this.closeBtn.focus();
+      });
+    }
+    this.showAt(idx);
+  }
+
+  async fetchProjectSummary(href) {
+    if (!isSafeSameOriginHref(href)) throw new Error('unsafe href');
+    if (this.cache.has(href)) return this.cache.get(href);
+    const res = await fetch(href, { headers: { Accept: 'text/html' }, credentials: 'same-origin' });
+    if (!res.ok) throw new Error('fetch failed');
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const title = doc.querySelector('.project-hero__title')?.textContent?.trim() || '';
+    const lead = doc.querySelector('.project-hero__lead')?.textContent?.trim() || '';
+    const overviewP = doc.querySelector('.project-body .project-block p')?.textContent?.trim() || '';
+    const firstFig = doc.querySelector('.project-gallery figure');
+    const firstImg = firstFig?.querySelector('img');
+    const mediaSrc = resolveSafeSameOriginSrc(firstImg?.getAttribute('src') || '');
+    const media = firstImg && mediaSrc
+      ? {
+          src: mediaSrc,
+          alt: firstImg.getAttribute('alt') || title,
+          caption: firstFig.querySelector('figcaption')?.textContent?.trim() || ''
+        }
+      : null;
+    const flows = [];
+    const archSvg = doc.querySelector('.arch-svg');
+    if (archSvg) {
+      archSvg.querySelectorAll('g').forEach((g) => {
+        if (g.hasAttribute('data-arch-node')) return;
+        const line = g.querySelector('line');
+        const txt = g.querySelector('text')?.textContent?.trim();
+        if (line && txt) flows.push(txt);
+      });
+    }
+    const techs = Array.from(doc.querySelectorAll('.project-tech__item'))
+      .map((a) => a.textContent.trim())
+      .filter(Boolean);
+    const ghLink = doc.querySelector('.project-hero a[href*="github.com"], .project-actions a[href*="github.com"]');
+    const rawGh = ghLink ? ghLink.getAttribute('href') : null;
+    const data = {
+      title,
+      lead,
+      overview: overviewP,
+      media,
+      flows,
+      techs,
+      githubUrl: rawGh && isSafeHttpsHref(rawGh, { hosts: ['github.com'] }) ? rawGh : null
+    };
+    this.cache.set(href, data);
+    return data;
+  }
+
+  async showAt(index) {
+    if (!this.entries.length) return;
+    const nextIndex = (index + this.entries.length) % this.entries.length;
+    this.index = nextIndex;
+    const entry = this.entries[nextIndex];
+    const ui = uiStrings().quickPeek || {};
+    const num = String(nextIndex + 1).padStart(2, '0');
+    const tot = String(this.entries.length).padStart(2, '0');
+    this.metaEl.textContent = `${num} / ${tot}`;
+
+    const multi = this.entries.length > 1;
+    this.prevBtn.hidden = !multi;
+    this.nextBtn.hidden = !multi;
+
+    if (entry.id && !document.body.dataset.universe && window.__oceanEngine && !isOceanEffectivelyStill() && !isOceanPaused()) {
+      syncOceanAtmosphere({
+        animate: true,
+        duration: 750,
+        preserveFishCount: true,
+        fromPalette: window.__oceanCurrentPalette || readOceanPaletteFromCss(),
+        toPalette: readOceanPaletteForUniverse(entry.id)
+      });
+    }
+
+    this.body.innerHTML = '';
+    const titleEl = document.createElement('h2');
+    titleEl.className = 'quick-peek__title';
+    titleEl.textContent = entry.title;
+    const loading = document.createElement('p');
+    loading.className = 'quick-peek__lead';
+    loading.textContent = ui.loading || 'Loading…';
+    this.body.append(titleEl, loading);
+
+    this.foot.innerHTML = '';
+    const openBtn = document.createElement('a');
+    openBtn.className = 'btn btn--solid';
+    openBtn.href = entry.href;
+    openBtn.textContent = ui.openFull || 'Open case study →';
+    openBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      this.close(true);
+      softNavigateTo(entry.href);
+    });
+    this.foot.appendChild(openBtn);
+
+    const token = ++this.loadToken;
+    try {
+      const data = await this.fetchProjectSummary(entry.href);
+      if (!this.open || token !== this.loadToken) return;
+      this.renderContent(entry, data);
+    } catch {
+      if (!this.open || token !== this.loadToken) return;
+      loading.textContent = '';
+    }
+  }
+
+  renderContent(entry, data) {
+    const ui = uiStrings().quickPeek || {};
+    this.body.innerHTML = '';
+
+    const head = document.createElement('div');
+    const titleEl = document.createElement('h2');
+    titleEl.className = 'quick-peek__title';
+    titleEl.textContent = data.title || entry.title;
+    head.appendChild(titleEl);
+    if (data.lead) {
+      const leadEl = document.createElement('p');
+      leadEl.className = 'quick-peek__lead';
+      leadEl.style.marginTop = '0.5rem';
+      leadEl.textContent = data.lead;
+      head.appendChild(leadEl);
+    }
+    this.body.appendChild(head);
+
+    if (data.media?.src) {
+      const fig = document.createElement('figure');
+      fig.className = 'quick-peek__media';
+      const img = document.createElement('img');
+      img.src = data.media.src;
+      img.alt = data.media.alt || '';
+      img.loading = 'lazy';
+      fig.appendChild(img);
+      if (data.media.caption) {
+        const cap = document.createElement('figcaption');
+        cap.textContent = data.media.caption;
+        fig.appendChild(cap);
+      }
+      this.body.appendChild(fig);
+    }
+
+    if (data.flows?.length) {
+      const wrap = document.createElement('div');
+      const lbl = document.createElement('span');
+      lbl.className = 'quick-peek__section-label';
+      lbl.textContent = ui.architecture || 'Architecture';
+      const list = document.createElement('div');
+      list.className = 'quick-peek__flows';
+      data.flows.forEach((flow) => {
+        const chip = document.createElement('span');
+        chip.className = 'quick-peek__flow-chip';
+        chip.textContent = `⇄ ${flow}`;
+        list.appendChild(chip);
+      });
+      wrap.append(lbl, list);
+      this.body.appendChild(wrap);
+    }
+
+    if (data.overview) {
+      const wrap = document.createElement('div');
+      const lbl = document.createElement('span');
+      lbl.className = 'quick-peek__section-label';
+      lbl.textContent = ui.overview || 'Overview';
+      const p = document.createElement('p');
+      p.className = 'quick-peek__overview';
+      p.textContent = data.overview;
+      wrap.append(lbl, p);
+      this.body.appendChild(wrap);
+    }
+
+    if (data.techs?.length) {
+      const wrap = document.createElement('div');
+      const lbl = document.createElement('span');
+      lbl.className = 'quick-peek__section-label';
+      lbl.textContent = ui.stack || 'Technologies';
+      const tags = document.createElement('div');
+      tags.className = 'quick-peek__tags';
+      data.techs.slice(0, 12).forEach((tech) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tech-tag';
+        btn.textContent = tech;
+        btn.addEventListener('click', () => {
+          this.close();
+          if (window.__projectFilters) {
+            window.__projectFilters.applyTechFromSearch(normalizeFilterKey(tech), tech);
+            const toastUi = uiStrings().toast || {};
+            if (typeof toastUi.filterApplied === 'function') showToast(toastUi.filterApplied(tech));
+          }
+        });
+        tags.appendChild(btn);
+      });
+      wrap.append(lbl, tags);
+      this.body.appendChild(wrap);
+    }
+
+    this.foot.innerHTML = '';
+    const openBtn = document.createElement('a');
+    openBtn.className = 'btn btn--solid';
+    openBtn.href = entry.href;
+    openBtn.textContent = ui.openFull || 'Open case study →';
+    openBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      this.close(true);
+      softNavigateTo(entry.href);
+    });
+    this.foot.appendChild(openBtn);
+
+    if (data.githubUrl && isSafeHttpsHref(data.githubUrl, { hosts: ['github.com'] })) {
+      const gh = document.createElement('a');
+      gh.className = 'btn';
+      gh.href = data.githubUrl;
+      gh.target = '_blank';
+      gh.rel = 'noopener noreferrer';
+      gh.textContent = ui.github || 'GitHub ↗';
+      this.foot.appendChild(gh);
+    }
+  }
+
+  close(keepOcean = false) {
+    if (!this.open) return;
+    this.open = false;
+    this.root.classList.remove('is-open');
+    document.body.classList.remove('quick-peek-open');
+    document.removeEventListener('keydown', this.onKeyDown);
+
+    if (!keepOcean && !document.body.dataset.universe && window.__oceanEngine && !isOceanEffectivelyStill() && !isOceanPaused()) {
+      syncOceanAtmosphere({
+        animate: true,
+        duration: 850,
+        preserveFishCount: true,
+        fromPalette: window.__oceanCurrentPalette || readOceanPaletteFromCss(),
+        toPalette: readOceanPaletteFromCss()
+      });
+    }
+
+    const finish = () => {
+      if (this.open) return;
+      this.root.hidden = true;
+      if (this.lastFocus && typeof this.lastFocus.focus === 'function') {
+        this.lastFocus.focus();
+      }
+      this.lastFocus = null;
+    };
+    if (systemReducedMotion()) finish();
+    else window.setTimeout(finish, 210);
+  }
+
+  onKeyDown(e) {
+    if (!this.open) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      this.close();
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      this.showAt(this.index - 1);
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      this.showAt(this.index + 1);
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusable = Array.from(
+        this.panel.querySelectorAll('button:not([hidden]):not([disabled]), a[href]')
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !this.panel.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !this.panel.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+}
+
+class QuickPeekTriggers {
+  constructor(signal) {
+    const cards = Array.from(document.querySelectorAll('.project-card[data-project-id]'));
+    if (!cards.length) return;
+    const ui = uiStrings().quickPeek || {};
+    let hoveredId = null;
+
+    cards.forEach((card) => {
+      const link = card.querySelector('.project-link');
+      const linksWrap = card.querySelector('.project-links');
+      const id = card.getAttribute('data-project-id');
+      if (!link || !linksWrap || !id || link.target === '_blank') return;
+
+      if (!linksWrap.querySelector('.project-peek-btn')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'project-peek-btn';
+        const label = ui.trigger || 'Peek';
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 14 14');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.25');
+        svg.setAttribute('aria-hidden', 'true');
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', '1.25');
+        rect.setAttribute('y', '1.75');
+        rect.setAttribute('width', '11.5');
+        rect.setAttribute('height', '10.5');
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', '8.25');
+        line.setAttribute('y1', '1.75');
+        line.setAttribute('x2', '8.25');
+        line.setAttribute('y2', '12.25');
+        svg.append(rect, line);
+        const labelEl = document.createElement('span');
+        labelEl.textContent = label;
+        btn.append(svg, labelEl);
+        btn.title = `${label} (P)`;
+        btn.setAttribute(
+          'aria-label',
+          `${label} · ${card.querySelector('.project-title')?.textContent?.trim() || id}`
+        );
+        btn.addEventListener(
+          'click',
+          (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (window.__quickPeek) window.__quickPeek.openProject(id);
+          },
+          { signal }
+        );
+        linksWrap.insertBefore(btn, linksWrap.firstChild);
+      }
+
+      card.addEventListener('pointerenter', () => { hoveredId = id; }, { signal });
+      card.addEventListener('pointerleave', () => { if (hoveredId === id) hoveredId = null; }, { signal });
+      card.addEventListener('focusin', () => { hoveredId = id; }, { signal });
+    });
+
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key.toLowerCase() !== 'p' || e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        if (t instanceof HTMLElement && (t.closest('input, textarea, select, [contenteditable="true"]') || t.isContentEditable)) return;
+        if (document.body.classList.contains('cmd-palette-open') || document.body.classList.contains('quick-peek-open')) return;
+        if (!hoveredId) return;
+        e.preventDefault();
+        if (window.__quickPeek) window.__quickPeek.openProject(hoveredId);
+      },
+      { signal }
+    );
   }
 }
 
@@ -3497,29 +3897,8 @@ class GallerySpotlight {
     this.nextBtn.setAttribute('aria-label', this.ui.next || 'Next image');
     this.nextBtn.textContent = '›';
 
-    this.thumbs = document.createElement('div');
-    this.thumbs.className = 'spotlight__thumbs';
-    this.thumbs.setAttribute('aria-label', this.ui.dialogLabel || 'Gallery thumbnails');
-    this.thumbBtns = this.items.map((fig, idx) => {
-      const srcImg = fig.querySelector('img');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'spotlight__thumb';
-      btn.setAttribute('aria-label', `${idx + 1} / ${this.items.length}`);
-      if (srcImg) {
-        const tImg = document.createElement('img');
-        tImg.src = srcImg.currentSrc || srcImg.src;
-        tImg.alt = '';
-        tImg.loading = 'lazy';
-        btn.appendChild(tImg);
-      }
-      btn.addEventListener('click', () => this.show(idx, idx > this.index ? 1 : -1));
-      this.thumbs.appendChild(btn);
-      return btn;
-    });
-
     this.panel.append(this.img, this.caption);
-    this.root.append(this.backdrop, this.counter, this.prevBtn, this.panel, this.nextBtn, this.closeBtn, this.thumbs);
+    this.root.append(this.backdrop, this.counter, this.prevBtn, this.panel, this.nextBtn, this.closeBtn);
     document.body.appendChild(this.root);
 
     this.backdrop.addEventListener('click', () => this.close());
@@ -3624,15 +4003,6 @@ class GallerySpotlight {
     const multi = this.items.length > 1;
     this.prevBtn.hidden = !multi;
     this.nextBtn.hidden = !multi;
-    if (this.thumbs) {
-      this.thumbs.hidden = !multi;
-      this.thumbBtns?.forEach((btn, idx) => {
-        const active = idx === nextIndex;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-current', active ? 'true' : 'false');
-        if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      });
-    }
     if (this.counter) {
       this.counter.hidden = !multi;
       const num = String(nextIndex + 1).padStart(2, '0');
@@ -3998,7 +4368,7 @@ class ArchDiagram {
     const svg = section.querySelector('.arch-svg');
     if (!diagram || !svg || !svg.querySelector('[data-arch-node]')) return;
 
-    const existing = diagram.querySelector('.arch-bp, .arch-ascii-box');
+    const existing = diagram.querySelector('.arch-ascii-box');
     if (existing) existing.remove();
 
     const ui = uiStrings().archBlueprint || {};
@@ -4029,510 +4399,420 @@ class ArchDiagram {
       else rightFlows.push(label);
     });
 
-    const svgHref = diagram.querySelector('.arch-link')?.getAttribute('href') || '';
+    const nodeEls = [];
+    const pipeEls = [];
 
-    // Build clean 2D Interactive Blueprint
-    const bp = document.createElement('div');
-    bp.className = 'arch-bp';
-    bp.setAttribute('role', 'region');
-    bp.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Architecture');
-
-    // Header bar with layer tabs (desktop) + compact label (mobile) + standalone SVG link
-    const head = document.createElement('div');
-    head.className = 'arch-bp__head';
-    const mobileTitle = document.createElement('span');
-    mobileTitle.className = 'arch-bp__mobile-head-title';
-    mobileTitle.textContent = currentLocale() === 'fr' ? '01 → 03 · FLUX SYSTÈME' : '01 → 03 · SYSTEM FLOW';
-    head.appendChild(mobileTitle);
-
-    const layerMeta = [
-      { col: 0, key: 'in', label: ui.layerIn || '01 · Clients & Edge' },
-      { col: 1, key: 'core', label: ui.layerCore || '02 · Core Logic' },
-      { col: 2, key: 'out', label: ui.layerOut || '03 · Data & Services' }
-    ];
-    const tabsWrap = document.createElement('div');
-    tabsWrap.className = 'arch-bp__layers';
-    const layerBtns = layerMeta.map((lm) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `arch-bp__layer-pill is-${lm.key}`;
-      b.dataset.bpCol = String(lm.col);
-      b.textContent = lm.label;
-      tabsWrap.appendChild(b);
-      return b;
-    });
-    head.appendChild(tabsWrap);
-
-    if (svgHref) {
-      const link = document.createElement('a');
-      link.className = 'arch-bp__svg-link';
-      link.href = svgHref;
-      link.target = '_blank';
-      link.rel = 'noreferrer';
-      link.textContent = ui.openSvg || 'SVG ↗';
-      head.appendChild(link);
-    }
-
-    // Stage with SVG connector layer + 3-column node grid
-    const stage = document.createElement('div');
-    stage.className = 'arch-bp__stage';
-
-    const wiresSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    wiresSvg.classList.add('arch-bp__wires');
-    wiresSvg.setAttribute('aria-hidden', 'true');
-
-    const flowLayer = document.createElement('div');
-    flowLayer.className = 'arch-bp__flow-labels';
-    flowLayer.setAttribute('aria-hidden', 'true');
-
-    const grid = document.createElement('div');
-    grid.className = 'arch-bp__grid';
-
-    const nodeRecords = [];
-
-    const createNodeCard = (node, roleClass) => {
+    const makeNode = (node, padTo = 0, isCore = false) => {
+      const wrap = document.createDocumentFragment();
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `arch-bp__node is-${roleClass}`;
-      btn.setAttribute('aria-pressed', 'false');
-
-      const top = document.createElement('div');
-      top.className = 'arch-bp__node-top';
-      const dot = document.createElement('span');
-      dot.className = 'arch-bp__dot';
-      dot.setAttribute('aria-hidden', 'true');
-      const eye = document.createElement('span');
-      eye.className = 'arch-bp__eyebrow';
-      eye.textContent = node.eyebrow || '';
-      top.append(dot, eye);
-
-      const title = document.createElement('div');
-      title.className = 'arch-bp__title';
-      title.textContent = node.title;
-
-      btn.append(top, title);
-
-      if (node.items.length) {
-        const list = document.createElement('ul');
-        list.className = 'arch-bp__items';
-        node.items.forEach((item) => {
-          const li = document.createElement('li');
-          li.textContent = item;
-          list.appendChild(li);
-        });
-        btn.appendChild(list);
-      }
-
-      const rec = { btn, node, roleClass };
-      nodeRecords.push(rec);
-      return rec;
+      btn.className = `arch-ascii__node${isCore ? ' arch-ascii__node--core' : ''}`;
+      btn.textContent = node.title;
+      wrap.appendChild(btn);
+      const extra = Math.max(0, padTo - node.title.length);
+      if (extra > 0) wrap.appendChild(document.createTextNode(' '.repeat(extra)));
+      nodeEls.push({ btn, node });
+      return wrap;
     };
 
-    const col0 = document.createElement('div');
-    col0.className = 'arch-bp__col arch-bp__col--in';
-    const leftRecs = leftNodes.map((n) => {
-      const r = createNodeCard(n, 'in');
-      col0.appendChild(r.btn);
-      return r;
-    });
+    const makePipe = (text, relatedNodes) => {
+      const span = document.createElement('span');
+      span.className = 'arch-ascii__pipe';
+      span.textContent = text;
+      pipeEls.push({ el: span, nodes: relatedNodes });
+      return span;
+    };
 
-    const col1 = document.createElement('div');
-    col1.className = 'arch-bp__col arch-bp__col--core';
-    const coreRec = createNodeCard(coreNode, 'core');
-    col1.appendChild(coreRec.btn);
+    const dashR = (flow, maxLen) => {
+      const label = flow || '';
+      const trail = Math.max(2, maxLen - label.length + 2);
+      return label ? `── ${label} ${'─'.repeat(trail)}` : '─'.repeat(maxLen + 6);
+    };
 
-    const col2 = document.createElement('div');
-    col2.className = 'arch-bp__col arch-bp__col--out';
-    const rightRecs = rightNodes.map((n) => {
-      const r = createNodeCard(n, 'out');
-      col2.appendChild(r.btn);
-      return r;
-    });
+    const lNodeW = Math.max(...leftNodes.map((n) => n.title.length));
+    const lFlowW = leftFlows.length ? Math.max(...leftFlows.map((f) => f.length)) : 4;
+    const rFlowW = rightFlows.length ? Math.max(...rightFlows.map((f) => f.length)) : 4;
+    const coreW = coreNode.title.length;
 
-    grid.append(col0, col1, col2);
-    stage.append(wiresSvg, flowLayer, grid);
+    const pre = document.createElement('pre');
+    pre.className = 'arch-ascii arch-ascii--horizontal';
+    pre.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Architecture');
 
-    // Connections definition
-    const connections = [];
-    leftRecs.forEach((lr, idx) => {
-      connections.push({ from: lr, to: coreRec, label: leftFlows[idx] || '' });
-    });
-    rightRecs.forEach((rr, idx) => {
-      connections.push({ from: coreRec, to: rr, label: rightFlows[idx] || '' });
-    });
+    const appendLineTo = (target, ...parts) => {
+      if (target.childNodes.length) target.appendChild(document.createTextNode('\n'));
+      parts.forEach((p) => {
+        if (typeof p === 'string') target.appendChild(document.createTextNode(p));
+        else if (p) target.appendChild(p);
+      });
+    };
+    const appendLine = (...parts) => appendLineTo(pre, ...parts);
+
+    if (leftNodes.length === 2 && rightNodes.length === 2) {
+      // Exact character-column math:
+      // Left junction col X_L = lNodeW + 1 + (lFlowW + 6)
+      // Right junction col X_R = X_L + 5 ('├──▶ ') + coreW + 3 (' ──') = X_L + coreW + 8
+      const xL = lNodeW + 1 + lFlowW + 6;
+      const gapMid = ' '.repeat(coreW + 7);
+      appendLine(
+        makeNode(leftNodes[0], lNodeW),
+        ' ',
+        makePipe(`${dashR(leftFlows[0], lFlowW)}┐`, [leftNodes[0], coreNode]),
+        gapMid,
+        makePipe(`┌${dashR(rightFlows[0], rFlowW)}▶`, [coreNode, rightNodes[0]]),
+        ' ',
+        makeNode(rightNodes[0])
+      );
+      appendLine(
+        ' '.repeat(xL),
+        makePipe('├──▶', [leftNodes[0], leftNodes[1], coreNode]),
+        ' ',
+        makeNode(coreNode, 0, true),
+        ' ',
+        makePipe('──┤', [coreNode, rightNodes[0], rightNodes[1]])
+      );
+      appendLine(
+        makeNode(leftNodes[1], lNodeW),
+        ' ',
+        makePipe(`${dashR(leftFlows[1], lFlowW)}┘`, [leftNodes[1], coreNode]),
+        gapMid,
+        makePipe(`└${dashR(rightFlows[1], rFlowW)}▶`, [coreNode, rightNodes[1]]),
+        ' ',
+        makeNode(rightNodes[1])
+      );
+    } else if (leftNodes.length === 1 && rightNodes.length === 2) {
+      // Right junction col X_R = lNodeW + 1 + (lFlowW + 6) + 1 ('▶') + 1 + coreW + 1 + 2 ('──')
+      const xR = lNodeW + lFlowW + coreW + 12;
+      appendLine(
+        ' '.repeat(xR),
+        makePipe(`┌${dashR(rightFlows[0], rFlowW)}▶`, [coreNode, rightNodes[0]]),
+        ' ',
+        makeNode(rightNodes[0])
+      );
+      appendLine(
+        makeNode(leftNodes[0], lNodeW),
+        ' ',
+        makePipe(`${dashR(leftFlows[0], lFlowW)}▶`, [leftNodes[0], coreNode]),
+        ' ',
+        makeNode(coreNode, 0, true),
+        ' ',
+        makePipe('──┤', [coreNode, rightNodes[0], rightNodes[1]])
+      );
+      appendLine(
+        ' '.repeat(xR),
+        makePipe(`└${dashR(rightFlows[1], rFlowW)}▶`, [coreNode, rightNodes[1]]),
+        ' ',
+        makeNode(rightNodes[1])
+      );
+    } else {
+      appendLine(
+        makeNode(leftNodes[0]),
+        ' ',
+        makePipe(`${dashR(leftFlows[0], lFlowW)}▶`, [leftNodes[0], coreNode]),
+        ' ',
+        makeNode(coreNode, 0, true),
+        ' ',
+        makePipe(`${dashR(rightFlows[0], rFlowW)}▶`, [coreNode, rightNodes[0]]),
+        ' ',
+        makeNode(rightNodes[0])
+      );
+    }
+
+    // Vertical ASCII topology for mobile / narrow viewports (zero horizontal scroll)
+    const preV = document.createElement('pre');
+    preV.className = 'arch-ascii arch-ascii--vertical';
+    preV.setAttribute('aria-label', svg.getAttribute('aria-label') || 'Architecture');
+    const appendLineV = (...parts) => appendLineTo(preV, ...parts);
+
+    if (leftNodes.length === 2) {
+      appendLineV(makePipe('┌ ', [leftNodes[0], coreNode]), makeNode(leftNodes[0]));
+      appendLineV(makePipe(`│   ${leftFlows[0] || ''}`, [leftNodes[0], coreNode]));
+      appendLineV(
+        makePipe('├', [leftNodes[0], leftNodes[1], coreNode]),
+        makePipe(' ', [leftNodes[1], coreNode]),
+        makeNode(leftNodes[1])
+      );
+      appendLineV(
+        makePipe('│', [leftNodes[0], leftNodes[1], coreNode]),
+        makePipe(`   ${leftFlows[1] || ''}`, [leftNodes[1], coreNode])
+      );
+      appendLineV(makePipe('▼', [leftNodes[0], leftNodes[1], coreNode]));
+    } else {
+      appendLineV(makeNode(leftNodes[0]));
+      appendLineV(makePipe(`│   ${leftFlows[0] || ''}`, [leftNodes[0], coreNode]));
+      appendLineV(makePipe('▼', [leftNodes[0], coreNode]));
+    }
+
+    appendLineV(makeNode(coreNode, 0, true));
+
+    if (rightNodes.length === 2) {
+      appendLineV(
+        makePipe('├', [coreNode, rightNodes[0], rightNodes[1]]),
+        makePipe(`── ${rightFlows[0] || ''}`, [coreNode, rightNodes[0]])
+      );
+      appendLineV(
+        makePipe('│', [coreNode, rightNodes[1]]),
+        makePipe('   └─▶ ', [coreNode, rightNodes[0]]),
+        makeNode(rightNodes[0])
+      );
+      appendLineV(makePipe(`└── ${rightFlows[1] || ''}`, [coreNode, rightNodes[1]]));
+      appendLineV(makePipe('    └─▶ ', [coreNode, rightNodes[1]]), makeNode(rightNodes[1]));
+    } else {
+      appendLineV(makePipe(`│   ${rightFlows[0] || ''}`, [coreNode, rightNodes[0]]));
+      appendLineV(makePipe('▼', [coreNode, rightNodes[0]]));
+      appendLineV(makeNode(rightNodes[0]));
+    }
+
+    const box = document.createElement('div');
+    box.className = 'arch-ascii-box';
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'arch-ascii__toolbar';
+    toolbar.innerHTML = `
+      <div class="arch-ascii__modes" role="tablist" aria-label="Architecture view">
+        <button type="button" class="arch-ascii__mode is-active" data-arch-mode="ascii" aria-selected="true">${ui.modeAscii || 'ASCII'}</button>
+        <button type="button" class="arch-ascii__mode" data-arch-mode="3d" aria-selected="false">${ui.mode3d || '3D Iso'}</button>
+      </div>
+      <div class="arch-ascii__3d-actions" data-arch-3d-actions hidden>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="in" aria-label="Zoom in">+</button>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="out" aria-label="Zoom out">−</button>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-reset>${ui.reset3d || 'Reset'}</button>
+      </div>
+    `;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'arch-ascii__wrap';
+    wrap.append(pre, preV);
+
+    const stage3d = document.createElement('div');
+    stage3d.className = 'arch-3d__stage';
+    stage3d.hidden = true;
+    stage3d.innerHTML = `
+      <span class="arch-3d__corner is-tl" aria-hidden="true">┌</span>
+      <span class="arch-3d__corner is-tr" aria-hidden="true">┐</span>
+      <span class="arch-3d__corner is-bl" aria-hidden="true">└</span>
+      <span class="arch-3d__corner is-br" aria-hidden="true">┘</span>
+      <span class="arch-3d__hint" aria-hidden="true">${(typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches ? ui.hint3dTouch : ui.hint3d) || 'Drag · orbit 3D'}</span>
+    `;
+
+    const status = document.createElement('div');
+    status.className = 'arch-ascii__status';
+    status.setAttribute('aria-live', 'polite');
+    const statusText = document.createElement('span');
+    statusText.className = 'arch-ascii__status-text';
+    const statusCta = document.createElement('button');
+    statusCta.type = 'button';
+    statusCta.className = 'arch-ascii__status-cta';
+    statusCta.hidden = true;
+    status.append(statusText, statusCta);
+
+    const isTouchEnv = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches;
+    let activeTouchNode = null;
+    let currentNode = null;
+
+    const setDefaultStatus = () => {
+      currentNode = null;
+      statusText.textContent = (isTouchEnv() ? ui.hintTouch : ui.hint) || 'Hover a node to inspect · click to filter projects';
+      statusText.removeAttribute('title');
+      statusCta.textContent = '';
+      statusCta.hidden = true;
+    };
+    setDefaultStatus();
+
+    box.append(toolbar, wrap, stage3d, status);
+    diagram.insertBefore(box, diagram.firstChild);
+    diagram.classList.add('is-ascii');
+
+    const clear = () => {
+      activeTouchNode = null;
+      nodeEls.forEach(({ btn }) => btn.classList.remove('is-hot', 'is-dim'));
+      pipeEls.forEach(({ el }) => el.classList.remove('is-hot', 'is-dim'));
+      setDefaultStatus();
+    };
+
+    const highlight = (targetNode) => {
+      currentNode = targetNode;
+      nodeEls.forEach(({ btn, node }) => {
+        const match = node === targetNode;
+        btn.classList.toggle('is-hot', match);
+        btn.classList.toggle('is-dim', !match);
+      });
+      pipeEls.forEach(({ el, nodes }) => {
+        const match = nodes.includes(targetNode);
+        el.classList.toggle('is-hot', match);
+        el.classList.toggle('is-dim', !match);
+      });
+
+      statusText.innerHTML = '';
+      const strong = document.createElement('strong');
+      const titleLabel = targetNode.eyebrow ? `${targetNode.eyebrow} · ${targetNode.title}` : targetNode.title;
+      strong.textContent = titleLabel;
+      statusText.appendChild(strong);
+      const specs = targetNode.items.length ? targetNode.items.join(' · ') : '';
+      const leg = legendMap.get(targetNode.layer) || '';
+      const detail = specs || leg;
+      if (detail) {
+        statusText.appendChild(document.createTextNode(` — ${detail}`));
+        statusText.title = `${titleLabel} — ${detail}`;
+      } else {
+        statusText.title = titleLabel;
+      }
+      if (targetNode.techs.length) {
+        statusCta.textContent = ui.filterCta || 'Filter →';
+        statusCta.hidden = false;
+      } else {
+        statusCta.textContent = '';
+        statusCta.hidden = true;
+      }
+    };
 
     const goFilter = (techs) => {
-      if (!techs || !techs.length) return;
+      if (!techs.length) return;
       const locale = currentLocale();
       softNavigateTo(`/${locale}/?tech=${encodeURIComponent(techs.join(','))}#projects`);
     };
 
-    // Dedicated Mobile Vertical Pipeline (clean timeline rail + inline accordion details)
-    const mobileWrap = document.createElement('div');
-    mobileWrap.className = 'arch-bp__mobile';
-
-    const buildMobileStage = (num, label, roleClass, items) => {
-      const sec = document.createElement('div');
-      sec.className = `arch-m__stage is-${roleClass}`;
-
-      const stageHead = document.createElement('div');
-      stageHead.className = 'arch-m__stage-head';
-      stageHead.innerHTML = `<span class="arch-m__step">${num}</span><span class="arch-m__stage-label">${label.replace(/^\d+\s*·\s*/, '')}</span>`;
-      sec.appendChild(stageHead);
-
-      const cards = document.createElement('div');
-      cards.className = 'arch-m__cards';
-
-      items.forEach(({ node, flow, flowPos }) => {
-        const card = document.createElement('details');
-        card.className = `arch-m__card is-${roleClass}`;
-
-        const summary = document.createElement('summary');
-        summary.className = 'arch-m__summary';
-
-        const mainCol = document.createElement('div');
-        mainCol.className = 'arch-m__main';
-
-        if (flow && flowPos === 'top') {
-          const fl = document.createElement('span');
-          fl.className = 'arch-m__flow';
-          fl.textContent = `⇄ ${flow}`;
-          mainCol.appendChild(fl);
-        }
-
-        const metaRow = document.createElement('div');
-        metaRow.className = 'arch-m__eyebrow';
-        metaRow.textContent = node.eyebrow || '';
-
-        const titleEl = document.createElement('div');
-        titleEl.className = 'arch-m__title';
-        titleEl.textContent = node.title;
-
-        mainCol.append(metaRow, titleEl);
-
-        if (node.items.length) {
-          const specs = document.createElement('div');
-          specs.className = 'arch-m__specs';
-          specs.textContent = node.items.join(' · ');
-          mainCol.appendChild(specs);
-        }
-
-        if (flow && flowPos === 'bottom') {
-          const fl = document.createElement('span');
-          fl.className = 'arch-m__flow is-out';
-          fl.textContent = `↳ ${flow}`;
-          mainCol.appendChild(fl);
-        }
-
-        const chev = document.createElement('span');
-        chev.className = 'arch-m__chev';
-        chev.setAttribute('aria-hidden', 'true');
-        chev.textContent = '+';
-
-        summary.append(mainCol, chev);
-        card.appendChild(summary);
-
-        const body = document.createElement('div');
-        body.className = 'arch-m__detail';
-        const leg = legendMap.get(node.layer) || '';
-        if (leg) {
-          const p = document.createElement('p');
-          p.className = 'arch-m__desc';
-          p.textContent = leg;
-          body.appendChild(p);
-        }
-        if (node.techs.length) {
-          const tagsRow = document.createElement('div');
-          tagsRow.className = 'arch-m__tags';
-          node.techs.slice(0, 6).forEach((t) => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'arch-bp__tech-chip';
-            chip.textContent = t;
-            chip.addEventListener('click', () => goFilter([t]), { signal });
-            tagsRow.appendChild(chip);
-          });
-          body.appendChild(tagsRow);
-        }
-        card.appendChild(body);
-        cards.appendChild(card);
-      });
-
-      sec.appendChild(cards);
-      return sec;
-    };
-
-    mobileWrap.append(
-      buildMobileStage(
-        '01',
-        layerMeta[0].label,
-        'in',
-        leftNodes.map((n, i) => ({ node: n, flow: leftFlows[i] || '', flowPos: 'bottom' }))
-      ),
-      buildMobileStage('02', layerMeta[1].label, 'core', [{ node: coreNode, flow: '', flowPos: '' }]),
-      buildMobileStage(
-        '03',
-        layerMeta[2].label,
-        'out',
-        rightNodes.map((n, i) => ({ node: n, flow: rightFlows[i] || '', flowPos: 'top' }))
-      )
-    );
-
-    // Inspector panel (desktop)
-    const inspector = document.createElement('div');
-    inspector.className = 'arch-bp__inspector';
-    inspector.setAttribute('aria-live', 'polite');
-
-    const inspBody = document.createElement('div');
-    inspBody.className = 'arch-bp__insp-body';
-    const inspTitle = document.createElement('div');
-    inspTitle.className = 'arch-bp__insp-title';
-    const inspDesc = document.createElement('p');
-    inspDesc.className = 'arch-bp__insp-desc';
-    const inspTags = document.createElement('div');
-    inspTags.className = 'arch-bp__insp-tags';
-    inspBody.append(inspTitle, inspDesc, inspTags);
-
-    const inspCta = document.createElement('button');
-    inspCta.type = 'button';
-    inspCta.className = 'arch-bp__insp-cta';
-    inspCta.hidden = true;
-
-    inspector.append(inspBody, inspCta);
-
-    bp.append(head, stage, mobileWrap, inspector);
-    diagram.insertBefore(bp, diagram.firstChild);
-    diagram.classList.add('is-blueprint');
-
-    let selectedRec = coreRec;
-    let activeLayerCol = null;
-    const wireEls = [];
-
-    const drawWires = () => {
-      wiresSvg.innerHTML = '';
-      flowLayer.innerHTML = '';
-      wireEls.length = 0;
-
-      const stageRect = stage.getBoundingClientRect();
-      if (stageRect.width < 10 || window.matchMedia('(max-width: 52em)').matches) return;
-
-      wiresSvg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
-      wiresSvg.setAttribute('width', String(stageRect.width));
-      wiresSvg.setAttribute('height', String(stageRect.height));
-
-      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-      defs.innerHTML = `
-        <marker id="bp-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 7 4 L 0 7 z" fill="currentColor" />
-        </marker>
-      `;
-      wiresSvg.appendChild(defs);
-
-      connections.forEach((conn) => {
-        const r1 = conn.from.btn.getBoundingClientRect();
-        const r2 = conn.to.btn.getBoundingClientRect();
-        const x1 = r1.right - stageRect.left;
-        const y1 = r1.top + r1.height / 2 - stageRect.top;
-        const x2 = r2.left - stageRect.left;
-        const y2 = r2.top + r2.height / 2 - stageRect.top;
-        const dx = Math.max(24, (x2 - x1) * 0.48);
-        const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.classList.add('arch-bp__wire');
-
-        const basePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        basePath.setAttribute('d', d);
-        basePath.classList.add('arch-bp__wire-base');
-        basePath.setAttribute('marker-end', 'url(#bp-arrow)');
-        basePath.setAttribute('marker-start', 'url(#bp-arrow)');
-
-        const flowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        flowPath.setAttribute('d', d);
-        flowPath.classList.add('arch-bp__wire-flow');
-
-        g.append(basePath, flowPath);
-        wiresSvg.appendChild(g);
-
-        let badge = null;
-        if (conn.label) {
-          badge = document.createElement('span');
-          badge.className = 'arch-bp__flow-badge';
-          badge.textContent = conn.label;
-          badge.style.left = `${(x1 + x2) / 2}px`;
-          badge.style.top = `${(y1 + y2) / 2}px`;
-          flowLayer.appendChild(badge);
-        }
-
-        wireEls.push({ conn, g, badge });
-      });
-
-      applyVisualState(selectedRec, activeLayerCol);
-    };
-
-    const renderInspector = (rec) => {
-      if (!rec) return;
-      const { node } = rec;
-      inspTitle.innerHTML = '';
-      const eyeSpan = document.createElement('span');
-      eyeSpan.className = 'arch-bp__insp-eyebrow';
-      eyeSpan.textContent = node.eyebrow || '';
-      const nameStrong = document.createElement('strong');
-      nameStrong.textContent = node.title;
-      inspTitle.append(eyeSpan, nameStrong);
-
-      const leg = legendMap.get(node.layer) || '';
-      inspDesc.textContent = leg || (node.items.length ? node.items.join(' · ') : '');
-
-      inspTags.innerHTML = '';
-      node.techs.slice(0, 6).forEach((t) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'arch-bp__tech-chip';
-        chip.textContent = t;
-        chip.addEventListener('click', () => goFilter([t]), { signal });
-        inspTags.appendChild(chip);
-      });
-
-      if (node.techs.length) {
-        inspCta.textContent = ui.filterCta || 'Filter projects →';
-        inspCta.hidden = false;
-      } else {
-        inspCta.hidden = true;
-      }
-    };
-
-    const applyVisualState = (focusRec, layerCol = null) => {
-      nodeRecords.forEach((rec) => {
-        let isHot = false;
-        let isConnected = false;
-        let isDim = false;
-
-        if (layerCol !== null) {
-          isHot = rec.node.col === layerCol;
-          isDim = !isHot;
-        } else if (focusRec) {
-          isHot = rec === focusRec;
-          isConnected = connections.some(
-            (c) => (c.from === focusRec && c.to === rec) || (c.to === focusRec && c.from === rec)
-          );
-          isDim = !isHot && !isConnected;
-        }
-
-        rec.btn.classList.toggle('is-hot', isHot);
-        rec.btn.classList.toggle('is-connected', isConnected);
-        rec.btn.classList.toggle('is-dim', isDim);
-        rec.btn.setAttribute('aria-pressed', isHot ? 'true' : 'false');
-      });
-
-      wireEls.forEach(({ conn, g, badge }) => {
-        let active = false;
-        let dim = false;
-        if (layerCol !== null) {
-          active = conn.from.node.col === layerCol || conn.to.node.col === layerCol;
-          dim = !active;
-        } else if (focusRec) {
-          active = conn.from === focusRec || conn.to === focusRec;
-          dim = !active;
-        }
-        g.classList.toggle('is-hot', active);
-        g.classList.toggle('is-dim', dim);
-        if (badge) {
-          badge.classList.toggle('is-hot', active);
-          badge.classList.toggle('is-dim', dim);
-        }
-      });
-
-      layerBtns.forEach((b) => {
-        const c = Number(b.dataset.bpCol);
-        const active = layerCol !== null ? c === layerCol : focusRec?.node.col === c;
-        b.classList.toggle('is-active', active);
-      });
-    };
-
-    inspCta.addEventListener(
+    statusCta.addEventListener(
       'click',
       () => {
-        if (selectedRec?.node?.techs?.length) goFilter(selectedRec.node.techs);
+        if (currentNode?.techs?.length) goFilter(currentNode.techs);
       },
       { signal }
     );
 
-    layerBtns.forEach((b) => {
-      b.addEventListener(
+    // Lazy-loaded Three.js 3D Isometric Architecture toggle
+    const modeBtns = Array.from(toolbar.querySelectorAll('[data-arch-mode]'));
+    const actions3d = toolbar.querySelector('[data-arch-3d-actions]');
+    const zoomInBtn = toolbar.querySelector('[data-arch-3d-zoom="in"]');
+    const zoomOutBtn = toolbar.querySelector('[data-arch-3d-zoom="out"]');
+    const reset3dBtn = toolbar.querySelector('[data-arch-3d-reset]');
+    let arch3dInstance = null;
+
+    const setArchMode = async (mode) => {
+      const is3d = mode === '3d';
+      wrap.hidden = is3d;
+      stage3d.hidden = !is3d;
+      if (actions3d) actions3d.hidden = !is3d;
+      modeBtns.forEach((b) => {
+        const active = b.getAttribute('data-arch-mode') === mode;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      if (!is3d || arch3dInstance) return;
+
+      const bundle = await loadThreeScenesBundle();
+      if (!bundle?.ArchDiagram3D || signal.aborted) return;
+
+      const nodes3d = [];
+      const edges3d = [];
+      const leftIdx = [];
+      leftNodes.forEach((n) => {
+        leftIdx.push(nodes3d.length);
+        nodes3d.push({ title: n.title, eyebrow: n.eyebrow, layer: n.layer, col: 0, ref: n });
+      });
+      const coreIdx = nodes3d.length;
+      nodes3d.push({ title: coreNode.title, eyebrow: coreNode.eyebrow, layer: coreNode.layer, col: 1, isCore: true, ref: coreNode });
+      const rightIdx = [];
+      rightNodes.forEach((n) => {
+        rightIdx.push(nodes3d.length);
+        nodes3d.push({ title: n.title, eyebrow: n.eyebrow, layer: n.layer, col: 2, ref: n });
+      });
+      leftIdx.forEach((from, i) => edges3d.push({ from, to: coreIdx, label: leftFlows[i] || '' }));
+      rightIdx.forEach((to, i) => edges3d.push({ from: coreIdx, to, label: rightFlows[i] || '' }));
+
+      try {
+        arch3dInstance = new bundle.ArchDiagram3D(stage3d, {
+          nodes: nodes3d,
+          edges: edges3d,
+          palette: readThreeScenesPalette(),
+          onHover: (n3d) => {
+            if (!n3d?.ref) clear();
+            else highlight(n3d.ref);
+          },
+          onSelect: (n3d) => {
+            if (n3d?.ref?.techs?.length) goFilter(n3d.ref.techs);
+          }
+        });
+        window.__arch3DInstances = window.__arch3DInstances || new Set();
+        window.__arch3DInstances.add(arch3dInstance);
+        stage3d.classList.add('is-ready');
+      } catch {
+        setArchMode('ascii');
+      }
+    };
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener(
         'click',
         () => {
-          const col = Number(b.dataset.bpCol);
-          if (activeLayerCol === col) {
-            activeLayerCol = null;
-            applyVisualState(selectedRec, null);
-            renderInspector(selectedRec);
-          } else {
-            activeLayerCol = col;
-            const firstInCol = nodeRecords.find((r) => r.node.col === col) || selectedRec;
-            selectedRec = firstInCol;
-            applyVisualState(null, col);
-            renderInspector(firstInCol);
-          }
+          const m = btn.getAttribute('data-arch-mode');
+          if (m === 'ascii' || m === '3d') setArchMode(m);
         },
         { signal }
       );
     });
+    zoomInBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(-1.4), { signal });
+    zoomOutBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(1.4), { signal });
+    reset3dBtn?.addEventListener('click', () => arch3dInstance?.resetView(), { signal });
 
-    nodeRecords.forEach((rec) => {
-      rec.btn.addEventListener(
+    signal.addEventListener('abort', () => {
+      if (arch3dInstance) {
+        arch3dInstance.destroy();
+        window.__arch3DInstances?.delete(arch3dInstance);
+        arch3dInstance = null;
+      }
+    });
+
+    nodeEls.forEach(({ btn, node }) => {
+      btn.addEventListener(
         'pointerenter',
         (e) => {
           if (e.pointerType === 'touch') return;
-          activeLayerCol = null;
-          applyVisualState(rec, null);
-          renderInspector(rec);
+          highlight(node);
         },
         { signal }
       );
-      rec.btn.addEventListener(
+      btn.addEventListener(
         'pointerleave',
         (e) => {
           if (e.pointerType === 'touch') return;
-          applyVisualState(selectedRec, activeLayerCol);
-          renderInspector(selectedRec);
+          clear();
         },
         { signal }
       );
-      rec.btn.addEventListener(
-        'click',
+      btn.addEventListener('focus', () => highlight(node), { signal });
+      btn.addEventListener(
+        'blur',
         () => {
-          activeLayerCol = null;
-          selectedRec = rec;
-          applyVisualState(rec, null);
-          renderInspector(rec);
+          if (!isTouchEnv()) clear();
+        },
+        { signal }
+      );
+      btn.addEventListener(
+        'click',
+        (e) => {
+          e.preventDefault();
+          if (isTouchEnv() && activeTouchNode !== node) {
+            activeTouchNode = node;
+            highlight(node);
+            return;
+          }
+          goFilter(node.techs);
         },
         { signal }
       );
     });
 
-    renderInspector(coreRec);
-    applyVisualState(coreRec, null);
-
-    let rafId = 0;
-    const scheduleDraw = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        drawWires();
-      });
-    };
-
-    const ro = new ResizeObserver(scheduleDraw);
-    ro.observe(stage);
-    window.addEventListener('resize', scheduleDraw, { signal });
-    scheduleDraw();
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (activeTouchNode && !box.contains(e.target)) clear();
+      },
+      { signal }
+    );
 
     signal.addEventListener('abort', () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      ro.disconnect();
-      bp.remove();
-      diagram.classList.remove('is-blueprint');
+      box.remove();
+      diagram.classList.remove('is-ascii');
     });
   }
 }
@@ -4653,13 +4933,11 @@ class ProjectDiscussAction {
   }
 
   async mount(body, signal) {
+    const actions = body.querySelector('.project-actions');
+    if (!actions || actions.querySelector('[data-discuss-project]')) return;
+
     const catalog = await getProjectsCatalog();
     if (signal.aborted || !catalog?.projects?.length) return;
-
-    const actions =
-      document.querySelector('.proj-os-meta .hero__actions') ||
-      body.querySelector('.project-actions');
-    if (!actions || actions.querySelector('[data-discuss-project]')) return;
 
     const locale = currentLocale();
     const ui = uiStrings().projectPager || {};
@@ -4681,6 +4959,20 @@ class ProjectDiscussAction {
 
 class OceanInteractHotkeys {
   constructor(signal) {
+    const onKoiInspect = (e) => {
+      const info = e?.detail;
+      if (!info) return;
+      const varieties = uiStrings().koiVarieties || {};
+      const toastUi = uiStrings().toast || {};
+      const variety = varieties[info.kind] || info.kind;
+      const depthPct = Math.round(Math.max(0, Math.min(1, info.depth || 0.5)) * 100);
+      const msg =
+        typeof toastUi.koiInspect === 'function'
+          ? toastUi.koiInspect(variety, depthPct, info.eaten || 0)
+          : variety;
+      showToast(msg);
+    };
+
     const onKeyDown = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target;
@@ -4699,38 +4991,14 @@ class OceanInteractHotkeys {
       }
     };
 
-    document.addEventListener('keydown', onKeyDown, { signal });
-  }
-}
+    const onTouchFeed = () => {
+      const toastUi = uiStrings().toast || {};
+      showToast(toastUi.foodScattered || 'Golden pellets scattered');
+    };
 
-class PondThemeCycle {
-  constructor(signal) {
-    const panel = document.querySelector('[data-nav-panel]');
-    if (!panel) return;
-    let btn = panel.querySelector('[data-pond-theme-cycle]');
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'header__panel-theme';
-      btn.setAttribute('data-pond-theme-cycle', '');
-      const dot = document.createElement('span');
-      dot.className = 'header__panel-theme-dot';
-      dot.setAttribute('aria-hidden', 'true');
-      const text = document.createElement('span');
-      text.className = 'header__panel-theme-label';
-      btn.append(dot, text);
-      const langList = panel.querySelector('.header__lang');
-      if (langList) panel.insertBefore(btn, langList);
-      else panel.appendChild(btn);
-    }
-    syncPondThemeButtons();
-    btn.addEventListener(
-      'click',
-      () => {
-        cyclePondTheme();
-      },
-      { signal }
-    );
+    window.addEventListener('ocean:koi-inspect', onKoiInspect, { signal });
+    window.addEventListener('ocean:touch-feed', onTouchFeed, { signal });
+    document.addEventListener('keydown', onKeyDown, { signal });
   }
 }
 
@@ -4941,7 +5209,7 @@ class MiniTerminal {
     this.history = [];
     this.histIdx = -1;
     this.lastFocus = null;
-    this.commands = ['help', 'whoami', 'projects', 'open', 'stack', 'cv', 'contact', 'feed', 'theme', 'pause', 'clear', 'exit'];
+    this.commands = ['help', 'whoami', 'projects', 'open', 'stack', 'cv', 'contact', 'feed', 'pause', 'clear', 'exit'];
     this.buildDom();
     this.bindEvents();
   }
@@ -4958,7 +5226,7 @@ class MiniTerminal {
     root.setAttribute('aria-modal', 'false');
     root.innerHTML = `
       <div class="mini-term__head">
-        <span class="mini-term__title">&gt;_ melih@pond</span>
+        <span class="mini-term__title">&gt;_ melih@portfolio</span>
         <div class="mini-term__head-actions">
           <span class="mini-term__hint">Tab · ↑↓ · Esc</span>
           <button type="button" class="mini-term__close" data-term-close aria-label="Close">×</button>
@@ -4966,7 +5234,7 @@ class MiniTerminal {
       </div>
       <div class="mini-term__log" data-term-log role="log" aria-live="polite"></div>
       <form class="mini-term__form" data-term-form autocomplete="off">
-        <span class="mini-term__prompt" aria-hidden="true">melih@pond:~$</span>
+        <span class="mini-term__prompt" aria-hidden="true">melih@portfolio:~$</span>
         <input class="mini-term__input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" data-term-input />
       </form>
     `;
@@ -4987,7 +5255,7 @@ class MiniTerminal {
       if (!raw) return;
       this.history.push(raw);
       this.histIdx = this.history.length;
-      this.printLine(`melih@pond:~$ ${raw}`, 'is-cmd');
+      this.printLine(`melih@portfolio:~$ ${raw}`, 'is-cmd');
       this.execute(raw);
     });
 
@@ -5066,10 +5334,7 @@ class MiniTerminal {
     }
     const cmd = parts[0].toLowerCase();
     const arg = (parts[1] || '').toLowerCase();
-    if (cmd === 'theme') {
-      const match = Object.keys(POND_THEMES).find((t) => t.startsWith(arg));
-      if (match) this.input.value = `theme ${match}`;
-    } else if (cmd === 'open' && window.__projectsCatalog?.projects) {
+    if (cmd === 'open' && window.__projectsCatalog?.projects) {
       const match = window.__projectsCatalog.projects.find((p) => p.id.toLowerCase().startsWith(arg));
       if (match) this.input.value = `open ${match.id}`;
     }
@@ -5168,23 +5433,7 @@ class MiniTerminal {
     if (cmd === 'pause') {
       toggleOceanPause();
       const paused = isOceanPaused();
-      this.printLine(paused ? (ui.paused || 'Paused') : (ui.resumed || 'Resumed'), 'is-accent');
-      return;
-    }
-
-    if (cmd === 'theme' || cmd === 'ambiance') {
-      const id = arg.toLowerCase();
-      const names = uiStrings().pondThemes || {};
-      if (!id || !Object.prototype.hasOwnProperty.call(POND_THEMES, id)) {
-        const cur = readPondThemePref();
-        this.printLine(ui.themeUsage || 'Themes: ink, momiji, dawn, mist', 'is-muted');
-        Object.keys(POND_THEMES).forEach((k) => {
-          this.printRow(k, `${names[k] || k}${k === cur ? ' ✓' : ''}`);
-        });
-        return;
-      }
-      setPondTheme(id);
-      this.printLine(`✓ ${names[id] || id}`, 'is-gold');
+      this.printLine(paused ? (uiStrings().toast?.oceanPaused || 'Paused') : (uiStrings().toast?.oceanResumed || 'Resumed'), 'is-accent');
       return;
     }
 
@@ -5296,863 +5545,21 @@ function readThreeScenesPalette() {
 }
 
 let threeScenesPromise = null;
-function collectThreeScenesGlobals() {
-  if (typeof window.ArchDiagram3D !== 'function') return null;
-  return {
-    ArchDiagram3D: window.ArchDiagram3D
-  };
-}
-
 function loadThreeScenesBundle() {
-  const existing = collectThreeScenesGlobals();
-  if (existing) return Promise.resolve(existing);
+  if (typeof window.ArchDiagram3D === 'function') {
+    return Promise.resolve({ ArchDiagram3D: window.ArchDiagram3D });
+  }
   if (threeScenesPromise) return threeScenesPromise;
   threeScenesPromise = new Promise((resolve) => {
     const s = document.createElement('script');
     s.src = '/assets/js/three-scenes.min.js';
     s.async = true;
-    s.onload = () => resolve(collectThreeScenesGlobals());
+    s.onload = () =>
+      resolve(typeof window.ArchDiagram3D === 'function' ? { ArchDiagram3D: window.ArchDiagram3D } : null);
     s.onerror = () => resolve(null);
     document.head.appendChild(s);
   });
   return threeScenesPromise;
-}
-
-class KoiOsDesktop {
-  constructor(signal) {
-    this.signal = signal;
-    this.site = document.querySelector('.site--os');
-    if (!this.site) {
-      window.__koiOs = null;
-      return;
-    }
-    window.__koiOs = this;
-    this.zCounter = 30;
-    this.windows = new Map();
-    this.activeWindowId = null;
-
-    document.querySelectorAll('[data-os-window]').forEach((win) => {
-      const id = win.getAttribute('data-os-window');
-      if (id) this.windows.set(id, win);
-    });
-
-    this.initWindowManager();
-    this.initSpatialParallax();
-    this.initSurfaceActions();
-    this.initDockPrompt();
-    this.initDispatchPresets();
-    this.initLedgerDivider();
-    this.hydrateFromLocation();
-
-    this.signal.addEventListener('abort', () => {
-      if (window.__koiOs === this) window.__koiOs = null;
-    });
-  }
-
-  isCompactViewport() {
-    return window.matchMedia('(max-width: 56em)').matches;
-  }
-
-  openWindow(id, { preserveTile = false } = {}) {
-    const win = this.windows.get(id);
-    if (!win) return;
-    if (!preserveTile) {
-      win.classList.remove('is-tiled-left', 'is-tiled-right');
-    }
-    if (this.isCompactViewport()) {
-      this.windows.forEach((other, otherId) => {
-        if (otherId !== id) other.classList.remove('is-open', 'is-focused');
-      });
-    }
-    win.classList.add('is-open');
-    win.classList.remove('is-minimized');
-    win.querySelectorAll('.scroll-reveal:not(.is-revealed)').forEach((el) => {
-      el.classList.add('is-in', 'is-revealed');
-    });
-    this.focusWindow(id);
-    this.syncChrome();
-    if (window.__oceanEngine?.ripple) {
-      window.__oceanEngine.ripple(window.innerWidth * 0.5, window.innerHeight * 0.45);
-    }
-  }
-
-  closeWindow(id) {
-    const win = this.windows.get(id);
-    if (!win) return;
-    win.classList.remove('is-open', 'is-focused', 'is-maximized', 'is-minimized');
-    win.style.removeProperty('--win-x');
-    win.style.removeProperty('--win-y');
-    if (this.activeWindowId === id) {
-      this.activeWindowId = null;
-      const openWins = Array.from(this.windows.entries()).filter(([, el]) => el.classList.contains('is-open'));
-      if (openWins.length) {
-        openWins.sort((a, b) => (Number(b[1].style.zIndex) || 0) - (Number(a[1].style.zIndex) || 0));
-        this.focusWindow(openWins[0][0]);
-      } else {
-        this.clearLocationHash();
-      }
-    }
-    this.syncChrome();
-  }
-
-  minimizeWindow(id) {
-    const win = this.windows.get(id);
-    if (!win) return;
-    win.classList.remove('is-open', 'is-focused');
-    win.classList.add('is-minimized');
-    if (this.activeWindowId === id) this.activeWindowId = null;
-    this.syncChrome();
-  }
-
-  toggleMaximize(id) {
-    const win = this.windows.get(id);
-    if (!win) return;
-    const next = !win.classList.contains('is-maximized');
-    win.classList.toggle('is-maximized', next);
-    if (next) {
-      win.style.removeProperty('--win-x');
-      win.style.removeProperty('--win-y');
-    }
-    this.focusWindow(id);
-  }
-
-  toggleWindow(id) {
-    const win = this.windows.get(id);
-    if (!win) return;
-    if (win.classList.contains('is-open') && this.activeWindowId === id) {
-      this.minimizeWindow(id);
-    } else {
-      this.openWindow(id);
-    }
-  }
-
-  showSurface() {
-    this.windows.forEach((win) => {
-      win.classList.remove('is-open', 'is-focused', 'is-maximized');
-    });
-    this.activeWindowId = null;
-    this.clearLocationHash();
-    this.syncChrome();
-  }
-
-  clearLocationHash() {
-    if (location.hash && /^#(projects|about|contact|home)$/.test(location.hash)) {
-      history.replaceState(history.state, '', `${location.pathname}${location.search}`);
-    }
-  }
-
-  tileWindows() {
-    if (this.isCompactViewport()) {
-      this.openWindow('projects');
-      return;
-    }
-    this.windows.forEach((win) => {
-      win.classList.remove('is-maximized', 'is-minimized');
-      win.style.removeProperty('--win-x');
-      win.style.removeProperty('--win-y');
-    });
-    const proj = this.windows.get('projects');
-    const about = this.windows.get('about');
-    if (proj) {
-      proj.classList.add('is-open', 'is-tiled-left');
-      proj.classList.remove('is-tiled-right');
-    }
-    if (about) {
-      about.classList.add('is-open', 'is-tiled-right');
-      about.classList.remove('is-tiled-left');
-    }
-    this.closeWindow('contact');
-    this.focusWindow('projects');
-    this.syncChrome();
-  }
-
-  focusWindow(id) {
-    const win = this.windows.get(id);
-    if (!win) return;
-    this.windows.forEach((el) => el.classList.remove('is-focused'));
-    win.classList.add('is-focused');
-    win.style.zIndex = String(++this.zCounter);
-    this.activeWindowId = id;
-    this.syncChrome();
-  }
-
-  syncChrome() {
-    let openCount = 0;
-    this.windows.forEach((win) => {
-      if (win.classList.contains('is-open')) openCount += 1;
-    });
-    this.site.classList.toggle('has-open-window', openCount > 0);
-
-    document.querySelectorAll('[data-os-toggle], [data-os-launch]').forEach((el) => {
-      const target = el.getAttribute('data-os-toggle') || el.getAttribute('data-os-launch');
-      if (target === 'surface') {
-        el.classList.toggle('is-active', openCount === 0);
-      } else {
-        const win = this.windows.get(target);
-        const isOpen = !!win?.classList.contains('is-open');
-        const isFocused = this.activeWindowId === target;
-        el.classList.toggle('is-open-app', isOpen);
-        el.classList.toggle('is-active', isFocused);
-      }
-    });
-
-    const statusEl = document.querySelector('[data-os-status]');
-    if (statusEl) {
-      const isFr = currentLocale() === 'fr';
-      if (openCount === 0) {
-        statusEl.textContent = isFr ? 'SURFACE // 0 FENÊTRE' : 'SURFACE // 0 WINDOWS';
-      } else {
-        const activeLabel = this.activeWindowId ? this.activeWindowId.toUpperCase() : 'ACTIVE';
-        statusEl.textContent = `${activeLabel} // ${openCount} ${isFr ? (openCount > 1 ? 'FENÊTRES' : 'FENÊTRE') : (openCount > 1 ? 'WINDOWS' : 'WINDOW')}`;
-      }
-    }
-  }
-
-  initWindowManager() {
-    document.querySelectorAll('[data-os-open]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const id = btn.getAttribute('data-os-open');
-        if (id) {
-          const win = this.windows.get(id);
-          win?.classList.remove('is-tiled-left', 'is-tiled-right');
-          this.openWindow(id);
-        }
-      }, { signal: this.signal });
-    });
-
-    document.querySelectorAll('[data-os-toggle]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const id = btn.getAttribute('data-os-toggle');
-        if (id) this.toggleWindow(id);
-      }, { signal: this.signal });
-    });
-
-    document.querySelectorAll('[data-os-launch]').forEach((el) => {
-      el.addEventListener('click', (e) => {
-        const target = el.getAttribute('data-os-launch');
-        if (!target) return;
-        e.preventDefault();
-        if (target === 'surface') {
-          this.showSurface();
-        } else {
-          const win = this.windows.get(target);
-          win?.classList.remove('is-tiled-left', 'is-tiled-right');
-          this.openWindow(target);
-        }
-      }, { signal: this.signal });
-    });
-
-    document.querySelectorAll('[data-os-close]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = btn.getAttribute('data-os-close');
-        if (id) this.closeWindow(id);
-      }, { signal: this.signal });
-    });
-
-    document.querySelectorAll('[data-os-minimize]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = btn.getAttribute('data-os-minimize');
-        if (id) this.minimizeWindow(id);
-      }, { signal: this.signal });
-    });
-
-    document.querySelectorAll('[data-os-maximize]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = btn.getAttribute('data-os-maximize');
-        if (id) this.toggleMaximize(id);
-      }, { signal: this.signal });
-    });
-
-    document.querySelectorAll('[data-os-tile]').forEach((btn) => {
-      btn.addEventListener('click', () => this.tileWindows(), { signal: this.signal });
-    });
-
-    this.windows.forEach((win, id) => {
-      win.addEventListener('pointerdown', () => {
-        if (win.classList.contains('is-open')) this.focusWindow(id);
-      }, { signal: this.signal });
-
-      const handle = win.querySelector('[data-os-drag-handle]');
-      if (!handle) return;
-
-      handle.addEventListener('dblclick', (e) => {
-        if (e.target.closest('button')) return;
-        this.toggleMaximize(id);
-      }, { signal: this.signal });
-
-      handle.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || e.target.closest('button') || this.isCompactViewport()) return;
-        const ws = document.querySelector('[data-os-workspace]');
-        const wsRect = ws ? ws.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-
-        // Allow dragging out of maximized or tiled state (native OS behavior)
-        if (win.classList.contains('is-maximized') || win.classList.contains('is-tiled-left') || win.classList.contains('is-tiled-right')) {
-          win.classList.remove('is-maximized', 'is-tiled-left', 'is-tiled-right');
-          const relX = e.clientX - wsRect.left - wsRect.width / 2;
-          win.style.setProperty('--win-x', `${(relX * 0.4).toFixed(1)}px`);
-          win.style.setProperty('--win-y', '0px');
-        }
-
-        this.focusWindow(id);
-        const startX = e.clientX;
-        const startY = e.clientY;
-        const origX = parseFloat(win.style.getPropertyValue('--win-x')) || 0;
-        const origY = parseFloat(win.style.getPropertyValue('--win-y')) || 0;
-        win.classList.add('is-dragging');
-        handle.setPointerCapture(e.pointerId);
-
-        let snapZone = null;
-        let preview = ws?.querySelector('.os-snap-preview');
-        if (!preview && ws) {
-          preview = document.createElement('div');
-          preview.className = 'os-snap-preview';
-          preview.setAttribute('aria-hidden', 'true');
-          ws.appendChild(preview);
-        }
-
-        const updateSnapPreview = (zone) => {
-          snapZone = zone;
-          if (!preview) return;
-          preview.className = `os-snap-preview${zone ? ` is-visible is-${zone}` : ''}`;
-        };
-
-        const onMove = (ev) => {
-          const maxX = Math.max(120, wsRect.width * 0.48);
-          const minY = -20;
-          const maxY = Math.max(80, wsRect.height - 90);
-          const nextX = Math.max(-maxX, Math.min(maxX, origX + (ev.clientX - startX)));
-          const nextY = Math.max(minY, Math.min(maxY, origY + (ev.clientY - startY)));
-          win.style.setProperty('--win-x', `${nextX.toFixed(1)}px`);
-          win.style.setProperty('--win-y', `${nextY.toFixed(1)}px`);
-
-          // Detect edge snap zones (left, right, top)
-          const edgeMargin = 42;
-          if (ev.clientX <= wsRect.left + edgeMargin) {
-            updateSnapPreview('left');
-          } else if (ev.clientX >= wsRect.right - edgeMargin) {
-            updateSnapPreview('right');
-          } else if (ev.clientY <= wsRect.top + 28) {
-            updateSnapPreview('max');
-          } else {
-            updateSnapPreview(null);
-          }
-        };
-
-        const onUp = () => {
-          win.classList.remove('is-dragging');
-          handle.removeEventListener('pointermove', onMove);
-          handle.removeEventListener('pointerup', onUp);
-          handle.removeEventListener('pointercancel', onUp);
-          const zone = snapZone;
-          updateSnapPreview(null);
-
-          if (zone === 'left') {
-            win.classList.remove('is-maximized', 'is-tiled-right');
-            win.classList.add('is-tiled-left');
-            win.style.removeProperty('--win-x');
-            win.style.removeProperty('--win-y');
-          } else if (zone === 'right') {
-            win.classList.remove('is-maximized', 'is-tiled-left');
-            win.classList.add('is-tiled-right');
-            win.style.removeProperty('--win-x');
-            win.style.removeProperty('--win-y');
-          } else if (zone === 'max') {
-            win.classList.remove('is-tiled-left', 'is-tiled-right');
-            win.classList.add('is-maximized');
-            win.style.removeProperty('--win-x');
-            win.style.removeProperty('--win-y');
-          }
-        };
-
-        handle.addEventListener('pointermove', onMove);
-        handle.addEventListener('pointerup', onUp);
-        handle.addEventListener('pointercancel', onUp);
-      }, { signal: this.signal });
-    });
-
-    document.addEventListener('keydown', (e) => {
-      const tag = (e.target?.tagName || '').toLowerCase();
-      const inInput = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
-      if (e.key === 'Escape' && !inInput && this.activeWindowId && !window.__commandPalette?.open && !window.__miniTerminal?.open && !window.__quickPeek?.open) {
-        this.closeWindow(this.activeWindowId);
-      } else if (e.key === '/' && !inInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        window.__miniTerminal?.show();
-      } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && !window.__commandPalette?.open && !window.__miniTerminal?.open) {
-        if (e.key === '0') this.showSurface();
-        else if (e.key === '1') this.openWindow('projects');
-        else if (e.key === '2') this.openWindow('about');
-        else if (e.key === '3') this.openWindow('contact');
-        else if ((e.key === 'm' || e.key === 'M') && this.activeWindowId) this.toggleMaximize(this.activeWindowId);
-        else if (e.key === 't' || e.key === 'T') this.tileWindows();
-      }
-    }, { signal: this.signal });
-  }
-
-  initSpatialParallax() {
-    const desktop = document.querySelector('[data-os-desktop]');
-    const coordsEl = document.querySelector('[data-os-coords]');
-    if (!desktop || systemReducedMotion()) return;
-    const layers = Array.from(desktop.querySelectorAll('[data-os-parallax]'));
-    let targetX = 0;
-    let targetY = 0;
-    let curX = 0;
-    let curY = 0;
-    let rafId = 0;
-
-    const tick = () => {
-      curX += (targetX - curX) * 0.08;
-      curY += (targetY - curY) * 0.08;
-      layers.forEach((el) => {
-        const factor = parseFloat(el.getAttribute('data-os-parallax')) || 0.5;
-        el.style.transform = `translate3d(${(curX * factor * 18).toFixed(2)}px, ${(curY * factor * 12).toFixed(2)}px, 0)`;
-      });
-      if (Math.abs(targetX - curX) > 0.002 || Math.abs(targetY - curY) > 0.002) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
-      }
-    };
-
-    window.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch' || this.isCompactViewport()) return;
-      const w = window.innerWidth || 1;
-      const h = window.innerHeight || 1;
-      targetX = (e.clientX / w - 0.5) * -1;
-      targetY = (e.clientY / h - 0.5) * -1;
-      if (coordsEl) {
-        coordsEl.textContent = `X:${String(Math.round(e.clientX)).padStart(4, '0')} Y:${String(Math.round(e.clientY)).padStart(4, '0')} ─┘`;
-      }
-      if (!rafId) rafId = requestAnimationFrame(tick);
-    }, { passive: true, signal: this.signal });
-
-    this.signal.addEventListener('abort', () => {
-      if (rafId) cancelAnimationFrame(rafId);
-    });
-  }
-
-  initDockPrompt() {
-    const form = document.querySelector('[data-os-prompt]');
-    const input = document.getElementById('os-cli');
-    if (!form || !input) return;
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const raw = input.value.trim();
-      const cmd = raw.toLowerCase();
-      input.value = '';
-      if (!cmd) return;
-
-      if (cmd === 'projects' || cmd === 'projets' || cmd === 'sys' || cmd === '01' || cmd === 'ls') {
-        this.openWindow('projects');
-      } else if (cmd === 'about' || cmd === 'parcours' || cmd === 'log' || cmd === 'whoami' || cmd === '02') {
-        this.openWindow('about');
-      } else if (cmd === 'contact' || cmd === 'signal' || cmd === '03') {
-        this.openWindow('contact');
-      } else if (cmd === 'surface' || cmd === 'clear' || cmd === 'home' || cmd === '00') {
-        this.showSurface();
-      } else if (cmd === 'tile' || cmd === 'split') {
-        this.tileWindows();
-      } else if (cmd === 'feed' || cmd === 'koi') {
-        window.__oceanEngine?.scatterFood?.(undefined, undefined, 6);
-      } else if (cmd === 'sh' || cmd === 'term' || cmd === 'terminal' || cmd === 'help') {
-        window.__miniTerminal?.show();
-      } else if (cmd === 'cv' || cmd === 'resume') {
-        const pdf = currentLocale() === 'fr' ? '/assets/cv/melih-cetinkaya-cv.pdf' : '/assets/cv/melih-cetinkaya-resume.pdf';
-        window.open(pdf, '_blank', 'noopener,noreferrer');
-      } else if (cmd.startsWith('theme ')) {
-        const t = cmd.slice(6).trim();
-        setPondTheme(t);
-      } else {
-        this.openWindow('projects');
-        if (window.__projectFilters) {
-          const { key, label } = window.__projectFilters.resolveFilterLabel(raw);
-          if (key) window.__projectFilters.filterSingleTech(key, label);
-        }
-      }
-      input.blur();
-    }, { signal: this.signal });
-  }
-
-  hydrateFromLocation() {
-    const params = new URLSearchParams(location.search);
-    if (params.has('tech')) {
-      this.openWindow('projects');
-    } else {
-      this.clearLocationHash();
-    }
-    this.syncChrome();
-  }
-
-  initSurfaceActions() {
-    document.querySelectorAll('[data-hero-action]').forEach((btn) => {
-      btn.addEventListener(
-        'click',
-        (e) => {
-          const action = btn.getAttribute('data-hero-action');
-          if (window.__oceanEngine?.ripple) {
-            window.__oceanEngine.ripple(e.clientX, e.clientY);
-          }
-          if (action === 'feed') {
-            toggleOceanFeedMode();
-          } else if (action === 'term') {
-            window.__miniTerminal?.show();
-          } else if (action === 'cmd') {
-            window.__commandPalette?.show();
-          }
-        },
-        { signal: this.signal }
-      );
-    });
-
-    document.querySelectorAll('.os-pond-hud [data-pond-theme-cycle]').forEach((btn) => {
-      btn.addEventListener(
-        'click',
-        (e) => {
-          if (window.__oceanEngine?.ripple) {
-            window.__oceanEngine.ripple(e.clientX, e.clientY);
-          }
-          cyclePondTheme();
-        },
-        { signal: this.signal }
-      );
-    });
-    syncPondThemeButtons();
-  }
-
-  initDispatchPresets() {
-    const presets = Array.from(document.querySelectorAll('[data-dispatch-preset]'));
-    if (!presets.length) return;
-    const reasonEl = document.getElementById('reason');
-    const messageEl = document.getElementById('message');
-
-    presets.forEach((btn) => {
-      btn.setAttribute('aria-pressed', 'false');
-      btn.addEventListener(
-        'click',
-        (e) => {
-          const reasonVal = btn.getAttribute('data-dispatch-preset');
-          const draft = btn.getAttribute('data-dispatch-draft') || '';
-          presets.forEach((p) => {
-            const active = p === btn;
-            p.classList.toggle('is-selected', active);
-            p.setAttribute('aria-pressed', active ? 'true' : 'false');
-          });
-          if (reasonEl && reasonVal) {
-            reasonEl.value = reasonVal;
-            reasonEl.dispatchEvent(new Event('change', { bubbles: true }));
-          }
-          if (messageEl && draft) {
-            messageEl.value = draft;
-            messageEl.focus();
-            messageEl.setSelectionRange(draft.length, draft.length);
-          }
-          if (window.__oceanEngine?.ripple) {
-            window.__oceanEngine.ripple(e.clientX, e.clientY);
-          }
-        },
-        { signal: this.signal }
-      );
-    });
-  }
-
-  initLedgerDivider() {
-    const list = document.querySelector('.projects-list--editorial');
-    if (!list) return;
-
-    const isFr = currentLocale() === 'fr';
-    const divider = document.createElement('li');
-    divider.className = 'ledger-divider';
-    divider.setAttribute('aria-hidden', 'true');
-    divider.innerHTML = isFr
-      ? '<span>├─ 06..19 // REGISTRE &amp; LABS</span><span class="ledger-divider__meta">INDEX COMPLET · MONOSPACE</span>'
-      : '<span>├─ 06..19 // ARCHIVE &amp; LABS</span><span class="ledger-divider__meta">FULL INDEX · MONOSPACE</span>';
-
-    const banner = list.previousElementSibling?.classList.contains('register-banner')
-      ? list.previousElementSibling
-      : null;
-
-    let observer = null;
-    const observeOpts = { childList: true, attributes: true, subtree: true, attributeFilter: ['class'] };
-    const syncDivider = () => {
-      const isBentoMode = list.classList.contains('projects-list--bento');
-      const cards = Array.from(list.children).filter(
-        (el) => el.classList.contains('project-card') && !el.classList.contains('filtered-out')
-      );
-      const hasFeatured = cards.some((c) => c.getAttribute('data-featured') === 'true');
-      const firstArchive = cards.find((c) => c.getAttribute('data-featured') !== 'true');
-      const shouldShow = !!(isBentoMode && hasFeatured && firstArchive);
-
-      if (banner) {
-        const labelSpan = banner.querySelector('span:first-child');
-        const hintSpan = banner.querySelector('.register-banner__hint');
-        const filters = window.__projectFilters;
-        const hasFilters = !!(filters && filters.activeFilters && filters.activeFilters.size > 0);
-        const isChrono = !!(filters && filters.sortMode === 'chrono');
-        if (labelSpan) {
-          if (hasFilters) {
-            labelSpan.textContent = isFr
-              ? `┌─ ${cards.length} RÉSULTAT${cards.length > 1 ? 'S' : ''} // REGISTRE FILTRÉ`
-              : `┌─ ${cards.length} MATCH${cards.length === 1 ? '' : 'ES'} // FILTERED LEDGER`;
-          } else if (isChrono || !isBentoMode) {
-            labelSpan.textContent = isFr
-              ? `┌─ 01..${String(cards.length).padStart(2, '0')} // REGISTRE CHRONOLOGIQUE`
-              : `┌─ 01..${String(cards.length).padStart(2, '0')} // CHRONOLOGICAL LEDGER`;
-          } else {
-            labelSpan.textContent = isFr
-              ? '┌─ 01..05 // ÉTUDES DE CAS & ARCHITECTURES'
-              : '┌─ 01..05 // CASE STUDIES & ARCHITECTURES';
-          }
-        }
-        if (hintSpan) {
-          hintSpan.textContent = isBentoMode
-            ? (isFr ? 'SURVOLEZ POUR TEINTER LE BASSIN · CLIC POUR INSPECTER' : 'HOVER TO SHIFT THE POND · CLICK TO INSPECT')
-            : (isFr ? '★ SYSTÈME PHARE · TRI CHRONOLOGIQUE UNIFIÉ' : '★ FLAGSHIP SYSTEM · UNIFIED CHRONOLOGICAL LEDGER');
-        }
-      }
-
-      if (shouldShow && divider.parentNode === list && divider.nextElementSibling === firstArchive) {
-        return;
-      }
-      if (!shouldShow && divider.parentNode !== list) {
-        return;
-      }
-
-      if (observer) observer.disconnect();
-      if (shouldShow) {
-        list.insertBefore(divider, firstArchive);
-      } else if (divider.parentNode === list) {
-        divider.remove();
-      }
-      if (observer) {
-        observer.takeRecords();
-        observer.observe(list, observeOpts);
-      }
-    };
-
-    syncDivider();
-    observer = new MutationObserver(() => syncDivider());
-    observer.observe(list, observeOpts);
-    this.signal.addEventListener('abort', () => {
-      observer.disconnect();
-      if (divider.parentNode) divider.remove();
-    });
-  }
-}
-
-/**
- * Overhauls ALL 22 project detail pages (/fr/projets/*.html & /en/projects/*.html)
- * into a KOI-OS Split-Pane System Inspector with ASCII file-tree navigation,
- * Tabbed vs Full Scroll modes, and contact-sheet gallery indices.
- */
-class ProjectOsWorkspace {
-  constructor(signal) {
-    this.signal = signal;
-    const hero = document.querySelector('.project-hero');
-    const body = document.querySelector('.project-body');
-    const main = document.getElementById('main');
-    if (!hero || !body || !main || main.querySelector('.proj-os-shell')) return;
-
-    const isFr = currentLocale() === 'fr';
-    const slug = document.body.dataset.universe || (location.pathname.split('/').pop() || 'spec').replace('.html', '');
-    const homeHref = isFr ? '/fr/#projects' : '/en/#projects';
-    const surfaceHref = isFr ? '/fr/' : '/en/';
-    const blocks = Array.from(body.querySelectorAll(':scope > .project-block'));
-    if (!blocks.length) return;
-
-    document.querySelector('.site')?.classList.add('site--proj-os');
-
-    // Tag gallery figures with contact-sheet indices (IMG_01, IMG_02...) & eager-preload images on tab hover/view
-    body.querySelectorAll('.project-gallery figure').forEach((fig, idx) => {
-      fig.setAttribute('data-frame-idx', `IMG_${String(idx + 1).padStart(2, '0')}`);
-      const img = fig.querySelector('img');
-      if (img) img.loading = 'eager';
-    });
-
-    // Read exact FR/EN alternate links from existing header before hiding duplicate navbar
-    const frHref = document.querySelector('.header__lang a[data-set-lang="fr"]')?.getAttribute('href') || '/fr/';
-    const enHref = document.querySelector('.header__lang a[data-set-lang="en"]')?.getAttribute('href') || '/en/';
-
-    // Build OS Window Shell
-    const shell = document.createElement('div');
-    shell.className = 'proj-os-shell is-tabbed';
-
-    // Unified Single OS Window Titlebar (replaces duplicate legacy top navbar)
-    const bar = document.createElement('header');
-    bar.className = 'proj-os-bar';
-    bar.innerHTML = `
-      <div class="proj-os-bar__left">
-        <a class="os-win-btn proj-os-bar__back" href="${homeHref}" title="${isFr ? 'Retour aux projets' : 'Back to projects'}">[←] ${isFr ? '/projets' : '/projects'}</a>
-        <span class="proj-os-bar__sep" aria-hidden="true">/</span>
-        <span class="proj-os-bar__path"><strong>${slug}</strong>.spec</span>
-      </div>
-      <div class="proj-os-bar__right">
-        <button type="button" class="os-win-btn" data-proj-mode>${isFr ? '[≡] Vue complète' : '[≡] Full scroll'}</button>
-        <button type="button" class="os-win-btn" data-proj-term title="${isFr ? 'Terminal (`)' : 'Terminal (`)'}">&gt;_</button>
-        <button type="button" class="os-win-btn proj-os-bar__cmd" data-proj-cmd title="${isFr ? 'Palette (⌘K)' : 'Palette (⌘K)'}">⌘K</button>
-        <span class="proj-os-bar__lang" aria-label="${isFr ? 'Langue' : 'Language'}">
-          <a href="${frHref}" data-set-lang="fr"${isFr ? ' aria-current="true"' : ''}>FR</a>
-          <span aria-hidden="true">/</span>
-          <a href="${enHref}" data-set-lang="en"${!isFr ? ' aria-current="true"' : ''}>EN</a>
-        </span>
-        <a class="os-win-btn os-win-btn--close" href="${surfaceHref}" title="${isFr ? 'Retour à la surface' : 'Back to surface'}">[×]</a>
-      </div>
-    `;
-
-    // Split Body: Left Sidebar (Hero Info + File Tree) | Right Viewport (Blocks)
-    const split = document.createElement('div');
-    split.className = 'proj-os-split';
-
-    const sidebar = document.createElement('aside');
-    sidebar.className = 'proj-os-sidebar';
-    sidebar.setAttribute('aria-label', isFr ? 'Arborescence du projet' : 'Project file tree');
-
-    const titleEl = hero.querySelector('.project-hero__title');
-    const leadEl = hero.querySelector('.project-hero__lead');
-    const actionsEl = hero.querySelector('.hero__actions');
-    const techCount = body.querySelectorAll('.project-tech__item').length;
-
-    const metaHead = document.createElement('div');
-    metaHead.className = 'proj-os-meta';
-    metaHead.innerHTML = `
-      <div class="proj-os-meta__top">
-        <span class="proj-os-meta__tag">SPEC // ${String(techCount).padStart(2, '0')} TECH</span>
-        <span class="proj-os-meta__kanji" aria-hidden="true">構造</span>
-      </div>
-    `;
-    if (titleEl) metaHead.appendChild(titleEl);
-    if (leadEl) metaHead.appendChild(leadEl);
-    if (actionsEl) metaHead.appendChild(actionsEl);
-
-    const treeWrap = document.createElement('nav');
-    treeWrap.className = 'proj-os-tree';
-    treeWrap.setAttribute('aria-label', isFr ? 'Sections de la fiche' : 'Spec sections');
-
-    const treeLabel = document.createElement('div');
-    treeLabel.className = 'proj-os-tree__label';
-    treeLabel.textContent = isFr ? '┌─ FICHIERS // SECTIONS' : '┌─ FILES // SECTIONS';
-    treeWrap.appendChild(treeLabel);
-
-    const treeList = document.createElement('ul');
-    treeList.className = 'proj-os-tree__list';
-
-    const extMap = (heading) => {
-      const h = heading.toLowerCase();
-      if (h.includes('arch')) return '.iso';
-      if (h.includes('galer') || h.includes('galler')) return '.dir';
-      if (h.includes('fonct') || h.includes('featur')) return '.log';
-      if (h.includes('tech') || h.includes('stack')) return '.json';
-      return '.md';
-    };
-
-    // Hide redundant Actions block (GitHub & Discuss live in sidebar, Back lives in titlebar)
-    const visibleBlocks = [];
-    blocks.forEach((block) => {
-      const h2 = block.querySelector('h2');
-      const rawTitle = h2 ? h2.textContent.trim() : '';
-      if (rawTitle.toLowerCase().includes('action')) {
-        block.hidden = true;
-        block.setAttribute('data-proj-redundant', 'true');
-      } else {
-        visibleBlocks.push(block);
-      }
-    });
-
-    const tabBtns = [];
-    visibleBlocks.forEach((block, idx) => {
-      const h2 = block.querySelector('h2');
-      const rawTitle = h2 ? h2.textContent.trim() : `Section ${idx + 1}`;
-      const num = String(idx + 1).padStart(2, '0');
-      const ext = extMap(rawTitle);
-      block.setAttribute('data-proj-pane', String(idx));
-      if (idx === 0) block.classList.add('is-active-pane');
-
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `proj-os-tree__btn${idx === 0 ? ' is-active' : ''}`;
-      btn.innerHTML = `<span class="proj-os-tree__branch" aria-hidden="true">${idx === visibleBlocks.length - 1 ? '└─' : '├─'}</span><span class="proj-os-tree__file">${num} · ${rawTitle}</span><span class="proj-os-tree__name" aria-hidden="true">${ext}</span>`;
-      btn.addEventListener('click', () => {
-        tabBtns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
-        visibleBlocks.forEach((blk, i) => {
-          const active = i === idx;
-          blk.classList.toggle('is-active-pane', active);
-          if (active) blk.classList.add('is-in', 'is-revealed');
-        });
-        const isCompact = window.matchMedia('(max-width: 56em)').matches;
-        if (isCompact || !shell.classList.contains('is-tabbed')) {
-          block.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-          viewport.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
-      }, { signal: this.signal });
-
-      tabBtns.push(btn);
-      li.appendChild(btn);
-      treeList.appendChild(li);
-    });
-
-    treeWrap.appendChild(treeList);
-
-    const sideFoot = document.createElement('div');
-    sideFoot.className = 'proj-os-sidefoot';
-    sideFoot.innerHTML = `
-      <button type="button" class="proj-os-sidefoot__link" data-proj-feed>[F] ${isFr ? 'Nourrir' : 'Feed'}</button>
-    `;
-
-    sidebar.append(metaHead, treeWrap, sideFoot);
-
-    const viewport = document.createElement('div');
-    viewport.className = 'proj-os-viewport';
-    viewport.appendChild(body);
-
-    split.append(sidebar, viewport);
-    shell.append(bar, split);
-
-    hero.replaceWith(shell);
-
-    const modeBtn = bar.querySelector('[data-proj-mode]');
-    if (modeBtn) {
-      modeBtn.addEventListener('click', () => {
-        const tabbed = shell.classList.toggle('is-tabbed');
-        modeBtn.textContent = tabbed
-          ? (isFr ? '[≡] Vue complète' : '[≡] Full scroll')
-          : (isFr ? '[⊞] Vue onglets' : '[⊞] Tabbed OS');
-        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
-      }, { signal: this.signal });
-    }
-
-    const termBtn = bar.querySelector('[data-proj-term]');
-    if (termBtn) {
-      termBtn.addEventListener('click', () => window.__miniTerminal?.show(), { signal: this.signal });
-    }
-
-    const cmdBtn = bar.querySelector('[data-proj-cmd]');
-    if (cmdBtn) {
-      cmdBtn.addEventListener('click', () => window.__commandPalette?.show(), { signal: this.signal });
-    }
-
-    bar.querySelectorAll('[data-set-lang]').forEach((a) => {
-      a.addEventListener('click', () => {
-        try {
-          localStorage.setItem('preferredLanguage', a.getAttribute('data-set-lang'));
-        } catch (e) {}
-      }, { signal: this.signal });
-    });
-
-    const feedBtn = sideFoot.querySelector('[data-proj-feed]');
-    if (feedBtn) {
-      feedBtn.addEventListener('click', () => {
-        toggleOceanFeedMode();
-      }, { signal: this.signal });
-    }
-  }
 }
 
 function bootPage(options = {}) {
@@ -6178,7 +5585,6 @@ function bootPage(options = {}) {
   new OceanPowerToggle(signal);
   new CommandPaletteTrigger(signal);
   new TerminalTrigger(signal);
-  new PondThemeCycle(signal);
   new OceanPauseHotkey(signal);
   new OceanInteractHotkeys(signal);
   new HeroHint(signal);
@@ -6196,6 +5602,7 @@ function bootPage(options = {}) {
   }
   new FeaturedOceanPreview(signal);
   new ProjectBuoyancy(signal);
+  new QuickPeekTriggers(signal);
   if (document.querySelector('.project-gallery')) {
     window.__gallerySpotlight = new GallerySpotlight();
   }
@@ -6206,8 +5613,6 @@ function bootPage(options = {}) {
   new ArchDiagram(signal);
   new ProjectFeatures(signal);
   new ProjectDiscussAction(signal);
-  new KoiOsDesktop(signal);
-  new ProjectOsWorkspace(signal);
   new ScrollReveal(signal);
 }
 
@@ -6536,94 +5941,6 @@ class SumiInkTransition {
   }
 }
 
-/**
- * OS Spatial Mount Transition for HP ⇄ Project Inspector navigation.
- * Keeps the live ASCII Koi Pond visible underneath while zooming/materializing
- * windows with a brief ASCII mount HUD.
- */
-class OsSpatialTransition {
-  constructor() {
-    if (window.__osTransition) return;
-    window.__osTransition = this;
-    this.el = document.createElement('div');
-    this.el.className = 'os-trans-hud';
-    this.el.setAttribute('aria-hidden', 'true');
-    this.el.hidden = true;
-    this.el.innerHTML = `
-      <div class="os-trans-hud__frame">
-        <span class="os-trans-hud__kanji">構造</span>
-        <span class="os-trans-hud__line" data-trans-line>MOUNTING // SPEC</span>
-        <span class="os-trans-hud__bar" aria-hidden="true"><span></span></span>
-      </div>
-    `;
-    document.body.appendChild(this.el);
-    this.kanjiEl = this.el.querySelector('.os-trans-hud__kanji');
-    this.lineEl = this.el.querySelector('[data-trans-line]');
-  }
-
-  enter(direction, targetPathname, targetHash = '') {
-    const slug = (targetPathname.split('/').pop() || 'surface').replace('.html', '');
-    const isToProject = direction === 'to-project';
-    const isFr = currentLocale() === 'fr';
-    if (this.kanjiEl) {
-      this.kanjiEl.textContent = isToProject ? '構造' : '水面';
-    }
-    if (this.lineEl) {
-      if (isToProject) {
-        this.lineEl.textContent = isFr
-          ? `OUVERTURE // /sys/projects/${slug}.spec`
-          : `MOUNTING // /sys/projects/${slug}.spec`;
-      } else {
-        const dest = targetHash === '#projects' ? '/sys/projects' : '/surface';
-        this.lineEl.textContent = isFr
-          ? `RETOUR // ${dest}`
-          : `RETURNING // ${dest}`;
-      }
-    }
-
-    document.documentElement.classList.remove('is-os-enter-project', 'is-os-enter-home');
-    document.documentElement.classList.add(isToProject ? 'is-os-leave-home' : 'is-os-leave-project');
-
-    this.el.hidden = false;
-    this.el.classList.remove('is-out');
-    void this.el.offsetWidth;
-    this.el.classList.add('is-in');
-
-    return new Promise((resolve) => window.setTimeout(resolve, 210));
-  }
-
-  reveal(direction) {
-    const isToProject = direction === 'to-project';
-    document.documentElement.classList.remove('is-os-leave-home', 'is-os-leave-project');
-    document.documentElement.classList.add(isToProject ? 'is-os-enter-project' : 'is-os-enter-home');
-
-    this.el.classList.remove('is-in');
-    this.el.classList.add('is-out');
-
-    return new Promise((resolve) => {
-      window.setTimeout(() => {
-        this.el.hidden = true;
-        this.el.classList.remove('is-out');
-        window.setTimeout(() => {
-          document.documentElement.classList.remove('is-os-enter-project', 'is-os-enter-home');
-        }, 260);
-        resolve();
-      }, 220);
-    });
-  }
-
-  abort() {
-    document.documentElement.classList.remove(
-      'is-os-leave-home',
-      'is-os-leave-project',
-      'is-os-enter-project',
-      'is-os-enter-home'
-    );
-    this.el.hidden = true;
-    this.el.classList.remove('is-in', 'is-out');
-  }
-}
-
 class SoftNav {
   constructor() {
     this.pending = false;
@@ -6815,16 +6132,16 @@ class SoftNav {
     }
     let skeletonTimer = 0;
     let shownSkeleton = false;
-    const osTrans = window.__osTransition;
-    const targetUrl = new URL(href, location.href);
-    const toProject = this.isProjectPath(targetUrl.pathname);
-    const fromProject = this.isProjectPath(location.pathname);
-    const direction = toProject ? 'to-project' : 'to-home';
-    const useOsSpatial = !!osTrans && !systemReducedMotion() && (toProject || fromProject);
-    let transPromise = null;
+    const ink = window.__sumiInk;
+    const useInkWave =
+      !!ink?.supported &&
+      !systemReducedMotion() &&
+      !document.documentElement.classList.contains('ocean-power-save');
+    let inkBloomPromise = null;
     try {
-      if (useOsSpatial) {
-        transPromise = osTrans.enter(direction, targetUrl.pathname, targetUrl.hash);
+      const targetUrl = new URL(href, location.href);
+      if (useInkWave) {
+        inkBloomPromise = ink.bloomIn(origin, window.__oceanCurrentPalette || readOceanPaletteFromCss());
       } else {
         skeletonTimer = window.setTimeout(() => {
           shownSkeleton = true;
@@ -6848,7 +6165,7 @@ class SoftNav {
       skeletonTimer = 0;
 
       if (!res.ok || !doc) {
-        if (useOsSpatial) osTrans.abort();
+        if (useInkWave) ink.abort();
         location.assign(href);
         return;
       }
@@ -6857,7 +6174,7 @@ class SoftNav {
       const curSite = document.querySelector('.site');
       const nextOcean = doc.querySelector('[data-ocean]');
       if (!nextSite || !curSite || !nextOcean) {
-        if (useOsSpatial) osTrans.abort();
+        if (useInkWave) ink.abort();
         location.assign(href);
         return;
       }
@@ -6901,10 +6218,11 @@ class SoftNav {
         }
       };
 
-      if (useOsSpatial && transPromise) {
-        await transPromise;
+      if (useInkWave && inkBloomPromise) {
+        await inkBloomPromise;
         commitSwap();
-        await osTrans.reveal(direction);
+        const nextPalette = readOceanPaletteFromCss();
+        await ink.dissolveOut(nextPalette);
       } else {
         const canViewTransition =
           !shownSkeleton &&
@@ -6941,7 +6259,7 @@ class SoftNav {
         }
       }
     } catch {
-      if (useOsSpatial) osTrans.abort();
+      if (useInkWave) ink.abort();
       location.assign(href);
     } finally {
       clearTimeout(skeletonTimer);
@@ -6955,8 +6273,9 @@ document.addEventListener('DOMContentLoaded', () => {
   getProjectsCatalog();
   new OceanBoot();
   bootPage();
-  new OsSpatialTransition();
+  new SumiInkTransition();
   new SoftNav();
   new CommandPalette();
   new MiniTerminal();
+  new QuickPeek();
 });
