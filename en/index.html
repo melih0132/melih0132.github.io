@@ -4,9 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f0e6">
   <meta name="google-site-verification" content="Hyw4H6O427E0t-A90i-_FCv_3mjHuqSYVS5JRjFso4Q" />
   <meta name="description"
     content="Portfolio of Melih CETINKAYA, full stack developer in a MIASHS Master's. Seeking a software engineering apprenticeship." />
@@ -15,7 +14,9 @@
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/" />
   <link rel="alternate" hreflang="x-default" href="https://melih0132.github.io/en/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Melih CETINKAYA | Full stack developer" />
+  <meta property="og:site_name" content="Melih CETINKAYA" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Melih CETINKAYA | Full Stack Developer" />
   <meta property="og:description"
     content="Full stack developer, MIASHS Master's in Grenoble. Seeking a software engineering apprenticeship." />
   <meta property="og:url" content="https://melih0132.github.io/en/" />
@@ -23,9 +24,11 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="/assets/css/style.min.css" />
   <link rel="icon" href="/assets/img/logo.png" type="image/png">
-  <title>Melih CETINKAYA | Full stack developer</title>
+  <title>Melih CETINKAYA | Full Stack Developer</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -123,39 +126,42 @@
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero__inner">
-          <span class="hero__brand">Melih C.</span>
-          <h1 class="hero__title" id="hero-title">Full stack developer</h1>
-          <p class="hero__lead">
-            Master's in MIASHS in Grenoble. Looking for a one-year apprenticeship (starting 2027) in software
-            engineering and application architecture.
-          </p>
-          <div class="hero__actions">
-            <a class="btn btn--solid" href="/assets/cv/melih-cetinkaya-resume.pdf" target="_blank"
-              rel="noreferrer">Resume</a>
-            <a class="btn" href="#projects">View projects</a>
+        <div class="hero__shell">
+          <div class="hero__inner">
+            <h1 class="hero__title" id="hero-title"><span class="hero__title-accent">Full stack</span> developer</h1>
           </div>
-          <ul class="hero__socials">
-            <li><a href="https://www.linkedin.com/in/melih-ctk/" target="_blank" rel="noreferrer">LinkedIn</a></li>
-            <li><a href="https://github.com/melih0132" target="_blank" rel="noreferrer">GitHub</a></li>
-            <li><a href="https://www.instagram.com/m.ctk1/" target="_blank" rel="noreferrer">Instagram</a></li>
-            <li><a href="https://x.com/MelMet32" target="_blank" rel="noreferrer">X</a></li>
-          </ul>
+          <div class="hero__foot">
+            <p class="hero__lead">
+              Distributed systems, web &amp; mobile · MIASHS Master's, Grenoble - M2 apprenticeship (2027).
+            </p>
+            <div class="hero__links">
+              <a class="hero__cta" href="/assets/cv/melih-cetinkaya-resume.pdf" target="_blank" rel="noreferrer">Resume ↗</a>
+              <a class="hero__cta" href="#projects">Projects ↓</a>
+              <a class="hero__cta hero__cta--muted" href="https://github.com/melih0132" target="_blank" rel="noreferrer">GitHub</a>
+              <a class="hero__cta hero__cta--muted" href="https://www.linkedin.com/in/melih-ctk/" target="_blank" rel="noreferrer">LinkedIn</a>
+            </div>
+          </div>
         </div>
       </section>
 
       <section id="projects" class="section section--scrim section--projects">
         <div class="wrap">
           <header class="section__head">
+            <span class="section__eyebrow">01</span>
             <h2 class="section__title">Projects</h2>
-            <p class="section__sub">A selection of academic and personal work — distributed architectures, full stack
-              and mobile.</p>
           </header>
 
           <div class="projects-toolbar">
             <div class="projects-filters" aria-label="Project filters">
               <button type="button" class="filter-btn active" data-filter="all">All</button>
             </div>
+          </div>
+
+          <div class="projects-ledger-head" aria-hidden="true">
+            <span>No.</span>
+            <span>Project</span>
+            <span>Scope &amp; Stack</span>
+            <span>Access</span>
           </div>
 
           <ul class="projects-list projects-list--bento">
@@ -474,6 +480,7 @@
       <section id="about" class="section">
         <div class="wrap">
           <header class="section__head">
+            <span class="section__eyebrow">02</span>
             <h2 class="section__title">About</h2>
           </header>
           <div class="about-frame">
@@ -493,12 +500,12 @@
               </div>
               <ol class="about-timeline" aria-label="Background milestones">
                 <li class="about-timeline__item">
-                  <span class="about-timeline__date">2026 — 2028</span>
+                  <span class="about-timeline__date">2026 - 2028</span>
                   <span class="about-timeline__role">MIASHS Master's</span>
                   <span class="about-timeline__org">UGA · Grenoble</span>
                 </li>
                 <li class="about-timeline__item">
-                  <span class="about-timeline__date">2025 — 2026</span>
+                  <span class="about-timeline__date">2025 - 2026</span>
                   <span class="about-timeline__role">Backend Apprenticeship</span>
                   <span class="about-timeline__org">Altimax · Annecy</span>
                 </li>
@@ -508,7 +515,7 @@
                   <a class="about-timeline__org about-timeline__link" href="/en/projects/heva.html">Helvetic Events →</a>
                 </li>
                 <li class="about-timeline__item">
-                  <span class="about-timeline__date">2023 — 2026</span>
+                  <span class="about-timeline__date">2023 - 2026</span>
                   <span class="about-timeline__role">BUT Computer Science</span>
                   <span class="about-timeline__org">IUT Annecy · USMB</span>
                 </li>
@@ -610,8 +617,8 @@
       <section id="contact" class="section section--scrim">
         <div class="wrap">
           <header class="section__head">
+            <span class="section__eyebrow">03</span>
             <h2 class="section__title">Contact</h2>
-            <p class="section__sub">An idea, an opportunity, a question: use the form below.</p>
           </header>
           <div class="contact-grid">
             <div class="contact-panel">

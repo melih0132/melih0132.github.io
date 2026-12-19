@@ -124,7 +124,7 @@ const I18N = {
         ['exit', 'Close terminal']
       ],
       whoamiLines: [
-        'Melih CETINKAYA — Full-stack & distributed systems developer',
+        'Melih CETINKAYA - Full-stack & distributed systems developer',
         'Master MIASHS · Grenoble, France',
         'Seeking a 1-year apprenticeship (Fall 2027) in software engineering & application architecture.',
         'GitHub: github.com/melih0132 · LinkedIn: linkedin.com/in/melih-ctk'
@@ -311,7 +311,7 @@ const I18N = {
         ['exit', 'Fermer le terminal']
       ],
       whoamiLines: [
-        'Melih CETINKAYA — Développeur full stack & architectures distribuées',
+        'Melih CETINKAYA - Développeur full stack & architectures distribuées',
         'Master MIASHS · Grenoble, France',
         'Recherche une alternance d’un an (rentrée 2027) en ingénierie logicielle et architecture applicative.',
         'GitHub : github.com/melih0132 · LinkedIn : linkedin.com/in/melih-ctk'
@@ -416,10 +416,7 @@ const BLUE_FISH_LIGHT = [
 ];
 
 function getEffectiveColorScheme() {
-  if (typeof window.matchMedia === 'function') {
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  }
-  return 'dark';
+  return 'light';
 }
 
 function toggleOceanFeedMode() {
@@ -1881,8 +1878,8 @@ class AboutSkills {
         this.textEl.appendChild(strong);
         const shown = projects.slice(0, 4).join(', ');
         const extra = projects.length > 4 ? ` ${typeof ui.more === 'function' ? ui.more(projects.length - 4) : `+${projects.length - 4}`}` : '';
-        this.textEl.appendChild(document.createTextNode(` — ${shown}${extra}`));
-        this.textEl.title = `${displayName} — ${projects.join(', ')}`;
+        this.textEl.appendChild(document.createTextNode(` - ${shown}${extra}`));
+        this.textEl.title = `${displayName} - ${projects.join(', ')}`;
         if (this.ctaEl) this.ctaEl.textContent = ui.filterCta || 'Filter →';
       };
 
@@ -1913,8 +1910,8 @@ class AboutSkills {
 
 class ContactAside {
   constructor(signal) {
-    const clock = document.querySelector('[data-local-clock]');
-    if (clock) {
+    const clocks = document.querySelectorAll('[data-local-clock]');
+    if (clocks.length) {
       const locale = currentLocale() === 'fr' ? 'fr-FR' : 'en-GB';
       const fmt = new Intl.DateTimeFormat(locale, {
         timeZone: 'Europe/Paris',
@@ -1923,8 +1920,12 @@ class ContactAside {
       });
       const updateClock = () => {
         const now = new Date();
-        clock.textContent = fmt.format(now);
-        clock.setAttribute('datetime', now.toISOString());
+        const text = fmt.format(now);
+        const iso = now.toISOString();
+        clocks.forEach((clock) => {
+          clock.textContent = text;
+          clock.setAttribute('datetime', iso);
+        });
       };
       updateClock();
       const timer = window.setInterval(updateClock, 15000);
@@ -4223,11 +4224,6 @@ class ProjectToc {
 
     nav.append(toggle, list);
 
-    const progress = document.createElement('span');
-    progress.className = 'project-toc__progress';
-    progress.setAttribute('aria-hidden', 'true');
-    nav.appendChild(progress);
-
     body.insertBefore(nav, body.firstChild);
     this.root = nav;
 
@@ -4266,24 +4262,9 @@ class ProjectToc {
       { signal }
     );
 
-    let progressRaf = 0;
-    const syncProgress = () => {
-      progressRaf = 0;
-      const rect = body.getBoundingClientRect();
-      const total = Math.max(1, body.scrollHeight - window.innerHeight * 0.7);
-      const passed = Math.max(0, -rect.top + window.innerHeight * 0.15);
-      const ratio = Math.min(1, Math.max(0, passed / total));
-      progress.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    };
-    const onScroll = () => {
-      if (!progressRaf) progressRaf = requestAnimationFrame(syncProgress);
-    };
-    syncProgress();
-    window.addEventListener('scroll', onScroll, { passive: true, signal });
     window.addEventListener(
       'resize',
       () => {
-        onScroll();
         if (nav.classList.contains('is-open') && window.innerWidth > 672) setOpen(false);
       },
       { passive: true, signal }
@@ -4335,7 +4316,6 @@ class ProjectToc {
     links.forEach(({ el }) => this.observer.observe(el));
 
     signal.addEventListener('abort', () => {
-      if (progressRaf) cancelAnimationFrame(progressRaf);
       if (this.observer) this.observer.disconnect();
       this.observer = null;
       this.root?.remove();
@@ -4585,6 +4565,7 @@ class ArchDiagram {
     const box = document.createElement('div');
     box.className = 'arch-ascii-box';
 
+    const isFr = currentLocale() === 'fr';
     const toolbar = document.createElement('div');
     toolbar.className = 'arch-ascii__toolbar';
     toolbar.innerHTML = `
@@ -4593,6 +4574,8 @@ class ArchDiagram {
         <button type="button" class="arch-ascii__mode" data-arch-mode="3d" aria-selected="false">${ui.mode3d || '3D Iso'}</button>
       </div>
       <div class="arch-ascii__3d-actions" data-arch-3d-actions hidden>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-explode aria-pressed="false">${isFr ? 'Couches 3D' : '3D Layers'}</button>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-trace>${isFr ? 'Simuler flux' : 'Trace flow'}</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="in" aria-label="Zoom in">+</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="out" aria-label="Zoom out">−</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-reset>${ui.reset3d || 'Reset'}</button>
@@ -4671,8 +4654,8 @@ class ArchDiagram {
       const leg = legendMap.get(targetNode.layer) || '';
       const detail = specs || leg;
       if (detail) {
-        statusText.appendChild(document.createTextNode(` — ${detail}`));
-        statusText.title = `${titleLabel} — ${detail}`;
+        statusText.appendChild(document.createTextNode(` - ${detail}`));
+        statusText.title = `${titleLabel} - ${detail}`;
       } else {
         statusText.title = titleLabel;
       }
@@ -4702,6 +4685,8 @@ class ArchDiagram {
     // Lazy-loaded Three.js 3D Isometric Architecture toggle
     const modeBtns = Array.from(toolbar.querySelectorAll('[data-arch-mode]'));
     const actions3d = toolbar.querySelector('[data-arch-3d-actions]');
+    const explodeBtn = toolbar.querySelector('[data-arch-3d-explode]');
+    const traceBtn = toolbar.querySelector('[data-arch-3d-trace]');
     const zoomInBtn = toolbar.querySelector('[data-arch-3d-zoom="in"]');
     const zoomOutBtn = toolbar.querySelector('[data-arch-3d-zoom="out"]');
     const reset3dBtn = toolbar.querySelector('[data-arch-3d-reset]');
@@ -4770,9 +4755,56 @@ class ArchDiagram {
         { signal }
       );
     });
+    explodeBtn?.addEventListener(
+      'click',
+      () => {
+        if (!arch3dInstance) return;
+        const on = arch3dInstance.toggleExploded();
+        explodeBtn.classList.toggle('is-active', on);
+        explodeBtn.setAttribute('aria-pressed', String(on));
+      },
+      { signal }
+    );
+    traceBtn?.addEventListener(
+      'click',
+      () => {
+        if (!arch3dInstance) return;
+        const pathSummary = arch3dInstance.simulateFlow();
+        if (pathSummary) {
+          statusText.innerHTML = '';
+          const strong = document.createElement('strong');
+          strong.textContent = isFr ? 'FLUX · ' : 'TRACE · ';
+          statusText.append(strong, document.createTextNode(pathSummary));
+          statusCta.hidden = true;
+        }
+      },
+      { signal }
+    );
     zoomInBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(-1.4), { signal });
     zoomOutBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(1.4), { signal });
-    reset3dBtn?.addEventListener('click', () => arch3dInstance?.resetView(), { signal });
+    reset3dBtn?.addEventListener(
+      'click',
+      () => {
+        if (!arch3dInstance) return;
+        arch3dInstance.setExploded(false);
+        explodeBtn?.classList.remove('is-active');
+        explodeBtn?.setAttribute('aria-pressed', 'false');
+        arch3dInstance.resetView();
+      },
+      { signal }
+    );
+    section.querySelectorAll('[data-arch-legend]').forEach((li) => {
+      li.addEventListener(
+        'click',
+        () => {
+          const layer = li.getAttribute('data-arch-legend');
+          if (layer && !stage3d.hidden && arch3dInstance) {
+            arch3dInstance.focusLayer(layer);
+          }
+        },
+        { signal }
+      );
+    });
 
     signal.addEventListener('abort', () => {
       if (arch3dInstance) {
@@ -4870,7 +4902,7 @@ class ProjectFeatures {
         const title = strong.textContent.trim();
         const clone = li.cloneNode(true);
         clone.querySelector('strong')?.remove();
-        const desc = clone.textContent.replace(/^[\s·:\-–—]+/, '').trim();
+        const desc = clone.textContent.replace(/^[\s·:\-–-]+/, '').trim();
 
         li.textContent = '';
         const idxEl = document.createElement('span');
@@ -4894,7 +4926,7 @@ class ProjectFeatures {
           btn.type = 'button';
           btn.className = 'project-features__shot';
           btn.textContent = shotLabel;
-          btn.setAttribute('aria-label', `${shotLabel.replace('↗', '').trim()} — ${title}`);
+          btn.setAttribute('aria-label', `${shotLabel.replace('↗', '').trim()} - ${title}`);
           btn.addEventListener(
             'click',
             () => {
@@ -5464,7 +5496,7 @@ class MiniTerminal {
         const title = (p.titles && p.titles[locale]) || p.id;
         const href = p.githubOnly ? p.githubUrl : p.detailPaths && p.detailPaths[locale];
         const stack = (p.technologies || []).slice(0, 3).join(' · ');
-        this.printRow(p.id, `${title}${stack ? ` — ${stack}` : ''}`, href, !!p.githubOnly);
+        this.printRow(p.id, `${title}${stack ? ` - ${stack}` : ''}`, href, !!p.githubOnly);
       });
       return;
     }
@@ -5582,6 +5614,84 @@ function loadThreeScenesBundle() {
   return threeScenesPromise;
 }
 
+class CardSpotlight {
+  constructor(signal) {
+    if (systemReducedMotion()) return;
+    if (typeof window.matchMedia === 'function' && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return;
+    }
+    const cards = document.querySelectorAll('.project-card');
+    if (!cards.length) return;
+    let lastRippleAt = 0;
+    cards.forEach((card) => {
+      card.addEventListener(
+        'pointerenter',
+        (e) => {
+          const now = performance.now();
+          if (now - lastRippleAt > 260 && window.__oceanEngine?.ripple) {
+            lastRippleAt = now;
+            window.__oceanEngine.ripple(e.clientX, e.clientY);
+          }
+        },
+        { passive: true, signal }
+      );
+      card.addEventListener(
+        'pointermove',
+        (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty('--spot-x', `${x}px`);
+          card.style.setProperty('--spot-y', `${y}px`);
+        },
+        { passive: true, signal }
+      );
+    });
+  }
+}
+
+class HeroQuickActions {
+  constructor(signal) {
+    const cmdBtn = document.querySelector('[data-open-cmd]');
+    if (cmdBtn) {
+      const isApple = /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform || navigator.userAgent || '');
+      const kbd = cmdBtn.querySelector('kbd');
+      if (kbd) kbd.textContent = isApple ? '⌘K' : 'Ctrl+K';
+      cmdBtn.addEventListener(
+        'click',
+        () => {
+          window.__commandPalette?.show();
+        },
+        { signal }
+      );
+    }
+
+    const termBtn = document.querySelector('[data-open-term]');
+    if (termBtn) {
+      const kbd = termBtn.querySelector('kbd');
+      if (kbd) kbd.textContent = currentLocale() === 'fr' ? '²' : '`';
+      termBtn.addEventListener(
+        'click',
+        () => {
+          window.__miniTerminal?.toggle();
+        },
+        { signal }
+      );
+    }
+
+    const feedBtn = document.querySelector('[data-feed-koi]');
+    if (feedBtn) {
+      feedBtn.addEventListener(
+        'click',
+        () => {
+          toggleOceanFeedMode();
+        },
+        { signal }
+      );
+    }
+  }
+}
+
 function bootPage(options = {}) {
   if (window.__pageAbort) window.__pageAbort.abort();
   window.__pageAbort = new AbortController();
@@ -5602,12 +5712,11 @@ function bootPage(options = {}) {
   new SiteChrome(signal);
   syncCopyrightYears();
   ensureFooterRoseMark();
-  new OceanPowerToggle(signal);
-  new CommandPaletteTrigger(signal);
-  new TerminalTrigger(signal);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    applyOceanPowerSave(true);
+  }
   new OceanPauseHotkey(signal);
   new OceanInteractHotkeys(signal);
-  new HeroHint(signal);
   new AsciiScramble(signal);
   syncOceanAtmosphere({
     animate: !!options.animateOcean,
@@ -5622,6 +5731,7 @@ function bootPage(options = {}) {
   }
   new FeaturedOceanPreview(signal);
   new ProjectBuoyancy(signal);
+  new CardSpotlight(signal);
   if (document.querySelector('.project-gallery')) {
     window.__gallerySpotlight = new GallerySpotlight();
   }
@@ -5744,6 +5854,14 @@ class SumiInkTransition {
     this.canvas.hidden = true;
     document.body.appendChild(this.canvas);
 
+    this.curtain = document.createElement('div');
+    this.curtain.className = 'sumi-curtain';
+    this.curtain.setAttribute('aria-hidden', 'true');
+    this.curtain.innerHTML =
+      '<div class="sumi-curtain__inner"><img class="sumi-curtain__logo" src="/assets/img/logo.png" alt="" decoding="async" /><span class="sumi-curtain__mask"><span class="sumi-curtain__title"></span></span></div>';
+    document.body.appendChild(this.curtain);
+    this.curtainTitle = this.curtain.querySelector('.sumi-curtain__title');
+
     const gl =
       this.canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true }) ||
       this.canvas.getContext('experimental-webgl', { alpha: true, antialias: false, depth: false, stencil: false });
@@ -5767,6 +5885,7 @@ class SumiInkTransition {
       uniform float uTime;
       uniform vec3 uAccent;
       uniform vec3 uGold;
+      uniform vec3 uBase;
       varying vec2 vUv;
 
       float hash(vec2 p) {
@@ -5829,13 +5948,13 @@ class SumiInkTransition {
 
         if (inkMask < 0.005 && rim < 0.005) discard;
 
-        // Rich obsidian Sumi-e ink with delicate internal calligraphy veins
-        float vein = smoothstep(0.58, 0.78, n2) * 0.12;
-        vec3 inkCol = vec3(0.016, 0.015, 0.02) + uGold * vein;
-        vec3 rimCol = mix(uGold, uAccent, smoothstep(0.35, 0.72, n1 + grain));
+        // Rich Sumi-e pond ink (dark) or Washi paper (light) with delicate calligraphy veins
+        float vein = smoothstep(0.58, 0.78, n2) * 0.1;
+        vec3 inkCol = mix(uBase, uGold, vein);
+        vec3 rimCol = mix(uGold, uAccent, smoothstep(0.32, 0.72, n1 + grain));
 
-        vec3 col = mix(inkCol, rimCol * 1.25, clamp(rim * 0.92, 0.0, 1.0));
-        float alpha = clamp(inkMask * 0.96 + rim * 0.78, 0.0, 1.0);
+        vec3 col = mix(inkCol, rimCol * 1.12, clamp(rim * 0.85, 0.0, 1.0));
+        float alpha = clamp(inkMask * 0.98 + rim * 0.75, 0.0, 1.0);
         gl_FragColor = vec4(col * alpha, alpha);
       }
     `;
@@ -5875,11 +5994,13 @@ class SumiInkTransition {
     this.uTime = gl.getUniformLocation(prog, 'uTime');
     this.uAccent = gl.getUniformLocation(prog, 'uAccent');
     this.uGold = gl.getUniformLocation(prog, 'uGold');
+    this.uBase = gl.getUniformLocation(prog, 'uBase');
 
     this.originX = 0.5;
     this.originY = 0.5;
-    this.accentRgb = [0.86, 0.22, 0.16];
-    this.goldRgb = [0.83, 0.66, 0.29];
+    this.accentRgb = [0.82, 0.24, 0.27];
+    this.goldRgb = [0.84, 0.65, 0.35];
+    this.baseRgb = [0.016, 0.027, 0.047];
     this.startClock = performance.now();
     this.supported = true;
   }
@@ -5896,9 +6017,11 @@ class SumiInkTransition {
   }
 
   setColors(palette) {
+    const isLight = getEffectiveColorScheme() === 'light';
+    this.baseRgb = isLight ? [0.95, 0.925, 0.88] : [0.016, 0.027, 0.047];
     if (!palette) return;
-    const acc = parseCssHexToRgb(palette.accents?.[0], [220, 56, 42]);
-    const gld = parseCssHexToRgb(palette.accents?.[2], [212, 168, 75]);
+    const acc = parseCssHexToRgb(palette.accents?.[0], [209, 62, 70]);
+    const gld = parseCssHexToRgb(palette.accents?.[2], [214, 164, 90]);
     this.accentRgb = [acc[0] / 255, acc[1] / 255, acc[2] / 255];
     this.goldRgb = [gld[0] / 255, gld[1] / 255, gld[2] / 255];
   }
@@ -5914,6 +6037,7 @@ class SumiInkTransition {
     gl.uniform1f(this.uTime, (performance.now() - this.startClock) / 1000);
     gl.uniform3fv(this.uAccent, this.accentRgb);
     gl.uniform3fv(this.uGold, this.goldRgb);
+    gl.uniform3fv(this.uBase, this.baseRgb);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -5936,27 +6060,48 @@ class SumiInkTransition {
     });
   }
 
-  bloomIn(origin, palette) {
+  bloomIn(origin, palette, { label = '', showLogo = false } = {}) {
     if (!this.supported) return Promise.resolve();
     this.resize();
     this.originX = typeof origin?.x === 'number' ? Math.max(0.05, Math.min(0.95, origin.x / Math.max(1, window.innerWidth))) : 0.5;
     this.originY = typeof origin?.y === 'number' ? 1 - Math.max(0.05, Math.min(0.95, origin.y / Math.max(1, window.innerHeight))) : 0.5;
     this.setColors(palette);
     this.canvas.hidden = false;
-    return this.animate(0, 1, 310);
+    if (this.curtain && this.curtainTitle) {
+      this.curtainTitle.textContent = showLogo ? '' : label || '';
+      this.curtain.classList.remove('is-leaving', 'is-logo-only', 'is-title-only');
+      if (showLogo) {
+        this.curtain.classList.add('is-logo-only', 'is-active');
+      } else if (label) {
+        this.curtain.classList.add('is-title-only', 'is-active');
+      } else {
+        this.curtain.classList.remove('is-active');
+      }
+    }
+    return this.animate(0, 1, 380);
   }
 
   async dissolveOut(palette) {
     if (!this.supported) return;
     if (palette) this.setColors(palette);
-    await this.animate(1, 2, 410);
+    if (this.curtain && this.curtain.classList.contains('is-active')) {
+      await new Promise((r) => setTimeout(r, 140));
+      this.curtain.classList.add('is-leaving');
+    }
+    await this.animate(1, 2, 480);
     this.canvas.hidden = true;
+    if (this.curtain) {
+      this.curtain.classList.remove('is-active', 'is-leaving', 'is-logo-only', 'is-title-only');
+    }
   }
 
   abort() {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.canvas.hidden = true;
+    if (this.curtain) {
+      this.curtain.classList.remove('is-active', 'is-leaving', 'is-logo-only', 'is-title-only');
+    }
   }
 }
 
@@ -6130,7 +6275,10 @@ class SoftNav {
     }
 
     e.preventDefault();
-    this.load(url.href, true, { x: e.clientX, y: e.clientY });
+    const goingToProject = this.isProjectPath(url.pathname);
+    const cardTitle = a.closest('.project-card')?.querySelector('.project-title')?.textContent?.trim();
+    const label = goingToProject ? cardTitle || a.textContent?.trim() || '' : '';
+    this.load(url.href, true, { x: e.clientX, y: e.clientY }, label);
   }
 
   isSoftUrl(url) {
@@ -6141,7 +6289,7 @@ class SoftNav {
     return true;
   }
 
-  async load(href, push, origin = null) {
+  async load(href, push, origin = null, label = '') {
     if (this.pending) return;
     if (!isSafeSameOriginHref(href)) return;
     this.pending = true;
@@ -6160,7 +6308,11 @@ class SoftNav {
     try {
       const targetUrl = new URL(href, location.href);
       if (useInkWave) {
-        inkBloomPromise = ink.bloomIn(origin, window.__oceanCurrentPalette || readOceanPaletteFromCss());
+        const goingToProject = this.isProjectPath(targetUrl.pathname);
+        inkBloomPromise = ink.bloomIn(origin, window.__oceanCurrentPalette || readOceanPaletteFromCss(), {
+          label: goingToProject ? label : '',
+          showLogo: !goingToProject
+        });
       } else {
         skeletonTimer = window.setTimeout(() => {
           shownSkeleton = true;

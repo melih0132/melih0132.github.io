@@ -3,12 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f0e6">
   <meta name="description" content="Uber-like application with Laravel, PostgreSQL and Power BI analytics." />
   <link rel="canonical" href="https://melih0132.github.io/en/projects/uber-laravel.html" />
   <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/uber-laravel.html" />
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/uber-laravel.html" />
   <link rel="alternate" hreflang="x-default" href="https://melih0132.github.io/en/projects/uber-laravel.html" />
   <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Melih CETINKAYA" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Uber Laravel | Melih CETINKAYA" />
   <meta property="og:description" content="Uber-like application with Laravel, PostgreSQL and Power BI analytics." />
   <meta property="og:url" content="https://melih0132.github.io/en/projects/uber-laravel.html" />
@@ -116,6 +120,90 @@
             <h2>Overview</h2>
             <p>PHP/Laravel backend for a ride-hailing style domain: passengers, drivers, vehicles, reservations, and payments on PostgreSQL.</p>
             <p>Includes native auth flows, Stripe-related payment paths, unit tests, and modeling artifacts (PDM, use cases) used during design.</p>
+          </div>
+        </section>
+
+        <section class="project-block" data-arch-section>
+          <div class="wrap">
+            <h2>Architecture</h2>
+            <div class="arch-diagram">
+              <svg class="arch-svg" viewBox="0 0 1026 494" role="img" aria-label="Uber Laravel application architecture diagram">
+                <defs>
+                  <marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent)" />
+                  </marker>
+                </defs>
+                <g transform="translate(10, 18)" data-arch-node="presentation" data-arch-techs="blade,livewire,bootstrap,vite,axios" tabindex="0" role="button">
+                  <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
+                  <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">WEB CLIENT</text>
+                  <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">Blade &amp;</text>
+                  <text x="16" y="82" fill="var(--koi-shiro)" font-size="18" font-weight="600">Livewire</text>
+                  <text x="16" y="114" fill="var(--muted)" font-size="16">Bootstrap · Vite</text>
+                  <text x="16" y="136" fill="var(--muted)" font-size="16">Axios</text>
+                  <text x="16" y="158" fill="var(--muted)" font-size="16">Rides · Uber Eats</text>
+                  <text x="16" y="180" fill="var(--muted)" font-size="16">Live filters</text>
+                </g>
+                <g transform="translate(10, 258)" data-arch-node="presentation" data-arch-techs="stripe,firebase" tabindex="0" role="button">
+                  <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
+                  <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">EXTERNAL SERVICES</text>
+                  <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">Stripe &amp;</text>
+                  <text x="16" y="82" fill="var(--koi-shiro)" font-size="18" font-weight="600">Firebase</text>
+                  <text x="16" y="114" fill="var(--muted)" font-size="16">Stripe Checkout</text>
+                  <text x="16" y="136" fill="var(--muted)" font-size="16">Secure webhooks</text>
+                  <text x="16" y="158" fill="var(--muted)" font-size="16">Notifications</text>
+                  <text x="16" y="180" fill="var(--muted)" font-size="16">GDPR compliance</text>
+                </g>
+                <g transform="translate(388, 34)" data-arch-node="orchestration" data-arch-techs="php,laravel,mvc,phpunit" tabindex="0" role="button">
+                  <rect width="250" height="426" rx="2" fill="var(--surface-elevated)" stroke="var(--accent)" stroke-width="1.5" />
+                  <text x="16" y="144" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">MVC BACKEND</text>
+                  <text x="16" y="174" fill="var(--koi-shiro)" font-size="18" font-weight="600">Laravel PHP</text>
+                  <text x="16" y="206" fill="var(--muted)" font-size="16">Auth · Roles</text>
+                  <text x="16" y="228" fill="var(--muted)" font-size="16">Eloquent ORM</text>
+                  <text x="16" y="250" fill="var(--muted)" font-size="16">Trips · Ratings</text>
+                  <text x="16" y="272" fill="var(--muted)" font-size="16">Encryption · PHPUnit</text>
+                </g>
+                <g transform="translate(810, 18)" data-arch-node="persistence" data-arch-techs="postgresql,sql,microsoft-azure" tabindex="0" role="button">
+                  <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
+                  <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">PERSISTENCE</text>
+                  <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">PostgreSQL</text>
+                  <text x="16" y="90" fill="var(--muted)" font-size="16">PDM Schema</text>
+                  <text x="16" y="112" fill="var(--muted)" font-size="16">Relational SQL</text>
+                  <text x="16" y="134" fill="var(--muted)" font-size="16">GDPR encryption</text>
+                  <text x="16" y="156" fill="var(--muted)" font-size="16">Microsoft Azure</text>
+                </g>
+                <g transform="translate(810, 258)" data-arch-node="persistence" data-arch-techs="power-bi,sql" tabindex="0" role="button">
+                  <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
+                  <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">ANALYTICS &amp; BI</text>
+                  <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">Power BI</text>
+                  <text x="16" y="90" fill="var(--muted)" font-size="16">Trip analytics</text>
+                  <text x="16" y="112" fill="var(--muted)" font-size="16">Perf. tracking</text>
+                  <text x="16" y="134" fill="var(--muted)" font-size="16">Dashboards</text>
+                  <text x="16" y="156" fill="var(--muted)" font-size="16">Business KPIs</text>
+                </g>
+                <g>
+                  <line x1="224" y1="127" x2="380" y2="127" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+                  <text x="302" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">HTTPS / Livewire</text>
+                </g>
+                <g>
+                  <line x1="224" y1="367" x2="380" y2="367" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+                  <text x="302" y="355" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">API / Webhooks</text>
+                </g>
+                <g>
+                  <line x1="646" y1="127" x2="802" y2="127" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+                  <text x="724" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">Eloquent / SQL</text>
+                </g>
+                <g>
+                  <line x1="646" y1="367" x2="802" y2="367" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+                  <text x="724" y="355" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">BI Connector</text>
+                </g>
+              </svg>
+              <a class="arch-link btn" href="/assets/diagrams/en/uber-laravel.svg" target="_blank" rel="noreferrer">Open diagram</a>
+              <ul class="arch-legend">
+                <li data-arch-legend="presentation"><strong>Presentation &amp; External Services</strong> · Blade/Livewire web UI (rides, Uber Eats, establishment filters) paired with Stripe for secure payments and Firebase for notifications.</li>
+                <li data-arch-legend="orchestration"><strong>Laravel MVC Core</strong> · Role-based auth (passengers/drivers), trip bookings and ratings, GDPR field encryption, and PHPUnit tests.</li>
+                <li data-arch-legend="persistence"><strong>Persistence &amp; Business Intelligence</strong> · Modeled PostgreSQL database (PDM) hosted on Azure powering Power BI dashboards and performance monitoring.</li>
+              </ul>
+            </div>
           </div>
         </section>
 

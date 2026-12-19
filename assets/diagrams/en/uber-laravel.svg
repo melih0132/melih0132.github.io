@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="arch-svg" width="1026" height="494" viewBox="0 0 1026 494" role="img" aria-label="Uber Laravel application architecture diagram" font-family="ui-monospace, Cascadia Code, SF Mono, Menlo, Consolas, monospace">
+  <rect width="1026" height="494" fill="#f5f0e6" />
+  <defs>
+    <marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#b34218" />
+    </marker>
+  </defs>
+  <g transform="translate(10, 18)">
+    <rect width="206" height="218" rx="2" fill="#fbf8f2" stroke="rgba(20,22,26,0.28)" stroke-width="1" />
+    <text x="16" y="28" fill="#b34218" font-size="13" letter-spacing="0.4" font-weight="600">WEB CLIENT</text>
+    <text x="16" y="58" fill="#14161a" font-size="18" font-weight="600">Blade &amp;</text>
+    <text x="16" y="82" fill="#14161a" font-size="18" font-weight="600">Livewire</text>
+    <text x="16" y="114" fill="#4b4943" font-size="16">Bootstrap · Vite</text>
+    <text x="16" y="136" fill="#4b4943" font-size="16">Axios</text>
+    <text x="16" y="158" fill="#4b4943" font-size="16">Rides · Uber Eats</text>
+    <text x="16" y="180" fill="#4b4943" font-size="16">Live filters</text>
+  </g>
+  <g transform="translate(10, 258)">
+    <rect width="206" height="218" rx="2" fill="#fbf8f2" stroke="rgba(20,22,26,0.28)" stroke-width="1" />
+    <text x="16" y="28" fill="#b34218" font-size="13" letter-spacing="0.4" font-weight="600">EXTERNAL SERVICES</text>
+    <text x="16" y="58" fill="#14161a" font-size="18" font-weight="600">Stripe &amp;</text>
+    <text x="16" y="82" fill="#14161a" font-size="18" font-weight="600">Firebase</text>
+    <text x="16" y="114" fill="#4b4943" font-size="16">Stripe Checkout</text>
+    <text x="16" y="136" fill="#4b4943" font-size="16">Secure webhooks</text>
+    <text x="16" y="158" fill="#4b4943" font-size="16">Notifications</text>
+    <text x="16" y="180" fill="#4b4943" font-size="16">GDPR compliance</text>
+  </g>
+  <g transform="translate(388, 34)">
+    <rect width="250" height="426" rx="2" fill="#fbf8f2" stroke="#b34218" stroke-width="1.5" />
+    <text x="16" y="144" fill="#b34218" font-size="13" letter-spacing="0.4" font-weight="600">MVC BACKEND</text>
+    <text x="16" y="174" fill="#14161a" font-size="18" font-weight="600">Laravel PHP</text>
+    <text x="16" y="206" fill="#4b4943" font-size="16">Auth · Roles</text>
+    <text x="16" y="228" fill="#4b4943" font-size="16">Eloquent ORM</text>
+    <text x="16" y="250" fill="#4b4943" font-size="16">Trips · Ratings</text>
+    <text x="16" y="272" fill="#4b4943" font-size="16">Encryption · PHPUnit</text>
+  </g>
+  <g transform="translate(810, 18)">
+    <rect width="206" height="218" rx="2" fill="#fbf8f2" stroke="rgba(20,22,26,0.28)" stroke-width="1" />
+    <text x="16" y="28" fill="#b34218" font-size="13" letter-spacing="0.4" font-weight="600">PERSISTENCE</text>
+    <text x="16" y="58" fill="#14161a" font-size="18" font-weight="600">PostgreSQL</text>
+    <text x="16" y="90" fill="#4b4943" font-size="16">PDM Schema</text>
+    <text x="16" y="112" fill="#4b4943" font-size="16">Relational SQL</text>
+    <text x="16" y="134" fill="#4b4943" font-size="16">GDPR encryption</text>
+    <text x="16" y="156" fill="#4b4943" font-size="16">Microsoft Azure</text>
+  </g>
+  <g transform="translate(810, 258)">
+    <rect width="206" height="218" rx="2" fill="#fbf8f2" stroke="rgba(20,22,26,0.28)" stroke-width="1" />
+    <text x="16" y="28" fill="#b34218" font-size="13" letter-spacing="0.4" font-weight="600">ANALYTICS &amp; BI</text>
+    <text x="16" y="58" fill="#14161a" font-size="18" font-weight="600">Power BI</text>
+    <text x="16" y="90" fill="#4b4943" font-size="16">Trip analytics</text>
+    <text x="16" y="112" fill="#4b4943" font-size="16">Perf. tracking</text>
+    <text x="16" y="134" fill="#4b4943" font-size="16">Dashboards</text>
+    <text x="16" y="156" fill="#4b4943" font-size="16">Business KPIs</text>
+  </g>
+  <g>
+    <line x1="224" y1="127" x2="380" y2="127" stroke="#b34218" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+    <text x="302" y="115" text-anchor="middle" fill="#14161a" font-size="13" letter-spacing="0.3" stroke="#f5f0e6" stroke-width="5" paint-order="stroke">HTTPS / Livewire</text>
+  </g>
+  <g>
+    <line x1="224" y1="367" x2="380" y2="367" stroke="#b34218" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+    <text x="302" y="355" text-anchor="middle" fill="#14161a" font-size="13" letter-spacing="0.3" stroke="#f5f0e6" stroke-width="5" paint-order="stroke">API / Webhooks</text>
+  </g>
+  <g>
+    <line x1="646" y1="127" x2="802" y2="127" stroke="#b34218" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+    <text x="724" y="115" text-anchor="middle" fill="#14161a" font-size="13" letter-spacing="0.3" stroke="#f5f0e6" stroke-width="5" paint-order="stroke">Eloquent / SQL</text>
+  </g>
+  <g>
+    <line x1="646" y1="367" x2="802" y2="367" stroke="#b34218" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+    <text x="724" y="355" text-anchor="middle" fill="#14161a" font-size="13" letter-spacing="0.3" stroke="#f5f0e6" stroke-width="5" paint-order="stroke">BI Connector</text>
+  </g>
+</svg>

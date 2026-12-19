@@ -1,17 +1,19 @@
 import {
-  AdditiveBlending,
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   Color,
+  DirectionalLight,
   DoubleSide,
   EdgesGeometry,
   Group,
+  HemisphereLight,
   Line,
   LineBasicMaterial,
   LineSegments,
   Mesh,
-  MeshBasicMaterial,
+  MeshStandardMaterial,
+  NormalBlending,
   PerspectiveCamera,
   PlaneGeometry,
   Points,
@@ -104,10 +106,22 @@ const FLOOR_FRAG = /* glsl */ `
     }
 
     vec3 col = mix(uGold, uAccent, clamp(zones * 0.55 + rippleRing * 0.85, 0.0, 1.0));
-    float alpha = (subGrid * 0.075 + majGrid * 0.14 + zones * 0.18 + rippleRing * 0.48) * radial;
+    float alpha = (subGrid * 0.14 + majGrid * 0.26 + zones * 0.28 + rippleRing * 0.65) * radial;
     if (alpha < 0.008) discard;
 
     gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+const SHADOW_FRAG = /* glsl */ `
+  uniform float uOpacity;
+  varying vec2 vUv;
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    float d = length(p);
+    float a = (1.0 - smoothstep(0.18, 0.96, d)) * uOpacity;
+    if (a < 0.004) discard;
+    gl_FragColor = vec4(0.08, 0.09, 0.11, a);
   }
 `;
 
@@ -121,8 +135,8 @@ const PACKET_VERT = /* glsl */ `
     vHot = aHot;
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mvPos;
-    float baseSize = mix(52.0, 74.0, aHot);
-    gl_PointSize = clamp(baseSize / max(1.0, -mvPos.z), 3.0, 7.5);
+    float baseSize = mix(64.0, 96.0, aHot);
+    gl_PointSize = clamp(baseSize / max(1.0, -mvPos.z), 4.2, 9.5);
   }
 `;
 
@@ -137,7 +151,9 @@ const PACKET_FRAG = /* glsl */ `
     vec2 p = abs(gl_PointCoord - 0.5);
     float d = max(p.x, p.y);
     if (d > 0.44) discard;
-    vec3 col = mix(uGold, mix(uAccent, uCream, step(d, 0.2)), vHot);
+    vec3 col = mix(uGold, uAccent, vHot);
+    float border = smoothstep(0.32, 0.44, d);
+    col = mix(col, uCream, border * 0.35);
     gl_FragColor = vec4(col, vAlpha);
   }
 `;
@@ -148,7 +164,10 @@ interface NodeRig {
   wires: LineSegments[];
   accentWires: LineSegments[];
   footprint: LineSegments;
+  shadowMesh: Mesh;
+  shadowMat: ShaderMaterial;
   pillars: LineSegments;
+  coreSpin?: Mesh;
   bw: number;
   bh: number;
   bd: number;
@@ -202,6 +221,7 @@ export class ArchDiagram3D {
   private flowLabels: HTMLSpanElement[] = [];
 
   private floorMat: ShaderMaterial;
+  private strataDecks: Array<{ mesh: Mesh; frame: LineSegments; baseY: number }> = [];
   private packetPositions: Float32Array;
   private packetAlphas: Float32Array;
   private packetHots: Float32Array;
@@ -212,7 +232,7 @@ export class ArchDiagram3D {
   private cAccent: Color;
   private cGold: Color;
   private cCream: Color;
-  private cDim = new Color("#29241e");
+  private cDim = new Color("#a8a296");
 
   private hoveredIdx = -1;
   private focusedIdx = -1;
@@ -285,6 +305,16 @@ export class ArchDiagram3D {
     this.root = new Group();
     this.scene.add(this.root);
 
+    // Architectural studio lighting for sculpted Washi paper-craft maquette shading
+    const hemi = new HemisphereLight(0xfffdf8, 0xbab1a2, 1.35);
+    this.scene.add(hemi);
+    const keyLight = new DirectionalLight(0xfff8ee, 1.15);
+    keyLight.position.set(6.5, 11.5, 7.5);
+    this.scene.add(keyLight);
+    const rimLight = new DirectionalLight(0xd4e4f7, 0.48);
+    rimLight.position.set(-7.5, 5.0, -6.5);
+    this.scene.add(rimLight);
+
     // 1. Custom GLSL blueprint floor grid with smooth radial fade
     const floorGeom = new PlaneGeometry(14.5, 9.0, 1, 1);
     floorGeom.rotateX(-Math.PI / 2);
@@ -305,6 +335,42 @@ export class ArchDiagram3D {
     floor.position.y = -0.02;
     this.root.add(floor);
 
+    // 1b. Translucent 3D architectural elevation decks (visible in Exploded 3D Layers mode)
+    const deckLevels = [
+      { y: 2.02, color: new Color("#3879bd") },
+      { y: 0.92, color: this.cAccent.clone() },
+      { y: 0.04, color: this.cGold.clone() },
+    ];
+    deckLevels.forEach((lvl) => {
+      const dg = new PlaneGeometry(6.8, 4.4);
+      dg.rotateX(-Math.PI / 2);
+      const dm = new MeshStandardMaterial({
+        color: lvl.color,
+        roughness: 0.4,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: DoubleSide,
+      });
+      const deckMesh = new Mesh(dg, dm);
+      deckMesh.position.y = lvl.y;
+      deckMesh.visible = false;
+
+      const fg = new EdgesGeometry(new BoxGeometry(6.8, 0.01, 4.4));
+      const fm = new LineBasicMaterial({
+        color: lvl.color,
+        transparent: true,
+        opacity: 0,
+      });
+      const deckFrame = new LineSegments(fg, fm);
+      deckFrame.position.y = lvl.y;
+      deckFrame.visible = false;
+
+      this.root.add(deckMesh, deckFrame);
+      this.strataDecks.push({ mesh: deckMesh, frame: deckFrame, baseY: lvl.y });
+    });
+
     // 2. Layout 3 architectural columns: Client (0), Core (1), Data/Infra (2)
     const byCol: number[][] = [[], [], []];
     this.nodes.forEach((n, idx) => {
@@ -322,14 +388,36 @@ export class ArchDiagram3D {
       });
     });
 
-    // 3. Build distinct architectural 3D modules per layer
-    const solidInk = new MeshBasicMaterial({
-      color: new Color("#050507"),
-      transparent: true,
-      opacity: 0.9,
+    // 3. Build sculpted architectural Washi paper-craft 3D modules per layer
+    const washiPaper = new MeshStandardMaterial({
+      color: new Color("#fcf9f3"),
+      roughness: 0.72,
+      metalness: 0.03,
       polygonOffset: true,
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 1,
+    });
+    const washiStrata = new MeshStandardMaterial({
+      color: new Color("#f3ede1"),
+      roughness: 0.68,
+      metalness: 0.04,
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    });
+    const glassAccent = new MeshStandardMaterial({
+      color: this.cAccent.clone(),
+      roughness: 0.25,
+      metalness: 0.12,
+      transparent: true,
+      opacity: 0.34,
+    });
+    const glassClient = new MeshStandardMaterial({
+      color: new Color("#3879bd"),
+      roughness: 0.22,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.22,
     });
 
     this.nodes.forEach((node, idx) => {
@@ -339,14 +427,28 @@ export class ArchDiagram3D {
 
       const bw = isCore ? 1.95 : 1.62;
       const bd = isCore ? 1.42 : 1.08;
-      const bh = isCore ? 1.02 : isData ? 0.68 : 0.46;
+      const bh = isCore ? 1.04 : isData ? 0.72 : 0.46;
+
+      // Soft contact drop-shadow on floor beneath each module
+      const shadowGeom = new PlaneGeometry(bw * 1.65, bd * 1.65);
+      shadowGeom.rotateX(-Math.PI / 2);
+      const shadowMat = new ShaderMaterial({
+        vertexShader: FLOOR_VERT,
+        fragmentShader: SHADOW_FRAG,
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uOpacity: { value: isCore ? 0.22 : 0.16 } },
+      });
+      const shadowMesh = new Mesh(shadowGeom, shadowMat);
+      shadowMesh.position.set(pos.x, -0.01, pos.z);
+      this.root.add(shadowMesh);
 
       // Ground footprint plinth anchored on floor (stays on floor when module lifts on hover!)
       const footGeom = new EdgesGeometry(new BoxGeometry(bw * 1.08, 0.04, bd * 1.08));
       const footMat = new LineBasicMaterial({
         color: isCore ? this.cAccent.clone() : this.cGold.clone(),
         transparent: true,
-        opacity: isCore ? 0.42 : 0.24,
+        opacity: isCore ? 0.48 : 0.28,
       });
       const footprint = new LineSegments(footGeom, footMat);
       footprint.position.set(pos.x, 0.01, pos.z);
@@ -363,7 +465,7 @@ export class ArchDiagram3D {
       ];
       const pillars = new LineSegments(
         new BufferGeometry().setFromPoints(pillarPts),
-        new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.16 }),
+        new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.24 }),
       );
       this.root.add(pillars);
 
@@ -374,69 +476,83 @@ export class ArchDiagram3D {
 
       const wires: LineSegments[] = [];
       const accentWires: LineSegments[] = [];
+      let coreSpin: Mesh | undefined;
 
       const hitGeom = new BoxGeometry(bw, bh, bd);
-      const hitMesh = new Mesh(hitGeom, solidInk);
+      const hitMesh = new Mesh(hitGeom, isData ? washiStrata : washiPaper);
       hitMesh.userData.index = idx;
+      if (isData) {
+        // Make outer hitMesh invisible for Data so the 3 sculpted strata slabs show cleanly
+        hitMesh.material = new MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
+      }
       group.add(hitMesh);
       this.hitMeshes.push(hitMesh);
 
       if (isCore) {
-        // Core: double-nested wireframe tower + mid rack divider + inner accent core
+        // Core: sculpted architectural tower + luminous inner accent core + floating accent band
         const outerWire = new LineSegments(
           new EdgesGeometry(hitGeom),
-          new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.85 }),
+          new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.92 }),
         );
         group.add(outerWire);
         wires.push(outerWire);
 
+        const coreGeom = new BoxGeometry(bw * 0.52, bh * 0.44, bd * 0.52);
+        coreSpin = new Mesh(coreGeom, glassAccent);
+        coreSpin.position.y = bh * 0.5 + 0.24;
+        group.add(coreSpin);
+
         const innerWire = new LineSegments(
-          new EdgesGeometry(new BoxGeometry(bw * 0.72, bh * 0.56, bd * 0.72)),
+          new EdgesGeometry(coreGeom),
           new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.95 }),
         );
-        group.add(innerWire);
+        coreSpin.add(innerWire);
         accentWires.push(innerWire);
 
         const band = new LineSegments(
-          new EdgesGeometry(new BoxGeometry(bw * 1.03, 0.02, bd * 1.03)),
-          new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.55 }),
+          new EdgesGeometry(new BoxGeometry(bw * 1.05, 0.03, bd * 1.05)),
+          new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.72 }),
         );
         group.add(band);
         accentWires.push(band);
       } else if (isData) {
-        // Data/Infra: stacked dual-strata storage plates
-        const plateH = bh * 0.36;
+        // Data/Infra: 3 distinct sculpted architectural storage strata slabs
+        const plateH = bh * 0.24;
         const plateGeom = new BoxGeometry(bw, plateH, bd);
-        const topWire = new LineSegments(
-          new EdgesGeometry(plateGeom),
-          new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.78 }),
-        );
-        topWire.position.y = bh * 0.28;
-        const botWire = new LineSegments(
-          new EdgesGeometry(plateGeom),
-          new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.55 }),
-        );
-        botWire.position.y = -bh * 0.28;
-        group.add(topWire, botWire);
-        wires.push(topWire, botWire);
+        const offsets = [-bh * 0.34, 0, bh * 0.34];
+        offsets.forEach((oy, si) => {
+          const slab = new Mesh(plateGeom, si === 2 ? washiPaper : washiStrata);
+          slab.position.y = oy;
+          group.add(slab);
+          const wire = new LineSegments(
+            new EdgesGeometry(plateGeom),
+            new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: si === 2 ? 0.88 : 0.62 }),
+          );
+          wire.position.y = oy;
+          group.add(wire);
+          wires.push(wire);
+        });
       } else {
-        // Client: sleek wide interface slab + subtle top bezel frame
+        // Client: sculpted plinth + translucent water-glass top viewport slab
         const mainWire = new LineSegments(
           new EdgesGeometry(hitGeom),
-          new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.78 }),
+          new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.85 }),
         );
+        const screenGeom = new BoxGeometry(bw * 0.84, 0.06, bd * 0.78);
+        const screenMesh = new Mesh(screenGeom, glassClient);
+        screenMesh.position.y = bh * 0.5 + 0.04;
         const bezel = new LineSegments(
-          new EdgesGeometry(new BoxGeometry(bw * 0.86, 0.02, bd * 0.82)),
-          new LineBasicMaterial({ color: this.cCream.clone(), transparent: true, opacity: 0.45 }),
+          new EdgesGeometry(screenGeom),
+          new LineBasicMaterial({ color: this.cCream.clone(), transparent: true, opacity: 0.58 }),
         );
-        bezel.position.y = bh * 0.5 + 0.02;
-        group.add(mainWire, bezel);
+        bezel.position.y = bh * 0.5 + 0.04;
+        group.add(mainWire, screenMesh, bezel);
         wires.push(mainWire, bezel);
       }
 
-      const explodedY = node.col === 0 ? 2.25 : node.col === 1 ? 1.18 : 0.28;
-      const explodedX = (node.col - 1) * 1.45;
-      const explodedPos = new Vector3(explodedX, explodedY, pos.z * 0.72);
+      const explodedY = node.col === 0 ? 2.45 : node.col === 1 ? 1.32 : 0.28;
+      const explodedX = (node.col - 1) * 2.25;
+      const explodedPos = new Vector3(explodedX, explodedY, pos.z * 0.85);
 
       this.rigs.push({
         group,
@@ -444,7 +560,10 @@ export class ArchDiagram3D {
         wires,
         accentWires,
         footprint,
+        shadowMesh,
+        shadowMat,
         pillars,
+        coreSpin,
         bw,
         bh,
         bd,
@@ -454,7 +573,7 @@ export class ArchDiagram3D {
         lift: 0,
         targetLift: 0,
         tracePulse: 0,
-        topOffset: bh * 0.5 + 0.22,
+        topOffset: isCore ? bh * 0.5 + 0.62 : bh * 0.5 + 0.24,
         isCore,
       });
 
@@ -523,7 +642,7 @@ export class ArchDiagram3D {
           fragmentShader: PACKET_FRAG,
           transparent: true,
           depthWrite: false,
-          blending: AdditiveBlending,
+          blending: NormalBlending,
           uniforms: {
             uGold: { value: this.cGold.clone() },
             uAccent: { value: this.cAccent.clone() },
@@ -558,7 +677,7 @@ export class ArchDiagram3D {
       fragmentShader: PACKET_FRAG,
       transparent: true,
       depthWrite: false,
-      blending: AdditiveBlending,
+      blending: NormalBlending,
       uniforms: {
         uGold: { value: this.cGold.clone() },
         uAccent: { value: this.cAccent.clone() },
@@ -581,6 +700,7 @@ export class ArchDiagram3D {
     window.addEventListener("pointerup", this.onPointerUp, { passive: true });
     window.addEventListener("pointercancel", this.onPointerUp, { passive: true });
     el.addEventListener("pointerleave", this.onPointerLeave);
+    el.addEventListener("dblclick", this.onDblClick);
     document.addEventListener("visibilitychange", this.onVisibilityChange);
 
     this.applyHighlight();
@@ -675,6 +795,23 @@ export class ArchDiagram3D {
     if (idx >= 0) this.focusNode(idx);
   }
 
+  simulateFlow(): string {
+    const startIdx = Math.max(0, this.nodes.findIndex((n) => n.col === 0));
+    this.focusedIdx = -1;
+    this.hoveredIdx = -1;
+    this.targetYaw = this.defaultYaw;
+    this.targetPitch = this.exploded ? 0.44 : this.defaultPitch;
+    this.targetRadius = clamp((this.exploded ? this.defaultRadius * 1.12 : this.defaultRadius) + this.zoomOffset, 8.0, 22.0);
+    this.targetLook.set(0, this.exploded ? 1.15 : 0.52, 0);
+    this.applyHighlight();
+    this.traceFrom(startIdx);
+
+    const clients = this.nodes.filter((n) => n.col === 0).map((n) => n.title);
+    const core = this.nodes.find((n) => n.col === 1)?.title || "";
+    const data = this.nodes.filter((n) => n.col === 2).map((n) => n.title);
+    return [clients[0], core, data.join(" · ")].filter(Boolean).join(" → ");
+  }
+
   traceFrom(startIdx: number) {
     if (startIdx < 0 || startIdx >= this.rigs.length) return;
     const rig = this.rigs[startIdx];
@@ -725,11 +862,24 @@ export class ArchDiagram3D {
 
   private updateLayoutGeometry() {
     const t = this.explodeMix;
+    this.strataDecks.forEach((d) => {
+      const show = t > 0.02;
+      d.mesh.visible = show;
+      d.frame.visible = show;
+      if (show) {
+        (d.mesh.material as MeshStandardMaterial).opacity = t * 0.075;
+        (d.frame.material as LineBasicMaterial).opacity = t * 0.34;
+        const sc = 0.92 + t * 0.08;
+        d.mesh.scale.set(sc, 1, sc);
+        d.frame.scale.set(sc, 1, sc);
+      }
+    });
     this.rigs.forEach((rig) => {
       rig.currentPos.lerpVectors(rig.flatPos, rig.explodedPos, t);
       rig.group.position.x = rig.currentPos.x;
       rig.group.position.z = rig.currentPos.z;
       rig.footprint.position.set(rig.currentPos.x, 0.01, rig.currentPos.z);
+      rig.shadowMesh.position.set(rig.currentPos.x, -0.01, rig.currentPos.z);
 
       const hw = rig.bw * 0.46;
       const hd = rig.bd * 0.46;
@@ -812,6 +962,7 @@ export class ArchDiagram3D {
     window.removeEventListener("pointerup", this.onPointerUp);
     window.removeEventListener("pointercancel", this.onPointerUp);
     el.removeEventListener("pointerleave", this.onPointerLeave);
+    el.removeEventListener("dblclick", this.onDblClick);
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
     this.renderer.dispose();
     el.remove();
@@ -1050,7 +1201,15 @@ export class ArchDiagram3D {
       }
       const coreFloat = rig.isCore ? Math.sin(this.elapsed * 1.4) * 0.045 : 0;
       const pulseLift = Math.sin(rig.tracePulse * Math.PI) * 0.22;
-      rig.group.position.y = rig.currentPos.y + rig.lift + pulseLift + coreFloat;
+      const yPos = rig.currentPos.y + rig.lift + pulseLift + coreFloat;
+      rig.group.position.y = yPos;
+      const heightRatio = clamp(yPos / 2.6, 0.12, 1.0);
+      rig.shadowMat.uniforms.uOpacity.value = (rig.isCore ? 0.22 : 0.16) * (1.0 - heightRatio * 0.45);
+      const sScale = 1.0 - rig.lift * 0.28;
+      rig.shadowMesh.scale.set(sScale, 1, sScale);
+      if (rig.coreSpin) {
+        rig.coreSpin.rotation.y = this.elapsed * 0.45;
+      }
     });
 
     this.renderFrame();
@@ -1103,6 +1262,10 @@ export class ArchDiagram3D {
         this.resetView();
       }
     }
+  };
+
+  private onDblClick = () => {
+    this.resetView();
   };
 
   private onPointerLeave = () => {
