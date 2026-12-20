@@ -3671,6 +3671,102 @@ class ArchDiagram {
 
   getProjectBlueprint3D(universe, isFr) {
     const t = (fr, en) => (isFr ? fr : en);
+    const stepLatency = (step) => {
+      const l = (step.label || '').toLowerCase();
+      if (/openai|completion|stream|ia|ml|prédite|predicted/.test(l)) return 420;
+      if (/stripe|webhook|deploy|netlify|azure|docker|compose|pytest|phpunit|mstest|vitest/.test(l)) return 145;
+      if (/z-wave|flask|sensor|brightness/.test(l)) return 38;
+      if (/insert|sql|doctrine|ef core|timescale|save|bi/.test(l)) return 19;
+      return 14;
+    };
+
+    const faultByUniverse = {
+      'smarthome-lite': {
+        nodeIdx: 2,
+        title: t('Raspberry Pi 4 hors-ligne', 'Raspberry Pi 4 offline'),
+        impact: t(
+          'Les commandes Z-Wave physiques sont mises en file d’attente (HTTP timeout).',
+          'Physical Z-Wave commands queue up on edge timeout.'
+        ),
+        resilience: t(
+          'Next.js, Android, FastAPI et l’historique TimescaleDB restent 100 % consultables ; resync auto au retour du nœud Edge.',
+          'Next.js, Android, FastAPI and TimescaleDB history stay 100% online; auto-resync when Edge returns.'
+        )
+      },
+      heva: {
+        nodeIdx: 4,
+        title: t('Timeout API OpenAI', 'OpenAI API timeout'),
+        impact: t(
+          'La qualification automatique IA est momentanément indisponible.',
+          'Automated AI brief scoring is temporarily unavailable.'
+        ),
+        resilience: t(
+          'Le portail client, le back-office 2FA et PostgreSQL continuent d’enregistrer les briefs en statut « à qualifier manuellement ».',
+          'Client portal, 2FA admin and PostgreSQL keep saving briefs in manual-review fallback state.'
+        )
+      },
+      'uber-laravel': {
+        nodeIdx: 1,
+        title: t('Webhook Stripe échoué', 'Stripe webhook failure'),
+        impact: t(
+          'La confirmation asynchrone du paiement est retardée.',
+          'Async payment confirmation is delayed.'
+        ),
+        resilience: t(
+          'Laravel garde la course en état « pending », vérifie l’idempotence et réconcilie via retry automatique sans double débit.',
+          'Laravel holds the booking in pending state with idempotency keys and retries safely without double-charging.'
+        )
+      },
+      'shared-ia': {
+        nodeIdx: 3,
+        title: t('OpenAI indisponible (503)', 'OpenAI unavailable (503)'),
+        impact: t(
+          'Le streaming de réponse IA est interrompu.',
+          'AI response streaming is paused.'
+        ),
+        resilience: t(
+          'Le salon Socket.io reste actif : les 4 membres continuent de discuter, voter et le prompt validé reste en base PostgreSQL.',
+          'The Socket.io room stays live: all 4 members keep chatting/voting while approved prompts remain persisted in PostgreSQL.'
+        )
+      },
+      'uber-vuejs-dotnet': {
+        nodeIdx: 1,
+        title: t('Service Cartes / Stripe lent', 'Maps / Stripe degraded'),
+        impact: t(
+          'Le calcul d’itinéraire temps réel et le checkout sont ralentis.',
+          'Live route rendering and checkout experience higher latency.'
+        ),
+        resilience: t(
+          'ASP.NET Core, JWT et l’historique PostgreSQL/EF Core restent disponibles en mode dégradé sans perte de session.',
+          'ASP.NET Core, JWT auth and PostgreSQL/EF Core trip history remain fully available without losing user sessions.'
+        )
+      },
+      'la-guilde-des-seigneurs': {
+        nodeIdx: 2,
+        title: t('Base MySQL indisponible', 'MySQL database down'),
+        impact: t(
+          'Les écritures Doctrine ORM sont temporairement bloquées (503).',
+          'Doctrine ORM writes are temporarily halted (503).'
+        ),
+        resilience: t(
+          'L’isolation monorepo front/ + api/ (Docker Compose) empêche le crash du client Twig et renvoie une erreur HTTP propre.',
+          'Docker Compose monorepo isolation keeps front/ alive and returns clean HTTP 503 responses instead of crashing.'
+        )
+      }
+    };
+
+    const withMeta = (bp) => {
+      if (!bp) return null;
+      bp.scenarios?.forEach((sc) => {
+        sc.steps.forEach((st) => {
+          if (!st.ms) st.ms = stepLatency(st);
+        });
+      });
+      bp.fault = faultByUniverse[universe] || null;
+      bp.universe = universe;
+      return bp;
+    };
+
     const makeNode = (cfg) => ({
       eyebrow: cfg.eyebrow,
       title: cfg.title,
@@ -3899,7 +3995,7 @@ class ArchDiagram {
           ]
         }
       ];
-      return { nodes, edges, scenarios };
+      return withMeta({ nodes, edges, scenarios });
     }
 
     if (universe === 'heva') {
@@ -4099,7 +4195,7 @@ class ArchDiagram {
           ]
         }
       ];
-      return { nodes, edges, scenarios };
+      return withMeta({ nodes, edges, scenarios });
     }
 
     if (universe === 'uber-laravel') {
@@ -4275,7 +4371,7 @@ class ArchDiagram {
           ]
         }
       ];
-      return { nodes, edges, scenarios };
+      return withMeta({ nodes, edges, scenarios });
     }
 
     if (universe === 'shared-ia') {
@@ -4411,7 +4507,7 @@ class ArchDiagram {
           ]
         }
       ];
-      return { nodes, edges, scenarios };
+      return withMeta({ nodes, edges, scenarios });
     }
 
     if (universe === 'uber-vuejs-dotnet') {
@@ -4563,7 +4659,7 @@ class ArchDiagram {
           ]
         }
       ];
-      return { nodes, edges, scenarios };
+      return withMeta({ nodes, edges, scenarios });
     }
 
     if (universe === 'la-guilde-des-seigneurs') {
@@ -4724,7 +4820,7 @@ class ArchDiagram {
           ]
         }
       ];
-      return { nodes, edges, scenarios };
+      return withMeta({ nodes, edges, scenarios });
     }
 
     return null;
@@ -4948,6 +5044,7 @@ class ArchDiagram {
       <div class="arch-ascii__3d-actions" data-arch-3d-actions hidden>
         <button type="button" class="arch-ascii__reset" data-arch-3d-explode aria-pressed="false">${ui.layers3d || 'Layers'}</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-trace>${ui.trace3d || 'Trace'}</button>
+        ${custom3d?.fault ? `<button type="button" class="arch-ascii__reset arch-ascii__reset--fault" data-arch-3d-fault aria-pressed="false">${isFr ? 'Panne' : 'Fault'}</button>` : ''}
         <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="in" aria-label="${isFr ? 'Zoom avant' : 'Zoom in'}">+</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="out" aria-label="${isFr ? 'Zoom arrière' : 'Zoom out'}">−</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-reset>${ui.reset3d || 'Reset'}</button>
@@ -5048,6 +5145,14 @@ class ArchDiagram {
                   proto.textContent = step.label;
                   head.appendChild(proto);
                 }
+                if (step.ms) {
+                  let cumMs = 0;
+                  for (let k = 0; k <= stepIdx; k++) cumMs += sc.steps[k]?.ms || 0;
+                  const lat = document.createElement('span');
+                  lat.className = 'arch-inspector__spec arch-inspector__latency';
+                  lat.textContent = `+${step.ms} ms · ${cumMs} ms`;
+                  head.appendChild(lat);
+                }
                 statusText.appendChild(head);
 
                 if (step.detail) {
@@ -5078,6 +5183,144 @@ class ArchDiagram {
         scenarioBar.appendChild(sb);
         scenarioBtns.push(sb);
       });
+
+      // Domain-authentic live micro-control per project (drives the 3D maquette directly!)
+      if (universe === 'smarthome-lite') {
+        const ctrl = document.createElement('label');
+        ctrl.className = 'arch-3d__micro-ctrl';
+        ctrl.innerHTML = `
+          <span class="arch-3d__micro-label">${isFr ? 'Lampe' : 'Lamp'}</span>
+          <input type="range" min="0" max="100" value="65" class="arch-3d__slider" aria-label="${isFr ? 'Intensité lampe Z-Wave' : 'Z-Wave lamp brightness'}" />
+          <span class="arch-3d__micro-val">65%</span>
+        `;
+        const slider = ctrl.querySelector('input');
+        const valEl = ctrl.querySelector('.arch-3d__micro-val');
+        slider.addEventListener(
+          'input',
+          () => {
+            const v = Number(slider.value);
+            valEl.textContent = `${v}%`;
+            arch3dInstance?.setNodeGlow(2, v / 100);
+          },
+          { signal }
+        );
+        slider.addEventListener(
+          'change',
+          () => {
+            const v = Number(slider.value);
+            if (!arch3dInstance) return;
+            scenarioBtns.forEach((b) => b.classList.remove('is-playing'));
+            arch3dInstance.playSequence(
+              [
+                { from: 0, to: 3, duration: 0.7 },
+                { from: 3, to: 2, duration: 0.7 }
+              ],
+              {
+                onStep: (i) => {
+                  status.classList.add('is-inspecting');
+                  statusText.innerHTML = '';
+                  const head = document.createElement('div');
+                  head.className = 'arch-inspector__head';
+                  const eye = document.createElement('span');
+                  eye.className = 'arch-inspector__eyebrow';
+                  eye.textContent = i === 0 ? 'NEXT.JS → FASTAPI' : 'FASTAPI → RASPBERRY PI 4';
+                  const tit = document.createElement('strong');
+                  tit.className = 'arch-inspector__title';
+                  tit.textContent = v === 0 ? (isFr ? 'Extinction Z-Wave' : 'Z-Wave Off') : `SET brightness = ${v}%`;
+                  const pay = document.createElement('span');
+                  pay.className = 'arch-inspector__spec is-accent';
+                  pay.textContent = `{"light_id":1,"dim":${v}}`;
+                  head.append(eye, tit, pay);
+                  statusText.appendChild(head);
+                  statusCta.hidden = true;
+                }
+              }
+            );
+          },
+          { signal }
+        );
+        scenarioBar.appendChild(ctrl);
+      } else if (universe === 'shared-ia') {
+        const ctrl = document.createElement('div');
+        ctrl.className = 'arch-3d__micro-ctrl';
+        const lbl = document.createElement('span');
+        lbl.className = 'arch-3d__micro-label';
+        lbl.textContent = isFr ? 'Quorum :' : 'Quorum:';
+        ctrl.appendChild(lbl);
+        const votes = [true, true, false, false];
+        const vBtns = votes.map((on, i) => {
+          const vb = document.createElement('button');
+          vb.type = 'button';
+          vb.className = `arch-3d__vote-btn${on ? ' is-yes' : ''}`;
+          vb.textContent = `M${i + 1}`;
+          vb.addEventListener(
+            'click',
+            () => {
+              votes[i] = !votes[i];
+              vb.classList.toggle('is-yes', votes[i]);
+              const count = votes.filter(Boolean).length;
+              if (!arch3dInstance) return;
+              if (count >= 3) {
+                scenarioBtns[0]?.click();
+              } else {
+                arch3dInstance.playRejection(0, 1);
+                status.classList.add('is-inspecting');
+                statusText.innerHTML = '';
+                const head = document.createElement('div');
+                head.className = 'arch-inspector__head';
+                const eye = document.createElement('span');
+                eye.className = 'arch-inspector__eyebrow';
+                eye.textContent = `${isFr ? 'QUORUM' : 'QUORUM'} ${count}/4`;
+                const tit = document.createElement('strong');
+                tit.className = 'arch-inspector__title';
+                tit.textContent = isFr ? 'Appel OpenAI verrouillé (vote insuffisant)' : 'OpenAI call locked (quorum not met)';
+                head.append(eye, tit);
+                statusText.appendChild(head);
+                statusCta.hidden = true;
+              }
+            },
+            { signal }
+          );
+          ctrl.appendChild(vb);
+          return vb;
+        });
+        scenarioBar.appendChild(ctrl);
+      } else if (universe === 'la-guilde-des-seigneurs' || universe === 'heva') {
+        const isHeva = universe === 'heva';
+        const rejBtn = document.createElement('button');
+        rejBtn.type = 'button';
+        rejBtn.className = 'arch-3d__scenario-btn arch-3d__scenario-btn--warn';
+        rejBtn.textContent = isHeva ? (isFr ? '✕ Tester OTP 403' : '✕ Test OTP 403') : isFr ? '✕ Tester JWT 401' : '✕ Test JWT 401';
+        rejBtn.addEventListener(
+          'click',
+          () => {
+            if (!arch3dInstance) return;
+            scenarioBtns.forEach((b) => b.classList.remove('is-playing'));
+            arch3dInstance.playRejection(isHeva ? 1 : 0, isHeva ? 2 : 1);
+            status.classList.add('is-inspecting');
+            statusText.innerHTML = '';
+            const head = document.createElement('div');
+            head.className = 'arch-inspector__head';
+            const eye = document.createElement('span');
+            eye.className = 'arch-inspector__eyebrow';
+            eye.textContent = isHeva ? 'HTTP 403 · OTP/2FA' : 'HTTP 401 · LEXIKJWT';
+            const tit = document.createElement('strong');
+            tit.className = 'arch-inspector__title';
+            tit.textContent = isHeva
+              ? isFr
+                ? 'Requête Admin rejetée avant la couche Domaine'
+                : 'Admin request rejected before Domain layer'
+              : isFr
+                ? 'Token expiré bloqué par Security Voter (MySQL protégé)'
+                : 'Expired token blocked by Security Voter (MySQL untouched)';
+            head.append(eye, tit);
+            statusText.appendChild(head);
+            statusCta.hidden = true;
+          },
+          { signal }
+        );
+        scenarioBar.appendChild(rejBtn);
+      }
     }
 
     const status = document.createElement('div');
@@ -5201,6 +5444,7 @@ class ArchDiagram {
     const actions3d = toolbar.querySelector('[data-arch-3d-actions]');
     const explodeBtn = toolbar.querySelector('[data-arch-3d-explode]');
     const traceBtn = toolbar.querySelector('[data-arch-3d-trace]');
+    const faultBtn = toolbar.querySelector('[data-arch-3d-fault]');
     const zoomInBtn = toolbar.querySelector('[data-arch-3d-zoom="in"]');
     const zoomOutBtn = toolbar.querySelector('[data-arch-3d-zoom="out"]');
     const reset3dBtn = toolbar.querySelector('[data-arch-3d-reset]');
@@ -5296,6 +5540,25 @@ class ArchDiagram {
         });
         window.__arch3DInstances = window.__arch3DInstances || new Set();
         window.__arch3DInstances.add(arch3dInstance);
+        window.__focusArch3DModule = (query) => {
+          const q = (query || '').toLowerCase();
+          const idx = navSource.findIndex((n) => {
+            const hay = `${n.eyebrow || ''} ${n.title || ''} ${(n.items || []).join(' ')} ${(n.techs || []).join(' ')}`.toLowerCase();
+            return hay.includes(q);
+          });
+          const targetIdx = idx >= 0 ? idx : Math.max(0, navSource.findIndex((n) => n.isCore));
+          section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (desiredMode !== '3d') setArchMode('3d');
+          setTimeout(() => {
+            if (!arch3dInstance) return;
+            scenarioBtns.forEach((sb) => sb.classList.remove('is-playing'));
+            arch3dInstance.setFaultNode(-1);
+            faultBtn?.classList.remove('is-active');
+            faultBtn?.setAttribute('aria-pressed', 'false');
+            arch3dInstance.focusNode(targetIdx);
+            highlight(navSource[targetIdx]);
+          }, 260);
+        };
         stage3d.classList.add('is-ready');
       } catch {
         setArchMode('ascii');
@@ -5332,6 +5595,42 @@ class ArchDiagram {
       },
       { signal }
     );
+    faultBtn?.addEventListener(
+      'click',
+      () => {
+        if (!arch3dInstance || !custom3d?.fault) return;
+        const active = arch3dInstance.getFaultNode() >= 0;
+        scenarioBtns.forEach((sb) => sb.classList.remove('is-playing'));
+        if (active) {
+          arch3dInstance.setFaultNode(-1);
+          faultBtn.classList.remove('is-active');
+          faultBtn.setAttribute('aria-pressed', 'false');
+          setDefaultStatus();
+          return;
+        }
+        const f = custom3d.fault;
+        arch3dInstance.setFaultNode(f.nodeIdx);
+        faultBtn.classList.add('is-active');
+        faultBtn.setAttribute('aria-pressed', 'true');
+        status.classList.add('is-inspecting');
+        statusText.innerHTML = '';
+        const head = document.createElement('div');
+        head.className = 'arch-inspector__head';
+        const eye = document.createElement('span');
+        eye.className = 'arch-inspector__eyebrow';
+        eye.textContent = isFr ? 'PANNE SIMULÉE' : 'SIMULATED FAULT';
+        const tit = document.createElement('strong');
+        tit.className = 'arch-inspector__title';
+        tit.textContent = f.title;
+        head.append(eye, tit);
+        const p1 = document.createElement('p');
+        p1.className = 'arch-inspector__desc';
+        p1.textContent = `${f.impact} ${f.resilience}`;
+        statusText.append(head, p1);
+        statusCta.hidden = true;
+      },
+      { signal }
+    );
     zoomInBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(-1.4), { signal });
     zoomOutBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(1.4), { signal });
     reset3dBtn?.addEventListener(
@@ -5340,6 +5639,8 @@ class ArchDiagram {
         if (!arch3dInstance) return;
         scenarioBtns.forEach((sb) => sb.classList.remove('is-playing'));
         status.classList.remove('is-playing-seq');
+        faultBtn?.classList.remove('is-active');
+        faultBtn?.setAttribute('aria-pressed', 'false');
         if (arch3dInstance.isExploded()) {
           arch3dInstance.setExploded(false);
           explodeBtn?.classList.remove('is-active');
@@ -5484,6 +5785,21 @@ class ProjectFeatures {
             { signal }
           );
           li.appendChild(btn);
+        } else if (document.querySelector('[data-arch-section]')) {
+          const btn3d = document.createElement('button');
+          btn3d.type = 'button';
+          btn3d.className = 'project-features__shot';
+          btn3d.textContent = '3D ↑';
+          btn3d.setAttribute('aria-label', `3D - ${title}`);
+          btn3d.addEventListener(
+            'click',
+            () => {
+              const token = this.normalize(title).split(' ')[0] || title;
+              window.__focusArch3DModule?.(token);
+            },
+            { signal }
+          );
+          li.appendChild(btn3d);
         }
       });
     });

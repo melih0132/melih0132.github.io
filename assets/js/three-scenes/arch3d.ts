@@ -319,6 +319,8 @@ export class ArchDiagram3D {
 
   private hoveredIdx = -1;
   private focusedIdx = -1;
+  private faultIdx = -1;
+  private nodeGlow = new Map<number, number>();
   private exploded = false;
   private explodeMix = 0;
   private rippleStart = -10;
@@ -1536,8 +1538,46 @@ export class ArchDiagram3D {
     return this.focusedIdx;
   }
 
+  getFaultNode(): number {
+    return this.faultIdx;
+  }
+
+  setFaultNode(idx: number) {
+    this.stopSequence(true);
+    this.faultIdx = idx >= 0 && idx < this.rigs.length ? idx : -1;
+    if (this.faultIdx >= 0) {
+      const rig = this.rigs[this.faultIdx];
+      rig.tracePulse = 1.0;
+      this.triggerFloorRipple(rig.currentPos.x, rig.currentPos.z);
+    }
+    this.applyHighlight();
+    if (this.reducedMotion.matches || this.externalPaused) this.renderFrame();
+  }
+
+  setNodeGlow(idx: number, level: number) {
+    if (idx < 0 || idx >= this.rigs.length) return;
+    this.nodeGlow.set(idx, clamp(level, 0, 1));
+    const rig = this.rigs[idx];
+    rig.tracePulse = 0.55;
+    this.applyHighlight();
+  }
+
+  /**
+   * Plays a rejected request that reaches the gatekeeper and bounces back (401/403/quorum lock).
+   */
+  playRejection(fromIdx: number, toIdx: number, onComplete?: () => void) {
+    this.playSequence(
+      [
+        { from: fromIdx, to: toIdx, duration: 0.72 },
+        { from: toIdx, to: fromIdx, duration: 0.72 },
+      ],
+      { onComplete },
+    );
+  }
+
   resetView() {
     this.stopSequence(true);
+    this.faultIdx = -1;
     this.zoomOffset = 0;
     this.focusedIdx = -1;
     this.hoveredIdx = -1;
@@ -1912,18 +1952,23 @@ export class ArchDiagram3D {
     const hasFocus = !!seq || h >= 0;
     this.rigs.forEach((rig, idx) => {
       const lbl = this.nodeLabels[idx];
-      const isSelf = seq ? idx === seq.from || idx === seq.to : idx === h;
+      const isFault = idx === this.faultIdx;
+      const isSelf = isFault || (seq ? idx === seq.from || idx === seq.to : idx === h);
       const isAdj = connected.has(idx);
-      const dimmed = hasFocus && !isAdj;
-      rig.targetLift = isSelf ? 0.24 : isAdj ? 0.07 : 0;
+      const dimmed = !isFault && hasFocus && !isAdj;
+      const glow = this.nodeGlow.get(idx);
+      rig.targetLift = isFault ? -0.06 : isSelf ? 0.24 : isAdj ? 0.07 : glow !== undefined ? glow * 0.14 : 0;
 
       const footMat = rig.footprint.material as LineBasicMaterial;
-      footMat.color.copy(isSelf ? this.cAccent : rig.isCore ? this.cAccent : this.cGold);
-      footMat.opacity = isSelf ? 0.88 : dimmed ? 0.12 : rig.isCore ? 0.45 : 0.26;
+      footMat.color.copy(isFault || isSelf ? this.cAccent : rig.isCore ? this.cAccent : this.cGold);
+      footMat.opacity = isFault ? 0.96 : isSelf ? 0.88 : dimmed ? 0.12 : rig.isCore ? 0.45 : 0.26;
 
       rig.wires.forEach((w) => {
         const m = w.material as LineBasicMaterial;
-        if (isSelf) {
+        if (isFault) {
+          m.color.copy(this.cAccent);
+          m.opacity = 0.95;
+        } else if (isSelf) {
           m.color.copy(this.cAccent);
           m.opacity = 1;
         } else if (isAdj) {
@@ -1934,26 +1979,28 @@ export class ArchDiagram3D {
           m.opacity = 0.24;
         } else {
           m.color.copy(this.cGold);
-          m.opacity = rig.isCore ? 0.86 : 0.74;
+          m.opacity = glow !== undefined ? 0.42 + glow * 0.56 : rig.isCore ? 0.86 : 0.74;
         }
       });
 
       rig.accentWires.forEach((w) => {
         const m = w.material as LineBasicMaterial;
         m.color.copy(this.cAccent);
-        m.opacity = dimmed ? 0.2 : 0.94;
+        m.opacity = isFault ? 0.98 : dimmed ? 0.2 : glow !== undefined ? 0.22 + glow * 0.78 : 0.94;
       });
 
-      lbl.classList.toggle("is-hot", isSelf);
+      lbl.classList.toggle("is-hot", isSelf && !isFault);
+      lbl.classList.toggle("is-fault", isFault);
       lbl.classList.toggle("is-dim", dimmed);
     });
 
     this.conduits.forEach((c, idx) => {
       const mat = c.line.material as LineBasicMaterial;
-      const isHot = seq ? idx === seq.conduitIdx : h >= 0 && (c.from === h || c.to === h);
-      const dimmed = hasFocus && !isHot;
-      mat.color.copy(isHot ? this.cAccent : dimmed ? this.cDim : this.cGold);
-      mat.opacity = isHot ? 0.96 : dimmed ? 0.14 : 0.48;
+      const touchesFault = this.faultIdx >= 0 && (c.from === this.faultIdx || c.to === this.faultIdx);
+      const isHot = !touchesFault && (seq ? idx === seq.conduitIdx : h >= 0 && (c.from === h || c.to === h));
+      const dimmed = touchesFault || (hasFocus && !isHot);
+      mat.color.copy(touchesFault ? this.cAccent : isHot ? this.cAccent : dimmed ? this.cDim : this.cGold);
+      mat.opacity = touchesFault ? 0.24 : isHot ? 0.96 : dimmed ? 0.14 : 0.48;
       this.flowLabels[idx].classList.toggle("is-hot", isHot);
       this.flowLabels[idx].classList.toggle("is-dim", dimmed);
     });
@@ -1993,10 +2040,11 @@ export class ArchDiagram3D {
 
     for (let i = 0; i < this.conduits.length; i++) {
       const c = this.conduits[i];
+      const touchesFault = this.faultIdx >= 0 && (c.from === this.faultIdx || c.to === this.faultIdx);
       const wave = activeWaveByConduit.get(i);
-      const isHot = !!wave || (h >= 0 && (c.from === h || c.to === h));
-      const dimmed = !wave && h >= 0 && !isHot;
-      const speed = isHot ? 0.62 : 0.28;
+      const isHot = !touchesFault && (!!wave || (h >= 0 && (c.from === h || c.to === h)));
+      const dimmed = touchesFault || (!wave && h >= 0 && !isHot);
+      const speed = touchesFault ? 0.0 : isHot ? 0.62 : 0.28;
       for (let p = 0; p < PACKETS_PER_CONDUIT; p++) {
         let u: number;
         if (wave && p === 0) {
