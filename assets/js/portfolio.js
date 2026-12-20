@@ -105,7 +105,7 @@ const I18N = {
     terminal: {
       triggerLabel: 'Mini-terminal',
       dialogLabel: 'Interactive portfolio terminal',
-      placeholder: 'Type a command (help, whoami, projects, feed, theme)…',
+      placeholder: 'Type a command (help, whoami, projects, feed, pause)…',
       welcome: 'melih@portfolio · type "help" for available commands · Tab to autocomplete · Esc to close',
       unknown: (cmd) => `Command not found: ${cmd}. Type "help".`,
       helpTitle: 'Available commands:',
@@ -118,7 +118,6 @@ const I18N = {
         ['cv', 'Open resume PDF'],
         ['contact', 'Copy email & jump to contact'],
         ['feed', 'Scatter golden pellets for the koi'],
-        ['theme [mode]', 'Switch theme (auto, light, dark)'],
         ['pause', 'Pause / resume the koi pond'],
         ['clear', 'Clear terminal output'],
         ['exit', 'Close terminal']
@@ -292,7 +291,7 @@ const I18N = {
     terminal: {
       triggerLabel: 'Mini-terminal',
       dialogLabel: 'Terminal interactif du portfolio',
-      placeholder: 'Tapez une commande (help, whoami, projects, feed, theme)…',
+      placeholder: 'Tapez une commande (help, whoami, projects, feed, pause)…',
       welcome: 'melih@portfolio · tapez « help » pour la liste des commandes · Tab pour compléter · Esc pour fermer',
       unknown: (cmd) => `Commande inconnue : ${cmd}. Tapez « help ».`,
       helpTitle: 'Commandes disponibles :',
@@ -305,7 +304,6 @@ const I18N = {
         ['cv', 'Ouvrir le CV (PDF)'],
         ['contact', 'Copier l’email & aller vers #contact'],
         ['feed', 'Semer des pétales dorés pour les koïs'],
-        ['theme [mode]', 'Changer le thème (auto, light, dark)'],
         ['pause', 'Mettre en pause / relancer l’étang'],
         ['clear', 'Effacer le terminal'],
         ['exit', 'Fermer le terminal']
@@ -631,10 +629,15 @@ async function getProjectsCatalog() {
       .then((data) => {
         if (data?.projects) {
           window.__projectsCatalog = data;
+          return data;
         }
-        return data;
+        window.__projectsCatalogPromise = null;
+        return null;
       })
-      .catch(() => null);
+      .catch(() => {
+        window.__projectsCatalogPromise = null;
+        return null;
+      });
   }
   return window.__projectsCatalogPromise;
 }
@@ -1146,7 +1149,13 @@ class ProjectFilters {
       empty.className = 'projects-filters-search__empty';
       empty.setAttribute('role', 'status');
       const msg = typeof ui.notFound === 'function' ? ui.notFound(rawQuery) : `“${rawQuery}” not found`;
-      empty.innerHTML = `<span class="projects-filters-search__empty-x" aria-hidden="true">✕</span><span>${msg}</span>`;
+      const xIcon = document.createElement('span');
+      xIcon.className = 'projects-filters-search__empty-x';
+      xIcon.setAttribute('aria-hidden', 'true');
+      xIcon.textContent = '✕';
+      const msgSpan = document.createElement('span');
+      msgSpan.textContent = msg;
+      empty.append(xIcon, msgSpan);
       this.searchList.appendChild(empty);
 
       const hint = document.createElement('li');
@@ -2027,11 +2036,20 @@ class SiteChrome {
       window.scrollTo(0, 0);
     }
     if (this.toggle && this.panel) {
+      this.panel.setAttribute('role', 'dialog');
+      this.panel.setAttribute('aria-modal', 'true');
       const setPanelOpen = (open, restoreFocus = false) => {
         this.panel.classList.toggle('is-open', open);
         this.toggle.setAttribute('aria-expanded', String(open));
         document.body.classList.toggle('nav-open', open);
-        if (!open && restoreFocus) this.toggle.focus();
+        if (open) {
+          const firstLink = this.panel.querySelector('a, button');
+          if (firstLink instanceof HTMLElement) {
+            requestAnimationFrame(() => firstLink.focus());
+          }
+        } else if (restoreFocus) {
+          this.toggle.focus();
+        }
       };
       const closePanel = (restoreFocus = false) => {
         if (!this.panel.classList.contains('is-open')) return;
@@ -2761,7 +2779,7 @@ class OceanPauseHotkey {
         const t = e.target;
         if (
           t instanceof HTMLElement &&
-          (t.closest('input, textarea, select, [contenteditable="true"]') ||
+          (t.closest('input, textarea, select, button, a, summary, [role="button"], [role="tab"], [role="option"], [contenteditable="true"]') ||
             t.isContentEditable)
         ) {
           return;
@@ -2769,6 +2787,8 @@ class OceanPauseHotkey {
         if (document.body.classList.contains('cmd-palette-open')) return;
         if (document.body.classList.contains('spotlight-open')) return;
         if (document.body.classList.contains('quick-peek-open')) return;
+        if (document.body.classList.contains('mini-term-open')) return;
+        if (document.body.classList.contains('nav-open')) return;
         e.preventDefault();
         toggleOceanPause();
       },
@@ -2861,7 +2881,7 @@ class CommandPalette {
     this.backdrop = document.createElement('button');
     this.backdrop.type = 'button';
     this.backdrop.className = 'cmd-palette__backdrop';
-    this.backdrop.setAttribute('aria-label', 'Close');
+    this.backdrop.setAttribute('aria-label', uiStrings().spotlight?.close || 'Close');
 
     this.panel = document.createElement('div');
     this.panel.className = 'cmd-palette__panel';
@@ -2871,6 +2891,10 @@ class CommandPalette {
     this.input.className = 'cmd-palette__input';
     this.input.autocomplete = 'off';
     this.input.spellcheck = false;
+    this.input.setAttribute('role', 'combobox');
+    this.input.setAttribute('aria-autocomplete', 'list');
+    this.input.setAttribute('aria-controls', 'cmd-palette-list');
+    this.input.setAttribute('aria-expanded', 'true');
 
     this.list = document.createElement('ul');
     this.list.className = 'cmd-palette__list';
@@ -2911,6 +2935,11 @@ class CommandPalette {
     if (e.key === 'Escape') {
       e.preventDefault();
       this.close();
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      this.input.focus();
     }
   }
 
@@ -3320,7 +3349,10 @@ class CommandPalette {
     const keepPreview = !item.external && !!item.universe;
     this.close(keepPreview);
     if (item.external) {
-      if (!isSafeHttpsHref(item.href, { hosts: ['github.com'] })) return;
+      const allowedExternal =
+        isSafeHttpsHref(item.href, { hosts: ['github.com', 'www.linkedin.com', 'linkedin.com'] }) ||
+        isSafeSameOriginHref(item.href);
+      if (!allowedExternal) return;
       window.open(item.href, '_blank', 'noopener,noreferrer');
       return;
     }
@@ -3426,6 +3458,10 @@ class QuickPeek {
 
     if (!this.open) {
       this.lastFocus = document.activeElement;
+      if (this.closeTimer) {
+        clearTimeout(this.closeTimer);
+        this.closeTimer = 0;
+      }
       this.open = true;
       this.root.hidden = false;
       document.body.classList.add('quick-peek-open');
@@ -3993,6 +4029,10 @@ class GallerySpotlight {
 
     if (!this.open) {
       this.lastFocus = document.activeElement;
+      if (this.closeTimer) {
+        clearTimeout(this.closeTimer);
+        this.closeTimer = 0;
+      }
       this.open = true;
       this.root.hidden = false;
       document.body.classList.add('spotlight-open');
@@ -4042,6 +4082,8 @@ class GallerySpotlight {
     document.removeEventListener('keydown', this.onKeyDown);
 
     const finish = () => {
+      if (this.open) return;
+      this.closeTimer = 0;
       this.root.hidden = true;
       this.img.removeAttribute('src');
       if (this.lastFocus && typeof this.lastFocus.focus === 'function') {
@@ -4055,7 +4097,8 @@ class GallerySpotlight {
       return;
     }
 
-    window.setTimeout(finish, 420);
+    if (this.closeTimer) clearTimeout(this.closeTimer);
+    this.closeTimer = window.setTimeout(finish, 420);
   }
 
   getFocusableElements() {
@@ -4569,15 +4612,15 @@ class ArchDiagram {
     const toolbar = document.createElement('div');
     toolbar.className = 'arch-ascii__toolbar';
     toolbar.innerHTML = `
-      <div class="arch-ascii__modes" role="tablist" aria-label="Architecture view">
-        <button type="button" class="arch-ascii__mode is-active" data-arch-mode="ascii" aria-selected="true">${ui.modeAscii || 'ASCII'}</button>
-        <button type="button" class="arch-ascii__mode" data-arch-mode="3d" aria-selected="false">${ui.mode3d || '3D Iso'}</button>
+      <div class="arch-ascii__modes" role="tablist" aria-label="${isFr ? 'Vue d’architecture' : 'Architecture view'}">
+        <button type="button" role="tab" class="arch-ascii__mode is-active" data-arch-mode="ascii" aria-selected="true">${ui.modeAscii || 'ASCII'}</button>
+        <button type="button" role="tab" class="arch-ascii__mode" data-arch-mode="3d" aria-selected="false">${ui.mode3d || '3D Iso'}</button>
       </div>
       <div class="arch-ascii__3d-actions" data-arch-3d-actions hidden>
         <button type="button" class="arch-ascii__reset" data-arch-3d-explode aria-pressed="false">${isFr ? 'Couches 3D' : '3D Layers'}</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-trace>${isFr ? 'Simuler flux' : 'Trace flow'}</button>
-        <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="in" aria-label="Zoom in">+</button>
-        <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="out" aria-label="Zoom out">−</button>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="in" aria-label="${isFr ? 'Zoom avant' : 'Zoom in'}">+</button>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="out" aria-label="${isFr ? 'Zoom arrière' : 'Zoom out'}">−</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-reset>${ui.reset3d || 'Reset'}</button>
       </div>
     `;
@@ -4691,8 +4734,11 @@ class ArchDiagram {
     const zoomOutBtn = toolbar.querySelector('[data-arch-3d-zoom="out"]');
     const reset3dBtn = toolbar.querySelector('[data-arch-3d-reset]');
     let arch3dInstance = null;
+    let arch3dLoading = false;
+    let desiredMode = 'ascii';
 
     const setArchMode = async (mode) => {
+      desiredMode = mode;
       const is3d = mode === '3d';
       wrap.hidden = is3d;
       stage3d.hidden = !is3d;
@@ -4702,10 +4748,12 @@ class ArchDiagram {
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-      if (!is3d || arch3dInstance) return;
+      if (!is3d || arch3dInstance || arch3dLoading) return;
+      arch3dLoading = true;
 
       const bundle = await loadThreeScenesBundle();
-      if (!bundle?.ArchDiagram3D || signal.aborted) return;
+      arch3dLoading = false;
+      if (!bundle?.ArchDiagram3D || signal.aborted || desiredMode !== '3d' || arch3dInstance) return;
 
       const nodes3d = [];
       const edges3d = [];
@@ -4794,12 +4842,20 @@ class ArchDiagram {
       { signal }
     );
     section.querySelectorAll('[data-arch-legend]').forEach((li) => {
+      li.setAttribute('tabindex', '0');
+      const triggerLegend = () => {
+        const layer = li.getAttribute('data-arch-legend');
+        if (layer && !stage3d.hidden && arch3dInstance) {
+          arch3dInstance.focusLayer(layer);
+        }
+      };
+      li.addEventListener('click', triggerLegend, { signal });
       li.addEventListener(
-        'click',
-        () => {
-          const layer = li.getAttribute('data-arch-legend');
-          if (layer && !stage3d.hidden && arch3dInstance) {
-            arch3dInstance.focusLayer(layer);
+        'keydown',
+        (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerLegend();
           }
         },
         { signal }
@@ -5281,7 +5337,7 @@ class MiniTerminal {
         <span class="mini-term__title">&gt;_ melih@portfolio</span>
         <div class="mini-term__head-actions">
           <span class="mini-term__hint">Tab · ↑↓ · Esc</span>
-          <button type="button" class="mini-term__close" data-term-close aria-label="Close">×</button>
+          <button type="button" class="mini-term__close" data-term-close aria-label="${uiStrings().spotlight?.close || 'Close'}">×</button>
         </div>
       </div>
       <div class="mini-term__log" data-term-log role="log" aria-live="polite"></div>
@@ -5309,6 +5365,13 @@ class MiniTerminal {
       this.histIdx = this.history.length;
       this.printLine(`melih@portfolio:~$ ${raw}`, 'is-cmd');
       this.execute(raw);
+    });
+
+    this.root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this.close();
+      }
     });
 
     this.input.addEventListener('keydown', (e) => {
@@ -5381,7 +5444,7 @@ class MiniTerminal {
     if (parts.length <= 1) {
       const prefix = (parts[0] || '').toLowerCase();
       const match = this.commands.find((c) => c.startsWith(prefix));
-      if (match) this.input.value = match + (['open', 'theme', 'stack'].includes(match) ? ' ' : '');
+      if (match) this.input.value = match + (['open', 'stack'].includes(match) ? ' ' : '');
       return;
     }
     const cmd = parts[0].toLowerCase();
@@ -5606,9 +5669,19 @@ function loadThreeScenesBundle() {
     const s = document.createElement('script');
     s.src = '/assets/js/three-scenes.min.js';
     s.async = true;
-    s.onload = () =>
-      resolve(typeof window.ArchDiagram3D === 'function' ? { ArchDiagram3D: window.ArchDiagram3D } : null);
-    s.onerror = () => resolve(null);
+    s.onload = () => {
+      if (typeof window.ArchDiagram3D === 'function') {
+        resolve({ ArchDiagram3D: window.ArchDiagram3D });
+      } else {
+        threeScenesPromise = null;
+        resolve(null);
+      }
+    };
+    s.onerror = () => {
+      threeScenesPromise = null;
+      s.remove();
+      resolve(null);
+    };
     document.head.appendChild(s);
   });
   return threeScenesPromise;
@@ -6108,12 +6181,17 @@ class SumiInkTransition {
 class SoftNav {
   constructor() {
     this.pending = false;
+    this.queuedPopHref = null;
     this.currentDocKey = this.getDocKey(location);
     document.addEventListener('click', (e) => this.onClick(e));
     window.addEventListener('popstate', () => {
       const nextKey = this.getDocKey(location);
-      if (nextKey === this.currentDocKey) {
+      if (nextKey === this.currentDocKey && !this.pending) {
         this.scrollToHash(location.hash, 'smooth');
+        return;
+      }
+      if (this.pending) {
+        this.queuedPopHref = location.href;
         return;
       }
       this.load(location.href, false);
@@ -6216,7 +6294,7 @@ class SoftNav {
   showSkeleton(pathname) {
     const main = document.querySelector('.site main');
     if (!main) return;
-    const label = document.documentElement.lang === 'fr' ? 'Chargement de la page' : 'Loading page';
+    const label = currentLocale() === 'fr' ? 'Chargement de la page' : 'Loading page';
     main.setAttribute('aria-busy', 'true');
     main.replaceChildren();
     const status = document.createElement('p');
@@ -6436,6 +6514,13 @@ class SoftNav {
       clearTimeout(skeletonTimer);
       this.pending = false;
       document.documentElement.classList.remove('is-soft-nav');
+      if (this.queuedPopHref) {
+        const nextHref = this.queuedPopHref;
+        this.queuedPopHref = null;
+        if (this.getDocKey(new URL(nextHref, location.href)) !== this.currentDocKey) {
+          this.load(nextHref, false);
+        }
+      }
     }
   }
 }

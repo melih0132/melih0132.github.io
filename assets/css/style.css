@@ -19,8 +19,9 @@
   --rose-oil: var(--koi-kin);
   --ink: #14161a;
   --muted: #4b4943;
-  --line: rgba(20, 22, 26, 0.14);
-  --line-strong: rgba(20, 22, 26, 0.3);
+  --line: rgba(20, 22, 26, 0.18);
+  --line-strong: rgba(20, 22, 26, 0.36);
+  --line-control: rgba(20, 22, 26, 0.44);
   --accent: #b82931;
   --on-accent: #fbf8f2;
   --scrim: rgba(245, 240, 230, 0.86);
@@ -80,8 +81,10 @@ html {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }
 
@@ -93,7 +96,7 @@ body {
   letter-spacing: 0.02em;
   color: var(--ink);
   background: var(--bg);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 img {
@@ -398,10 +401,17 @@ textarea {
 .header__term-trigger:hover,
 .header__term-trigger:focus-visible,
 .header__ocean-power:hover,
+.header__ocean-power:focus-visible,
 .header__ocean-power[aria-pressed="true"] {
   color: var(--accent);
   border-color: var(--accent);
-  outline: none;
+}
+
+.header__cmd-trigger:focus-visible,
+.header__term-trigger:focus-visible,
+.header__ocean-power:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .header__ocean-power:disabled {
@@ -624,12 +634,12 @@ textarea {
   backdrop-filter: blur(2px);
 }
 
-/* Open #projects directly onto the underwater koi column, with calm breathing room at POV thresholds */
+/* Translucent Washi scrim over #projects and #contact to preserve koi visibility while maintaining WCAG AA text contrast */
 .section--projects.section--scrim {
-  background: transparent;
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
   border-block: 0;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   padding-top: clamp(4.5rem, 11vh, 7.5rem);
   padding-bottom: clamp(4.5rem, 10vh, 7rem);
 }
@@ -640,10 +650,10 @@ textarea {
 }
 
 #contact.section--scrim {
-  background: transparent;
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
   border-block: 0;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   padding-top: clamp(4.5rem, 11vh, 7.5rem);
 }
 
@@ -906,7 +916,7 @@ textarea {
   gap: 0.65rem 0.85rem;
 }
 
-@media (max-width: 40em) {
+@media (max-width: 48em) {
   .projects-filters-toolbar {
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -936,10 +946,10 @@ textarea {
   justify-content: center;
   gap: 0.35rem;
   height: 2.5rem;
-  background: color-mix(in srgb, var(--surface-base) 68%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-base) 86%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--line-control);
   color: var(--muted);
   cursor: pointer;
   font-size: 0.68rem;
@@ -973,10 +983,10 @@ textarea {
   align-items: center;
   justify-content: center;
   height: 2.5rem;
-  background: color-mix(in srgb, var(--surface-base) 68%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-base) 86%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--line-control);
   color: var(--ink);
   cursor: pointer;
   font-size: 0.72rem;
@@ -1012,11 +1022,11 @@ textarea {
 .projects-filters-search__input {
   width: 100%;
   height: 2.5rem;
-  background: color-mix(in srgb, var(--surface-base) 68%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  border: 1px solid var(--line);
-  padding: 0 6.2rem 0 0.75rem;
+  background: color-mix(in srgb, var(--surface-base) 88%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--line-control);
+  padding: 0 7.6rem 0 0.75rem;
   color: var(--ink);
   color-scheme: inherit;
   transition: border-color 0.2s ease;
@@ -1031,8 +1041,8 @@ textarea {
   top: 50%;
   right: 0.4rem;
   transform: translateY(-50%);
-  background: color-mix(in srgb, var(--surface-base) 82%, transparent);
-  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-base) 92%, transparent);
+  border: 1px solid var(--line-control);
   color: var(--muted);
   font-family: var(--font);
   font-size: 0.62rem;
@@ -1192,10 +1202,10 @@ textarea {
   align-items: center;
   gap: 0.4rem;
   min-height: 1.75rem;
-  background: color-mix(in srgb, var(--surface-base) 68%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-base) 86%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--line-control);
   color: var(--muted);
   padding: 0.15rem 0.25rem 0.15rem 0.55rem;
   font-size: 0.72rem;
@@ -2306,8 +2316,9 @@ html.ocean-power-save .project-card {
   justify-content: center;
   flex: 0 0 auto;
   color: var(--muted);
-  opacity: 0.55;
+  opacity: 0.82;
   line-height: 0;
+  padding: 0.25rem;
   transition: color 0.18s ease, opacity 0.18s ease;
 }
 
@@ -2320,8 +2331,12 @@ html.ocean-power-save .project-card {
 .footer__rose:hover,
 .footer__rose:focus-visible {
   color: var(--rose-damask);
-  opacity: 0.92;
-  outline: none;
+  opacity: 1;
+}
+
+.footer__rose:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .footer a {
@@ -2341,7 +2356,7 @@ body.nav-open {
 .cmd-palette {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 90;
   display: grid;
   place-items: start center;
   padding: min(12vh, 5rem) var(--pad) var(--pad);
@@ -2899,7 +2914,7 @@ body.quick-peek-open {
 
   .project-toc__sep {
     flex: 0 0 auto;
-    color: color-mix(in srgb, var(--muted) 65%, transparent);
+    color: var(--muted);
   }
 
   .project-toc__active-label {
@@ -2974,7 +2989,7 @@ body.quick-peek-open {
     flex: 0 0 1.65rem;
     font-size: 0.62rem;
     letter-spacing: 0.12em;
-    color: color-mix(in srgb, var(--muted) 72%, transparent);
+    color: var(--muted);
   }
 
   .project-toc__link {
@@ -3077,7 +3092,7 @@ body.quick-peek-open {
 
 @media (hover: hover) and (pointer: fine) {
   .project-block ul.project-features:has(> li:hover) > li:not(:hover) {
-    opacity: 0.56;
+    opacity: 0.72;
   }
 
   .project-block ul.project-features > li:hover {
@@ -3098,7 +3113,7 @@ body.quick-peek-open {
   grid-column: 1;
   font-size: 0.65rem;
   letter-spacing: 0.14em;
-  color: color-mix(in srgb, var(--muted) 70%, transparent);
+  color: var(--muted);
   transition: color 0.18s ease;
 }
 
@@ -3377,6 +3392,12 @@ body.spotlight-open {
   right: var(--pad);
   top: 50%;
   transform: translateY(-50%);
+}
+
+@media (min-width: 48em) {
+  .spotlight {
+    padding-inline: clamp(4.5rem, 7vw, 6.25rem);
+  }
 }
 
 @media (max-width: 40em) {
@@ -4226,12 +4247,16 @@ html.ocean-feed-mode .ocean {
   color: var(--ink);
   font-family: inherit;
   font-size: 0.8rem;
-  outline: none;
+}
+
+.mini-term__input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .mini-term__input::placeholder {
   color: var(--muted);
-  opacity: 0.7;
+  opacity: 0.9;
 }
 
 @media (max-width: 40em) {
@@ -4259,9 +4284,10 @@ html.ocean-feed-mode .ocean {
 /* 3D Isometric Architecture Toggle & Stage on Project Pages */
 .arch-ascii__toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
+  gap: 0.5rem 0.65rem;
   padding: 0.5rem 0.85rem;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface-base) 58%, transparent);
@@ -4270,15 +4296,17 @@ html.ocean-feed-mode .ocean {
 .arch-ascii__modes,
 .arch-ascii__3d-actions {
   display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.35rem;
 }
 
 .arch-ascii__mode,
 .arch-ascii__reset {
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   color: var(--muted);
-  padding: 0.2rem 0.52rem;
+  padding: 0.24rem 0.56rem;
   font-family: var(--font);
   font-size: 0.62rem;
   letter-spacing: 0.09em;
@@ -4294,7 +4322,12 @@ html.ocean-feed-mode .ocean {
 .arch-ascii__reset:focus-visible {
   color: var(--accent);
   border-color: var(--accent);
-  outline: none;
+}
+
+.arch-ascii__mode:focus-visible,
+.arch-ascii__reset:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .arch-ascii__wrap[hidden],
@@ -4375,8 +4408,8 @@ html.ocean-feed-mode .ocean {
   font-size: 0.5rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--koi-kin, #d4a84b);
-  opacity: 0.85;
+  color: var(--koi-kin, #8a5a12);
+  opacity: 1;
 }
 
 .arch-3d__node-title {
@@ -4432,12 +4465,13 @@ html.ocean-feed-mode .ocean {
 .arch-3d__hint {
   position: absolute;
   left: 1.75rem;
+  right: 1.75rem;
   bottom: 0.55rem;
   font-size: 0.58rem;
   letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--muted);
-  opacity: 0.72;
+  opacity: 0.92;
   pointer-events: none;
   z-index: 2;
 }
@@ -4481,13 +4515,13 @@ html.ocean-feed-mode .ocean {
   }
 
   .arch-3d__hint {
-    left: 1.45rem;
-    right: 1.45rem;
-    font-size: 0.52rem;
-    letter-spacing: 0.08em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    left: 1.25rem;
+    right: 1.25rem;
+    font-size: 0.54rem;
+    letter-spacing: 0.06em;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
   }
 }
 
@@ -4724,8 +4758,11 @@ kbd,
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem 2rem;
-  padding-top: clamp(1.1rem, 2.5vh, 1.6rem);
+  padding: clamp(1rem, 2.2vh, 1.4rem) clamp(1rem, 2.2vw, 1.5rem);
   border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
   animation: hero-rise 0.9s var(--ease-out-expo) 260ms backwards;
 }
 
@@ -4909,10 +4946,10 @@ kbd,
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  padding: clamp(1.1rem, 2.4vw, 1.5rem) 0.25rem;
+  background: color-mix(in srgb, var(--surface-base) 64%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  padding: clamp(1.1rem, 2.4vw, 1.5rem) clamp(0.5rem, 1.5vw, 0.85rem);
   translate: none !important;
   animation: none !important;
   overflow: visible;
@@ -4934,7 +4971,7 @@ kbd,
 .project-card[data-featured="true"],
 .projects-list--bento .project-card[data-featured="true"] {
   padding-block: clamp(1.55rem, 3.2vw, 2.35rem);
-  background: color-mix(in srgb, var(--surface-base) 56%, transparent);
+  background: color-mix(in srgb, var(--surface-base) 78%, transparent);
 }
 
 .project-card:not(.filtered-out) {
@@ -5010,6 +5047,7 @@ kbd,
   line-height: 1.06;
   letter-spacing: -0.015em;
   color: var(--koi-shiro);
+  overflow-wrap: break-word;
   transition: transform 0.45s var(--ease-out-expo), color 0.25s ease;
 }
 
@@ -5134,9 +5172,34 @@ kbd,
   }
 }
 
+@media (max-width: 44em) {
+  .project-card,
+  .projects-list--bento .project-card,
+  .projects-list--bento .project-card:nth-child(1),
+  .projects-list--bento .project-card:nth-child(7),
+  .projects-list--bento .project-card:nth-child(11),
+  .projects-list--bento .project-card:nth-child(17),
+  .projects-list--bento .project-card:nth-child(18),
+  .projects-list--bento .project-card:nth-child(19) {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    grid-template-areas:
+      "idx kicker"
+      "idx title"
+      ".   desc"
+      ".   tags"
+      ".   links";
+    gap: 0.35rem 0.75rem;
+  }
+
+  .project-card .project-links {
+    justify-content: flex-start;
+    margin-top: 0.45rem;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .projects-list:has(.project-card:hover) .project-card:not(:hover) {
-    opacity: 0.34;
+    opacity: 0.68;
   }
 
   .project-card:hover,
@@ -5292,7 +5355,7 @@ kbd,
 .contact__form-input,
 .contact__form-select {
   border: 0;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-control);
   background: transparent;
   padding: 0.65rem 0;
   border-radius: 0;
@@ -5301,8 +5364,13 @@ kbd,
 
 .contact__form-input:focus,
 .contact__form-select:focus {
-  outline: none;
   border-bottom-color: var(--accent);
+}
+
+.contact__form-input:focus-visible,
+.contact__form-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .contact__form-select {
@@ -5346,6 +5414,10 @@ kbd,
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.25rem, 3vh, 2rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
 }
 
 .project-hero__title {
@@ -5406,6 +5478,7 @@ kbd,
 .project-block {
   padding-block: clamp(2.75rem, 6vw, 4.75rem);
   border-top: 1px solid var(--line);
+  border-bottom: 0;
 }
 
 .project-block:first-of-type {
@@ -5521,7 +5594,7 @@ kbd,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .project-gallery figure:first-child {
+  .project-gallery figure:first-child:nth-last-child(odd) {
     grid-column: 1 / -1;
   }
 }
@@ -5617,12 +5690,22 @@ kbd,
   text-shadow: 0 1px 18px rgba(245, 240, 230, 0.9);
 }
 
-.project-card:hover .project-title {
-  color: var(--accent);
-}
-
 .hero__title-accent {
   color: var(--koi-beni);
+}
+
+/* Accessible focus rings across interactive controls (WCAG 2.4.7) */
+.project-toc__link:focus-visible,
+.about-foot__link:focus-visible,
+.project-card .tech-tag:focus-visible,
+.projects-sort-btn:focus-visible,
+.projects-filters-search__index-btn:focus-visible,
+.skill-chip:focus-visible,
+.contact-copy-btn:focus-visible,
+.project-tech__item:focus-visible,
+.project-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 @media (max-width: 48em) {
@@ -5672,14 +5755,69 @@ kbd,
   }
 
   .projects-filters-search__input {
-    font-size: 0.84rem;
+    font-size: 16px;
     padding-left: 0.75rem;
-    padding-right: 5.35rem;
+    padding-right: 7.4rem;
   }
 
   .projects-filters-search__index-btn {
-    padding: 0.2rem 0.45rem;
-    font-size: 0.58rem;
+    padding: 0.34rem 0.55rem;
+    font-size: 0.62rem;
     right: 0.35rem;
+  }
+
+  .header__toggle {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .header__panel a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+
+  .arch-ascii__mode,
+  .arch-ascii__reset {
+    min-height: 2.25rem;
+    padding: 0.38rem 0.62rem;
+  }
+
+  .contact-copy-btn {
+    min-height: 2.25rem;
+    padding: 0.38rem 0.7rem;
+  }
+}
+
+@media print {
+  .ocean,
+  .header,
+  .project-toc,
+  .cmd-palette,
+  .mini-term,
+  .spotlight,
+  .quick-peek,
+  .sumi-curtain,
+  .sumi-ink-canvas,
+  .skip-link {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #14161a !important;
+  }
+
+  .hero,
+  .project-hero {
+    min-height: auto !important;
+    padding-block: 1.5rem !important;
+  }
+
+  .scroll-reveal,
+  .scroll-reveal--stagger {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
   }
 }

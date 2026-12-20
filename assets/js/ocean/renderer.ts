@@ -1348,7 +1348,7 @@ export class AsciiRenderer {
         continue;
       }
       let bucket: number;
-      if (e > 0.45) {
+      if (e >= 0.45) {
         const level = clamp(Math.floor((e - 0.45) * 5), 0, ALPHA_LEVELS - 1);
         bucket = WAKE * ALPHA_LEVELS + level;
       } else {

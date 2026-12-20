@@ -964,6 +964,18 @@ export class ArchDiagram3D {
     el.removeEventListener("pointerleave", this.onPointerLeave);
     el.removeEventListener("dblclick", this.onDblClick);
     document.removeEventListener("visibilitychange", this.onVisibilityChange);
+    this.scene.traverse((obj: any) => {
+      if (obj.geometry && typeof obj.geometry.dispose === "function") {
+        obj.geometry.dispose();
+      }
+      if (obj.material) {
+        if (Array.isArray(obj.material)) {
+          obj.material.forEach((m: any) => m?.dispose?.());
+        } else if (typeof obj.material.dispose === "function") {
+          obj.material.dispose();
+        }
+      }
+    });
     this.renderer.dispose();
     el.remove();
     this.labelLayer.remove();
@@ -1045,9 +1057,11 @@ export class ArchDiagram3D {
     out.lerpVectors(pts[i], pts[i + 1], f);
   }
 
+  private packetScratch = new Vector3();
+
   private updatePackets() {
     const h = this.hoveredIdx >= 0 ? this.hoveredIdx : this.focusedIdx;
-    const tmp = new Vector3();
+    const tmp = this.packetScratch;
     let k = 0;
 
     // Check active trace waves per conduit
