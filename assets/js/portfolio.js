@@ -5790,7 +5790,6 @@ function bootPage(options = {}) {
   }
   new OceanPauseHotkey(signal);
   new OceanInteractHotkeys(signal);
-  new AsciiScramble(signal);
   syncOceanAtmosphere({
     animate: !!options.animateOcean,
     duration: options.oceanDuration,
@@ -5803,7 +5802,6 @@ function bootPage(options = {}) {
     window.__projectFilters = new ProjectFilters();
   }
   new FeaturedOceanPreview(signal);
-  new ProjectBuoyancy(signal);
   new CardSpotlight(signal);
   if (document.querySelector('.project-gallery')) {
     window.__gallerySpotlight = new GallerySpotlight();
