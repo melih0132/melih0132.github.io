@@ -171,6 +171,8 @@ export class World {
   /** Adaptation: seconds the active pointer has rested still (triggers fish curiosity). */
   pointerIdle = 0;
   pointer = { x: 0, y: 0, active: false };
+  /** Adaptation: text zones the koi steer away from. */
+  quietZones: { x: number; y: number; w: number; h: number }[] = [];
 
   /** Fish neighbourhood radius; the spatial hash bucket size matches it. */
   private perception = 60;
@@ -842,6 +844,27 @@ export class World {
               dy += (oy / d) * w;
             }
           }
+        }
+
+        // Adaptation: steer the snout out of page text zones.
+        for (const zone of this.quietZones) {
+          const pad = 28;
+          if (hx < zone.x - pad || hx > zone.x + zone.w + pad || hy < zone.y - pad || hy > zone.y + zone.h + pad) {
+            continue;
+          }
+          const cx = zone.x + zone.w / 2;
+          const cy = zone.y + zone.h / 2;
+          const left = hx - (zone.x - pad);
+          const right = zone.x + zone.w + pad - hx;
+          const top = hy - (zone.y - pad);
+          const bottom = zone.y + zone.h + pad - hy;
+          const nearest = Math.min(left, right, top, bottom);
+          if (nearest === left) dx -= 2.4;
+          else if (nearest === right) dx += 2.4;
+          else if (nearest === top) dy -= 2.4;
+          else dy += 2.4;
+          dx += (hx - cx) * 0.004;
+          dy += (hy - cy) * 0.004;
         }
 
         // Keep the headline mostly clear: a soft elliptical no-swim zone.

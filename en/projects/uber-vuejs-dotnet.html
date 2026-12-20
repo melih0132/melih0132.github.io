@@ -136,7 +136,7 @@
                   </marker>
                 </defs>
                 <g transform="translate(10, 18)" data-arch-node="spa" data-arch-techs="vue-js,vite,pinia,leaflet" tabindex="0" role="button">
-                  <rect width="206" height="218" rx="2" fill="rgba(10,10,10,0.92)" stroke="var(--line)" stroke-width="1" />
+                  <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
                   <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">SPA FRONTEND</text>
                   <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">Vue.js</text>
                   <text x="16" y="82" fill="var(--koi-shiro)" font-size="18" font-weight="600">Application</text>
@@ -146,7 +146,7 @@
                   <text x="16" y="180" fill="var(--muted)" font-size="16">Payment flow</text>
                 </g>
                 <g transform="translate(388, 18)" data-arch-node="api" data-arch-techs="net-core,csharp,jwt,mvc,restful-api" tabindex="0" role="button">
-                  <rect width="250" height="218" rx="2" fill="rgba(10,10,10,0.92)" stroke="var(--accent)" stroke-width="1.5" />
+                  <rect width="250" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--accent)" stroke-width="1.5" />
                   <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">BACKEND API</text>
                   <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">ASP.NET Core (C#)</text>
                   <text x="16" y="90" fill="var(--muted)" font-size="16">MVC Architecture</text>
@@ -155,7 +155,7 @@
                   <text x="16" y="156" fill="var(--muted)" font-size="16">GDPR Encryption</text>
                 </g>
                 <g transform="translate(810, 18)" data-arch-node="data" data-arch-techs="postgresql,entity-framework-core,swagger,mstest" tabindex="0" role="button">
-                  <rect width="206" height="218" rx="2" fill="rgba(10,10,10,0.92)" stroke="var(--line)" stroke-width="1" />
+                  <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
                   <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">DATA &amp; TESTING</text>
                   <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">PostgreSQL</text>
                   <text x="16" y="82" fill="var(--koi-shiro)" font-size="18" font-weight="600">&amp; EF Core</text>
@@ -166,14 +166,13 @@
                 </g>
                 <g>
                   <line x1="224" y1="127" x2="380" y2="127" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
-                  <text x="302" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="#0a0a0a" stroke-width="5" paint-order="stroke">REST / JWT</text>
+                  <text x="302" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">REST / JWT</text>
                 </g>
                 <g>
                   <line x1="646" y1="127" x2="802" y2="127" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
-                  <text x="724" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="#0a0a0a" stroke-width="5" paint-order="stroke">EF Core</text>
+                  <text x="724" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">EF Core</text>
                 </g>
               </svg>
-              <a class="arch-link btn" href="/assets/diagrams/en/uber-vuejs-dotnet.svg" target="_blank" rel="noreferrer">View the diagram</a>
               <ul class="arch-legend">
                 <li data-arch-legend="spa"><strong>Vue.js SPA Client</strong> · Reactive frontend handling route search, real-time geolocation tracking and booking workflows.</li>
                 <li data-arch-legend="api"><strong>.NET Core REST API</strong> · Decoupled MVC controllers, JWT authentication, sensitive data encryption and GDPR compliance.</li>

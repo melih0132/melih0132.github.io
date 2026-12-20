@@ -14,7 +14,7 @@ import {
   Mesh,
   MeshStandardMaterial,
   NormalBlending,
-  PerspectiveCamera,
+  OrthographicCamera,
   PlaneGeometry,
   Points,
   Raycaster,
@@ -207,7 +207,7 @@ export class ArchDiagram3D {
   private labelLayer: HTMLDivElement;
   private renderer: WebGLRenderer;
   private scene: Scene;
-  private camera: PerspectiveCamera;
+  private camera: OrthographicCamera;
   private root: Group;
   private raycaster = new Raycaster();
   private ndc = new Vector2();
@@ -244,13 +244,13 @@ export class ArchDiagram3D {
   private movedDist = 0;
   private lastX = 0;
   private lastY = 0;
-  private readonly defaultYaw = 0.46;
-  private readonly defaultPitch = 0.52;
+  private readonly defaultYaw = Math.PI / 4;
+  private readonly defaultPitch = Math.atan(1 / Math.SQRT2);
   private defaultRadius = 11.4;
-  private yaw = 0.46;
-  private pitch = 0.52;
-  private targetYaw = 0.46;
-  private targetPitch = 0.52;
+  private yaw = Math.PI / 4;
+  private pitch = Math.atan(1 / Math.SQRT2);
+  private targetYaw = Math.PI / 4;
+  private targetPitch = Math.atan(1 / Math.SQRT2);
   private radius = 11.4;
   private targetRadius = 11.4;
   private zoomOffset = 0;
@@ -286,7 +286,7 @@ export class ArchDiagram3D {
     this.cCream = new Color(pal.cream || "#f0ece4");
 
     this.scene = new Scene();
-    this.camera = new PerspectiveCamera(30, 2, 0.1, 100);
+    this.camera = new OrthographicCamera(-8, 8, 8, -8, 0.1, 80);
     this.renderer = new WebGLRenderer({
       antialias: true,
       alpha: true,
@@ -371,21 +371,37 @@ export class ArchDiagram3D {
       this.strataDecks.push({ mesh: deckMesh, frame: deckFrame, baseY: lvl.y });
     });
 
-    // 2. Layout 3 architectural columns: Client (0), Core (1), Data/Infra (2)
-    const byCol: number[][] = [[], [], []];
-    this.nodes.forEach((n, idx) => {
-      const c = clamp(n.col | 0, 0, 2);
-      byCol[c].push(idx);
+    // 2. Place modules by architectural role, not by a forced 3-column template.
+    const roleOf = (node: Arch3DNode) => {
+      const text = `${node.eyebrow || ""} ${node.title}`.toLowerCase();
+      if (/raspberry|z-wave|iot edge|edge node/.test(text)) return "edge";
+      if (/openai|machine learning|\bml\b|pipeline|scikit/.test(text)) return "service";
+      if (node.isCore || node.col === 1) return "core";
+      if (/postgres|mysql|storage|database|timescale|doctrine/.test(text) || node.col === 2) return "store";
+      return "client";
+    };
+    const roleAnchor: Record<string, Vector3> = {
+      client: new Vector3(-4.15, 0.42, -2.15),
+      edge: new Vector3(-3.85, 0.32, 2.35),
+      core: new Vector3(0, 0.82, 0),
+      store: new Vector3(4.05, 0.4, -2.05),
+      service: new Vector3(4.15, 0.36, 2.25),
+    };
+    const roleCount: Record<string, number> = {};
+    const roleSeen: Record<string, number> = {};
+    this.nodes.forEach((node) => {
+      const role = roleOf(node);
+      roleCount[role] = (roleCount[role] || 0) + 1;
     });
     this.positions = new Array(this.nodes.length);
-    const colX = [-3.85, 0, 3.85];
-    const colY = [0.44, 0.86, 0.48];
-    byCol.forEach((indices, c) => {
-      const count = indices.length;
-      indices.forEach((idx, i) => {
-        const z = count <= 1 ? 0 : (i / (count - 1) - 0.5) * 3.15;
-        this.positions[idx] = new Vector3(colX[c], colY[c], z);
-      });
+    this.nodes.forEach((node, idx) => {
+      const role = roleOf(node);
+      const seen = roleSeen[role] || 0;
+      roleSeen[role] = seen + 1;
+      const anchor = roleAnchor[role].clone();
+      const count = roleCount[role] || 1;
+      if (count > 1) anchor.z += (seen / (count - 1) - 0.5) * 2.4;
+      this.positions[idx] = anchor;
     });
 
     // 3. Build sculpted architectural Washi paper-craft 3D modules per layer
@@ -710,12 +726,8 @@ export class ArchDiagram3D {
   }
 
   zoomBy(delta: number) {
-    this.zoomOffset = clamp(this.zoomOffset + delta, -3.4, 4.6);
-    this.targetRadius = clamp(this.defaultRadius + this.zoomOffset, 8.0, 22.0);
-    if (this.reducedMotion.matches) {
-      this.radius = this.targetRadius;
-      this.renderFrame();
-    }
+    this.zoomOffset = clamp(this.zoomOffset + delta, -2.4, 3.2);
+    this.resize();
   }
 
   resetView() {
@@ -742,32 +754,6 @@ export class ArchDiagram3D {
     this.schedule();
   }
 
-  setExploded(enabled: boolean) {
-    const next = !!enabled;
-    if (this.exploded === next) return;
-    this.exploded = next;
-    if (this.focusedIdx < 0) {
-      this.targetLook.set(0, next ? 1.15 : 0.52, 0);
-      this.targetPitch = next ? 0.42 : this.defaultPitch;
-      this.targetRadius = clamp((next ? this.defaultRadius * 1.12 : this.defaultRadius) + this.zoomOffset, 8.0, 22.0);
-    }
-    this.triggerFloorRipple(0, 0);
-    if (this.reducedMotion.matches || this.externalPaused) {
-      this.explodeMix = next ? 1 : 0;
-      this.updateLayoutGeometry();
-      this.yaw = this.targetYaw;
-      this.pitch = this.targetPitch;
-      this.radius = this.targetRadius;
-      this.lookTarget.copy(this.targetLook);
-      this.renderFrame();
-    }
-  }
-
-  toggleExploded(): boolean {
-    this.setExploded(!this.exploded);
-    return this.exploded;
-  }
-
   focusNode(idx: number) {
     if (idx < 0 || idx >= this.rigs.length) return;
     this.focusedIdx = idx;
@@ -788,28 +774,6 @@ export class ArchDiagram3D {
       this.lookTarget.copy(this.targetLook);
       this.renderFrame();
     }
-  }
-
-  focusLayer(layer: string) {
-    const idx = this.nodes.findIndex((n) => n.layer === layer);
-    if (idx >= 0) this.focusNode(idx);
-  }
-
-  simulateFlow(): string {
-    const startIdx = Math.max(0, this.nodes.findIndex((n) => n.col === 0));
-    this.focusedIdx = -1;
-    this.hoveredIdx = -1;
-    this.targetYaw = this.defaultYaw;
-    this.targetPitch = this.exploded ? 0.44 : this.defaultPitch;
-    this.targetRadius = clamp((this.exploded ? this.defaultRadius * 1.12 : this.defaultRadius) + this.zoomOffset, 8.0, 22.0);
-    this.targetLook.set(0, this.exploded ? 1.15 : 0.52, 0);
-    this.applyHighlight();
-    this.traceFrom(startIdx);
-
-    const clients = this.nodes.filter((n) => n.col === 0).map((n) => n.title);
-    const core = this.nodes.find((n) => n.col === 1)?.title || "";
-    const data = this.nodes.filter((n) => n.col === 2).map((n) => n.title);
-    return [clients[0], core, data.join(" · ")].filter(Boolean).join(" → ");
   }
 
   traceFrom(startIdx: number) {
@@ -1116,27 +1080,28 @@ export class ArchDiagram3D {
   private resize() {
     const rect = this.container.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return;
-    const aspect = rect.width / rect.height;
-    this.camera.aspect = aspect;
+    const aspect = rect.width / Math.max(rect.height, 1);
+    const fit = Math.max(1, 1.2 / Math.max(0.72, aspect));
+    const frustum = 6.5 * fit * (1 + this.zoomOffset * 0.08);
+    this.camera.left = -frustum * aspect;
+    this.camera.right = frustum * aspect;
+    this.camera.top = frustum;
+    this.camera.bottom = -frustum;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(rect.width, rect.height, false);
-    // Keep all 3 architectural columns cleanly framed on narrow mobile screens
-    const fitScale = Math.max(1, 1.66 / Math.max(0.75, aspect));
-    const prevDefault = this.defaultRadius;
-    this.defaultRadius = 11.4 * fitScale;
-    this.targetRadius = clamp(this.defaultRadius + this.zoomOffset, 8.0, 22.0);
-    if (Math.abs(this.radius - prevDefault) < 0.25) {
-      this.radius = this.targetRadius;
-    }
     this.renderFrame();
   }
 
   private updateCamera() {
-    const x = this.lookTarget.x + Math.sin(this.yaw) * Math.cos(this.pitch) * this.radius;
-    const y = this.lookTarget.y + Math.sin(this.pitch) * this.radius;
-    const z = this.lookTarget.z + Math.cos(this.yaw) * Math.cos(this.pitch) * this.radius;
+    const yaw = this.defaultYaw;
+    const pitch = this.defaultPitch;
+    const radius = 14;
+    const x = this.lookTarget.x + Math.sin(yaw) * Math.cos(pitch) * radius;
+    const y = this.lookTarget.y + Math.sin(pitch) * radius;
+    const z = this.lookTarget.z + Math.cos(yaw) * Math.cos(pitch) * radius;
     this.camera.position.set(x, y, z);
     this.camera.lookAt(this.lookTarget);
+    this.camera.updateProjectionMatrix();
   }
 
   private projectLabels() {
@@ -1146,21 +1111,129 @@ export class ArchDiagram3D {
     if (w < 1 || h < 1) return;
 
     const compact = w < 520;
-    const padX = compact ? 42 : 56;
-    this.rigs.forEach((rig, idx) => {
+    const bottomReserve = compact ? 12 : 36;
+    const gap = 5;
+    const edge = 6;
+    const placed = this.rigs.map((rig, idx) => {
       const p = rig.group.position;
       this.tmpProj.set(p.x, p.y + rig.topOffset, p.z).project(this.camera);
-      const sx = clamp((this.tmpProj.x * 0.5 + 0.5) * w, padX, Math.max(padX, w - padX));
-      const sy = clamp((-this.tmpProj.y * 0.5 + 0.5) * h, 34, Math.max(34, h - 18));
-      this.nodeLabels[idx].style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      const label = this.nodeLabels[idx];
+      return {
+        label,
+        x: (this.tmpProj.x * 0.5 + 0.5) * w,
+        y: (-this.tmpProj.y * 0.5 + 0.5) * h,
+        width: Math.max(label.offsetWidth, 1),
+        height: Math.max(label.offsetHeight, 1),
+      };
+    });
+    const clampPlaced = (item: (typeof placed)[number]) => {
+      const half = item.width / 2;
+      item.x = clamp(item.x, half + edge, Math.max(half + edge, w - half - edge));
+      item.y = clamp(item.y, item.height + edge, Math.max(item.height + edge, h - bottomReserve));
+    };
+    placed.forEach(clampPlaced);
+    for (let iter = 0; iter < 10; iter++) {
+      let moved = false;
+      for (let i = 0; i < placed.length; i++) {
+        for (let j = i + 1; j < placed.length; j++) {
+          const a = placed[i];
+          const b = placed[j];
+          const overlapX =
+            Math.min(a.x + a.width / 2, b.x + b.width / 2) - Math.max(a.x - a.width / 2, b.x - b.width / 2);
+          const overlapY = Math.min(a.y, b.y) - Math.max(a.y - a.height, b.y - b.height);
+          if (overlapX <= -gap || overlapY <= -gap) continue;
+          const pushX = overlapX + gap;
+          const pushY = overlapY + gap;
+          if (pushX < pushY) {
+            const dir = a.x === b.x ? (i < j ? -1 : 1) : a.x < b.x ? -1 : 1;
+            a.x += (dir * pushX) / 2;
+            b.x -= (dir * pushX) / 2;
+          } else {
+            const dir = a.y === b.y ? (i < j ? -1 : 1) : a.y < b.y ? -1 : 1;
+            a.y += (dir * pushY) / 2;
+            b.y -= (dir * pushY) / 2;
+          }
+          clampPlaced(a);
+          clampPlaced(b);
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    placed.forEach((item) => {
+      item.label.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
     });
 
+    const blockers = placed.map((item) => ({
+      l: item.x - item.width / 2,
+      r: item.x + item.width / 2,
+      t: item.y - item.height,
+      b: item.y,
+    }));
     this.conduits.forEach((c, idx) => {
       const fl = this.flowLabels[idx];
       if (!c.label) return;
       this.tmpProj.copy(c.mid).project(this.camera);
-      const sx = clamp((this.tmpProj.x * 0.5 + 0.5) * w, 36, Math.max(36, w - 36));
-      const sy = clamp((-this.tmpProj.y * 0.5 + 0.5) * h, 18, Math.max(18, h - 18));
+      let sx = (this.tmpProj.x * 0.5 + 0.5) * w;
+      let sy = (-this.tmpProj.y * 0.5 + 0.5) * h;
+      const fw = Math.max(fl.offsetWidth, 1);
+      const fh = Math.max(fl.offsetHeight, 1);
+      const clampFlow = () => {
+        sx = clamp(sx, fw / 2 + edge, Math.max(fw / 2 + edge, w - fw / 2 - edge));
+        sy = clamp(sy, fh / 2 + edge, Math.max(fh / 2 + edge, h - fh / 2 - bottomReserve));
+      };
+      clampFlow();
+      const originX = sx;
+      const originY = sy;
+      const overlapArea = (x: number, y: number) => {
+        let area = 0;
+        const l = x - fw / 2;
+        const r = x + fw / 2;
+        const t = y - fh / 2;
+        const b = y + fh / 2;
+        for (const box of blockers) {
+          const ox = Math.min(r, box.r + gap) - Math.max(l, box.l - gap);
+          const oy = Math.min(b, box.b + gap) - Math.max(t, box.t - gap);
+          if (ox > 0 && oy > 0) area += ox * oy;
+        }
+        return area;
+      };
+      let bestX = sx;
+      let bestY = sy;
+      let bestArea = overlapArea(sx, sy);
+      let bestDist = 0;
+      if (bestArea > 0) {
+        for (let step = 6; step <= 84; step += 6) {
+          const probes = [
+            [originX - step, originY],
+            [originX + step, originY],
+            [originX, originY - step],
+            [originX, originY + step],
+            [originX - step, originY - step],
+            [originX + step, originY - step],
+            [originX - step, originY + step],
+            [originX + step, originY + step],
+          ];
+          for (const [px, py] of probes) {
+            sx = px;
+            sy = py;
+            clampFlow();
+            const area = overlapArea(sx, sy);
+            const dist = Math.hypot(sx - originX, sy - originY);
+            if (area < bestArea - 0.5 || (Math.abs(area - bestArea) <= 0.5 && dist < bestDist)) {
+              bestArea = area;
+              bestX = sx;
+              bestY = sy;
+              bestDist = dist;
+            }
+            if (bestArea === 0) break;
+          }
+          if (bestArea === 0) break;
+        }
+      }
+      sx = bestX;
+      sy = bestY;
+      blockers.push({ l: sx - fw / 2, r: sx + fw / 2, t: sy - fh / 2, b: sy + fh / 2 });
       fl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
     });
   }
@@ -1183,10 +1256,6 @@ export class ArchDiagram3D {
     const dt = Math.min(0.08, (now - this.lastTime) / 1000);
     this.lastTime = now;
     this.elapsed += dt;
-
-    if (!this.dragging && this.focusedIdx < 0) {
-      this.targetYaw = this.defaultYaw + Math.sin(this.elapsed * 0.24) * 0.09;
-    }
 
     const ease = Math.min(1, dt * 6.5);
     this.yaw += (this.targetYaw - this.yaw) * ease;
@@ -1293,8 +1362,6 @@ export class ArchDiagram3D {
       this.movedDist += Math.hypot(dx, dy);
       this.lastX = e.clientX;
       this.lastY = e.clientY;
-      this.targetYaw = clamp(this.targetYaw - dx * 0.006, -0.75, 1.55);
-      this.targetPitch = clamp(this.targetPitch + dy * 0.0045, 0.24, 1.15);
       if (this.reducedMotion.matches) {
         this.yaw = this.targetYaw;
         this.pitch = this.targetPitch;

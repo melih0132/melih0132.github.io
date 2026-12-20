@@ -128,7 +128,7 @@
                   </marker>
                 </defs>
                 <g transform="translate(10, 18)" data-arch-node="monorepo" data-arch-techs="symfony,twig,bootstrap,httpclient,jwt" tabindex="0" role="button">
-                  <rect width="206" height="218" rx="2" fill="rgba(10,10,10,0.92)" stroke="var(--line)" stroke-width="1" />
+                  <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
                   <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">CONSUMER APP</text>
                   <text x="16" y="46" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">(front/)</text>
                   <text x="16" y="76" fill="var(--koi-shiro)" font-size="18" font-weight="600">Symfony 7.4 Web</text>
@@ -138,7 +138,7 @@
                   <text x="16" y="174" fill="var(--muted)" font-size="16">API_URL</text>
                 </g>
                 <g transform="translate(388, 18)" data-arch-node="security" data-arch-techs="symfony,jwt,openapi,phpunit,restful-api" tabindex="0" role="button">
-                  <rect width="250" height="218" rx="2" fill="rgba(10,10,10,0.92)" stroke="var(--accent)" stroke-width="1.5" />
+                  <rect width="250" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--accent)" stroke-width="1.5" />
                   <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">REST API (api/)</text>
                   <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">Symfony 7.4 API</text>
                   <text x="16" y="90" fill="var(--muted)" font-size="16">LexikJWT</text>
@@ -147,7 +147,7 @@
                   <text x="16" y="156" fill="var(--muted)" font-size="16">PHPUnit</text>
                 </g>
                 <g transform="translate(810, 18)" data-arch-node="quality" data-arch-techs="mysql,doctrine,phpunit" tabindex="0" role="button">
-                  <rect width="206" height="218" rx="2" fill="rgba(10,10,10,0.92)" stroke="var(--line)" stroke-width="1" />
+                  <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
                   <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">PERSISTENCE</text>
                   <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">MySQL</text>
                   <text x="16" y="82" fill="var(--koi-shiro)" font-size="18" font-weight="600">&amp; Doctrine</text>
@@ -158,14 +158,13 @@
                 </g>
                 <g>
                   <line x1="224" y1="127" x2="380" y2="127" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
-                  <text x="302" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="#0a0a0a" stroke-width="5" paint-order="stroke">HTTP / Bearer JWT</text>
+                  <text x="302" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">HTTP / Bearer JWT</text>
                 </g>
                 <g>
                   <line x1="646" y1="127" x2="802" y2="127" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
-                  <text x="724" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="#0a0a0a" stroke-width="5" paint-order="stroke">Doctrine ORM</text>
+                  <text x="724" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">Doctrine ORM</text>
                 </g>
               </svg>
-              <a class="arch-link btn" href="/assets/diagrams/en/la-guilde-des-seigneurs.svg" target="_blank" rel="noreferrer">View the diagram</a>
               <ul class="arch-legend">
                 <li data-arch-legend="monorepo"><strong>Decoupled Monorepo (<code>front/</code> &amp; <code>api/</code>)</strong> · Two independent Symfony 7.4 applications communicating strictly over REST HTTP.</li>
                 <li data-arch-legend="security"><strong>Security &amp; Access Control</strong> · Stateless JWT authentication (LexikJWTAuthenticationBundle) and fine-grained resource authorization with Symfony Voters.</li>

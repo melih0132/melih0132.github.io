@@ -94,8 +94,7 @@
     },
     {
       "id": "kube",
-      "featured": true,
-      "featuredOrder": 2,
+      "featured": false,
       "order": 8,
       "titles": {
         "fr": "KUBE",
@@ -326,7 +325,8 @@
     },
     {
       "id": "shared-ia",
-      "featured": false,
+      "featured": true,
+      "featuredOrder": 2,
       "order": 16,
       "titles": {
         "fr": "Shared IA",

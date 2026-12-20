@@ -4,8 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f0e6">
   <title>404 | Melih CETINKAYA</title>
   <link rel="icon" href="/assets/img/logo.png" type="image/png">
+  <link rel="stylesheet" href="/assets/css/style.min.css">
   <script>
     (function () {
       var lang = null;
@@ -24,115 +27,132 @@
     })();
   </script>
   <style>
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html,
-    body {
-      height: 100%;
-    }
-
-    body {
-      color-scheme: dark;
+    .not-found {
       min-height: 100svh;
       display: grid;
-      place-items: safe center;
-      background: #000;
-      overflow: hidden;
-      font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
-      padding: 1.5rem;
+      place-items: center;
+      padding: var(--pad);
     }
 
-    .ocean {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      font-family: inherit;
-    }
-
-    .panel {
+    .not-found__panel {
       position: relative;
       z-index: 1;
       display: grid;
-      gap: 0.85rem;
+      gap: 0.7rem;
       justify-items: start;
       max-width: 28rem;
-      text-decoration: none;
-      color: inherit;
-      text-shadow: 0 0 24px rgba(0, 0, 0, 0.85);
     }
 
-    .panel:focus-visible {
-      outline: 1px solid #a9b1c0;
-      outline-offset: 8px;
+    .not-found__code {
+      font-family: var(--font-serif);
+      font-size: clamp(4.2rem, 14vw, 7.5rem);
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      color: var(--ink);
     }
 
-    .code {
-      color: #e8ecf2;
-      font-size: clamp(4.5rem, 18vw, 9rem);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      line-height: 0.95;
-      user-select: none;
-    }
-
-    .copy {
+    .not-found__copy {
       display: none;
     }
 
-    html:not([data-lang]) .copy[lang='en'],
-    html[data-lang='en'] .copy[lang='en'],
-    html[data-lang='fr'] .copy[lang='fr'] {
+    html:not([data-lang]) .not-found__copy[lang='en'],
+    html[data-lang='en'] .not-found__copy[lang='en'],
+    html[data-lang='fr'] .not-found__copy[lang='fr'] {
       display: grid;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
 
-    .copy strong {
-      color: #e8ecf2;
-      font-size: clamp(1rem, 3.2vw, 1.25rem);
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+    .not-found__copy strong {
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
     }
 
-    .copy span {
-      color: #8a93a6;
-      font-size: 0.85rem;
-      letter-spacing: 0.04em;
-      line-height: 1.45;
+    .not-found__copy span {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .not-found__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem 1.2rem;
+      margin-top: 0.35rem;
+    }
+
+    .not-found__links a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line-strong);
+      font-size: 0.88rem;
+    }
+
+    .not-found__links a:hover,
+    .not-found__links a:focus-visible {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
     }
   </style>
 </head>
 <body>
   <canvas class="ocean" data-ocean aria-hidden="true"></canvas>
-  <a class="panel" data-home href="/en/">
-    <span class="code">404</span>
-    <span class="copy" lang="fr">
-      <strong>Page introuvable</strong>
-      <span>Cette page n’existe pas ou a été déplacée. Retour à l’accueil.</span>
-    </span>
-    <span class="copy" lang="en">
-      <strong>Page not found</strong>
-      <span>This page does not exist or has moved. Back to home.</span>
-    </span>
-  </a>
+  <main class="not-found">
+    <div class="not-found__panel">
+      <span class="not-found__code">404</span>
+      <span class="not-found__copy" lang="fr">
+        <strong>Page introuvable</strong>
+        <span>Cette page n’existe pas ou a été déplacée.</span>
+        <span class="not-found__links">
+          <a data-home href="/fr/">Accueil</a>
+          <a data-projects href="/fr/#projects">Projets</a>
+        </span>
+      </span>
+      <span class="not-found__copy" lang="en">
+        <strong>Page not found</strong>
+        <span>This page does not exist or has moved.</span>
+        <span class="not-found__links">
+          <a data-home href="/en/">Home</a>
+          <a data-projects href="/en/#projects">Projects</a>
+        </span>
+      </span>
+    </div>
+  </main>
 
   <script src="/assets/js/ocean.min.js"></script>
   <script>
     (function () {
-      var home = document.querySelector('[data-home]');
-      if (home) {
-        home.setAttribute('href', '/' + (document.documentElement.dataset.lang || 'en') + '/');
-      }
+      var lang = document.documentElement.dataset.lang || 'en';
+      document.querySelectorAll('[data-home]').forEach(function (home) {
+        home.setAttribute('href', '/' + lang + '/');
+      });
+      document.querySelectorAll('[data-projects]').forEach(function (link) {
+        link.setAttribute('href', '/' + lang + '/#projects');
+      });
       var canvas = document.querySelector('[data-ocean]');
       if (canvas && typeof OceanEngine === 'function') {
-        new OceanEngine(canvas);
+        var engine = new OceanEngine(canvas, undefined, { transparent: true, scheme: 'light' });
+        var root = getComputedStyle(document.documentElement);
+        engine.setPalette({
+          scheme: 'light',
+          accents: [
+            root.getPropertyValue('--koi-beni').trim(),
+            root.getPropertyValue('--koi-shiro').trim(),
+            root.getPropertyValue('--koi-kin').trim(),
+            root.getPropertyValue('--koi-orange').trim()
+          ]
+        });
+        var syncQuiet = function () {
+          var panel = document.querySelector('.not-found__panel');
+          if (!panel || typeof engine.setQuietZones !== 'function') return;
+          var rect = panel.getBoundingClientRect();
+          engine.setQuietZones([{ x: rect.left - 16, y: rect.top - 16, w: rect.width + 32, h: rect.height + 32 }]);
+        };
+        syncQuiet();
+        window.addEventListener('resize', syncQuiet);
       }
     })();
   </script>

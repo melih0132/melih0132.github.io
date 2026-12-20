@@ -417,6 +417,8 @@ export class AsciiRenderer {
   private scheme: "dark" | "light" = "dark";
   /** Adaptation: coordinated wake RGB override. */
   private wakeRgb: [number, number, number] | null = null;
+  /** Adaptation: page text zones where koi glyphs are cleared. */
+  private quietZones: { x: number; y: number; w: number; h: number }[] = [];
 
   constructor(private canvas: HTMLCanvasElement, options: RendererOptions = {}) {
     // Adaptation: options with the original defaults (opaque canvas, built-in colours).
@@ -474,6 +476,11 @@ export class AsciiRenderer {
 
   setFontFamily(family: string) {
     if (family) this.fontFamily = family;
+  }
+
+  /** Adaptation: clear glyphs under titles, header and project rows. */
+  setQuietZones(zones: { x: number; y: number; w: number; h: number }[]) {
+    this.quietZones = zones;
   }
 
   /** Adaptation: live palette swap for clock-driven chromatic drift & light/dark scheme. */
@@ -605,6 +612,19 @@ export class AsciiRenderer {
     this.drawLures(world, t);
     this.drawFish();
     this.drawSharks(t);
+    this.clearQuietZones();
+  }
+
+  private clearQuietZones() {
+    if (!this.quietZones.length) return;
+    const { ctx } = this;
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "#000";
+    for (const zone of this.quietZones) {
+      ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+    }
+    ctx.restore();
   }
 
   // ── simulation → field ──────────────────────────────────────────────

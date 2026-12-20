@@ -121,7 +121,7 @@
           <div class="wrap">
             <h2>Aperçu</h2>
             <p>SPA Vue.js pour la cartographie, la réservation et le tunnel de paiement. API ASP.NET Core (C#, MVC) avec JWT, chiffrement des données sensibles et orientation RGPD. Persistance PostgreSQL via EF Core, documentation Swagger et tests unitaires.</p>
-            <p>Version modernisée du clone Uber Laravel, côté performances et UX. Dépôt dédié <code>uber-clone-dotnet-vue</code>.</p>
+            <p>Version modernisée du clone Uber Laravel, côté performances et UX.</p>
           </div>
         </section>
 
@@ -136,7 +136,7 @@
                   </marker>
                 </defs>
                 <g transform="translate(10, 18)" data-arch-node="client" data-arch-techs="vue-js,vite,pinia,leaflet" tabindex="0" role="button">
-                  <rect width="206" height="218" rx="2" fill="rgba(10,10,10,0.92)" stroke="var(--line)" stroke-width="1" />
+                  <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
                   <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">FRONTEND SPA</text>
                   <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">Application</text>
                   <text x="16" y="82" fill="var(--koi-shiro)" font-size="18" font-weight="600">Vue.js</text>
@@ -146,7 +146,7 @@
                   <text x="16" y="180" fill="var(--muted)" font-size="16">Paiement</text>
                 </g>
                 <g transform="translate(388, 18)" data-arch-node="backend" data-arch-techs="net-core,csharp,jwt,mvc,restful-api" tabindex="0" role="button">
-                  <rect width="250" height="218" rx="2" fill="rgba(10,10,10,0.92)" stroke="var(--accent)" stroke-width="1.5" />
+                  <rect width="250" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--accent)" stroke-width="1.5" />
                   <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">BACKEND API</text>
                   <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">ASP.NET Core (C#)</text>
                   <text x="16" y="90" fill="var(--muted)" font-size="16">Architecture MVC</text>
@@ -155,7 +155,7 @@
                   <text x="16" y="156" fill="var(--muted)" font-size="16">Chiffrement RGPD</text>
                 </g>
                 <g transform="translate(810, 18)" data-arch-node="persistence" data-arch-techs="postgresql,entity-framework-core,swagger,mstest" tabindex="0" role="button">
-                  <rect width="206" height="218" rx="2" fill="rgba(10,10,10,0.92)" stroke="var(--line)" stroke-width="1" />
+                  <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
                   <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">DONNÉES &amp; TESTS</text>
                   <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">PostgreSQL</text>
                   <text x="16" y="82" fill="var(--koi-shiro)" font-size="18" font-weight="600">&amp; EF Core</text>
@@ -166,14 +166,13 @@
                 </g>
                 <g>
                   <line x1="224" y1="127" x2="380" y2="127" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
-                  <text x="302" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="#0a0a0a" stroke-width="5" paint-order="stroke">REST / JWT</text>
+                  <text x="302" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">REST / JWT</text>
                 </g>
                 <g>
                   <line x1="646" y1="127" x2="802" y2="127" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
-                  <text x="724" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="#0a0a0a" stroke-width="5" paint-order="stroke">EF Core</text>
+                  <text x="724" y="115" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">EF Core</text>
                 </g>
               </svg>
-              <a class="arch-link btn" href="/assets/diagrams/fr/uber-vuejs-dotnet.svg" target="_blank" rel="noreferrer">Voir le schéma</a>
               <ul class="arch-legend">
                 <li data-arch-legend="client"><strong>Client SPA Vue.js</strong> · Interface réactive gérant la recherche d’itinéraires, le suivi géographique en temps réel et le tunnel de réservation.</li>
                 <li data-arch-legend="backend"><strong>API REST .NET Core</strong> · Contrôleurs MVC découplés, authentification JWT, chiffrement des données sensibles et conformité RGPD.</li>

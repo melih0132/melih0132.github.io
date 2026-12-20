@@ -132,6 +132,13 @@ export class OceanEngine {
     if (this.isStill()) this.drawStill();
   }
 
+  /** Adaptation: keep koi glyphs and steering off titles, header and project rows. */
+  setQuietZones(zones: { x: number; y: number; w: number; h: number }[]) {
+    this.world.quietZones = zones;
+    this.renderer.setQuietZones(zones);
+    if (this.isStill()) this.drawStill();
+  }
+
   /** Adaptation: still frame for battery / performance. */
   setPowerSave(enabled: boolean) {
     this.powerSave = enabled;
@@ -287,7 +294,7 @@ export class OceanEngine {
   private isInteractiveUiTarget(target: EventTarget | null): boolean {
     if (!(target instanceof Element)) return false;
     return !!target.closest(
-      'a, button, input, select, textarea, label, [role="button"], .header, .project-card, .contact-panel, .contact-aside, .cmd-palette, .mini-term, .quick-peek, .spotlight, .arch-diagram'
+      'a, button, input, select, textarea, label, [role="button"], .header, .project-card, .contact-panel, .contact-aside, .cmd-palette, .mini-term, .spotlight, .arch-diagram'
     );
   }
 
@@ -312,7 +319,7 @@ export class OceanEngine {
     p.y = y;
     p.active = active;
 
-    if (this.pointerDownActive && inside && !this.isStill() && !this.paused) {
+    if (this.pointerDownActive && inside && !this.isStill() && !this.paused && e.pointerType !== "touch") {
       const moved = Math.hypot(x - this.holdX, y - this.holdY);
       if (moved > 10) {
         if (this.holdTimer) {
@@ -347,7 +354,6 @@ export class OceanEngine {
   };
 
   private onPointerDown = (e: PointerEvent) => {
-    if (e.pointerType === "touch") return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
     const { x, y, inside } = this.toLocal(e);
     if (!inside || this.isStill() || this.paused) return;
@@ -379,7 +385,6 @@ export class OceanEngine {
   };
 
   private onPointerUp = (e: PointerEvent) => {
-    if (e.pointerType === "touch") return;
     const hadPending = !!this.holdTimer;
     const fired = this.holdFired;
     const dragged = this.isDragging;
@@ -393,7 +398,6 @@ export class OceanEngine {
           this.lastTapAt = 0;
           this.world.scatterFood(x, y, 5);
           navigator.vibrate?.(12);
-          window.dispatchEvent(new CustomEvent("ocean:touch-feed", { detail: { x, y } }));
           return;
         }
         this.lastTapAt = now;
@@ -403,7 +407,6 @@ export class OceanEngine {
       const inspected = this.world.inspectKoiAt(x, y);
       if (inspected) {
         if (e.pointerType === "touch") navigator.vibrate?.(8);
-        window.dispatchEvent(new CustomEvent("ocean:koi-inspect", { detail: inspected }));
       } else {
         this.world.splash(x, y);
       }
