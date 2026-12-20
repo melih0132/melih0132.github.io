@@ -2259,7 +2259,9 @@ body.nav-open {
 }
 
 .project-toc__link {
+  position: relative;
   display: inline-block;
+  padding-block: 0.2rem;
   color: var(--muted);
   text-decoration: none;
   font-size: 0.7rem;
@@ -2267,7 +2269,20 @@ body.nav-open {
   text-transform: uppercase;
   line-height: 1.2;
   white-space: nowrap;
-  transition: color 0.15s ease;
+  transition: color 0.18s ease;
+}
+
+.project-toc__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.08rem;
+  height: 1.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s var(--ease-out-expo);
 }
 
 .project-toc__link:hover,
@@ -2278,6 +2293,10 @@ body.nav-open {
 
 .project-toc__link[aria-current="true"] {
   color: var(--accent);
+}
+
+.project-toc__link[aria-current="true"]::after {
+  transform: scaleX(1);
 }
 
 @media (max-width: 42rem) {
@@ -2440,11 +2459,21 @@ body.nav-open {
 }
 
 .project-block h2 {
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
   margin-bottom: var(--space-m);
+}
+
+.project-block h2::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), transparent);
 }
 
 #projects,
@@ -2635,13 +2664,16 @@ body.nav-open {
 
 .project-gallery figure {
   margin: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
   background: var(--surface-base);
-  transition: border-color 0.25s ease;
+  transition: border-color 0.25s ease, transform 0.3s var(--ease-out-expo), box-shadow 0.3s ease;
 }
 
 .project-gallery figure:hover {
-  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -14px rgba(20, 22, 26, 0.22);
 }
 
 .project-gallery img {
@@ -2651,6 +2683,11 @@ body.nav-open {
   object-fit: contain;
   object-position: center;
   background: var(--surface-base);
+  transition: transform 0.45s var(--ease-out-expo);
+}
+
+.project-gallery figure:hover img {
+  transform: scale(1.015);
 }
 
 .project-gallery__img {
@@ -2990,42 +3027,132 @@ body.spotlight-open {
 .arch-ascii__status {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  padding: 0.65rem clamp(0.95rem, 2.5vw, 1.25rem);
+  gap: 0.75rem 1rem;
+  min-height: 3.1rem;
+  padding: 0.75rem clamp(0.95rem, 2.5vw, 1.25rem);
   border-top: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface-base) 45%, transparent);
-  font-size: 0.74rem;
-  line-height: 1.35;
+  background: color-mix(in srgb, var(--surface-base) 72%, transparent);
+  font-size: 0.75rem;
+  line-height: 1.45;
   color: var(--muted);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.arch-ascii__status.is-inspecting {
+  background: color-mix(in srgb, var(--surface-elevated) 86%, var(--surface-base));
+  border-top-color: color-mix(in srgb, var(--accent) 32%, var(--line));
 }
 
 .arch-ascii__status-text {
   min-width: 0;
-  flex: 1 1 12rem;
-  overflow-wrap: anywhere;
+  flex: 1 1 16rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
-.arch-ascii__status-text strong {
-  color: var(--koi-shiro);
+.arch-ascii__status-hint {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.arch-inspector__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+}
+
+.arch-inspector__eyebrow {
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
   font-weight: 600;
-  background: none;
-  padding: 0;
+}
+
+.arch-inspector__title {
+  color: var(--koi-shiro);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.arch-inspector__specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.4rem;
+}
+
+.arch-inspector__spec {
+  display: inline-block;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--koi-kin) 28%, var(--line));
+  background: color-mix(in srgb, var(--surface-base) 85%, transparent);
+  color: var(--ink);
+  font-size: 0.65rem;
+  letter-spacing: 0.03em;
+}
+
+.arch-inspector__spec.is-accent {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-elevated));
+  color: var(--accent);
+}
+
+.arch-inspector__progress {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  max-width: 18rem;
+}
+
+.arch-inspector__progress-seg {
+  flex: 1 1 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--line) 80%, transparent);
+  transition: background-color 0.25s ease;
+}
+
+.arch-inspector__progress-seg.is-done {
+  background: color-mix(in srgb, var(--accent) 48%, transparent);
+}
+
+.arch-inspector__progress-seg.is-cur {
+  background: var(--accent);
+}
+
+.arch-inspector__desc {
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 52rem;
 }
 
 .arch-ascii__status-cta {
   flex: 0 0 auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: 0.64rem;
-  letter-spacing: 0.12em;
+  align-self: center;
+  padding: 0.36rem 0.72rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 52%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-family: var(--font);
+  font-size: 0.63rem;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--accent);
   cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.arch-ascii__status-cta:hover,
+.arch-ascii__status-cta:focus-visible {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
 }
 
 .arch-ascii__status-cta[hidden] {
@@ -3674,22 +3801,24 @@ html.ocean-feed-mode .ocean {
   background: transparent;
   border: 1px solid var(--line-control);
   color: var(--muted);
-  padding: 0.24rem 0.56rem;
+  padding: 0.28rem 0.62rem;
   font-family: var(--font);
   font-size: 0.62rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .arch-ascii__mode:hover,
 .arch-ascii__mode:focus-visible,
 .arch-ascii__mode.is-active,
 .arch-ascii__reset:hover,
-.arch-ascii__reset:focus-visible {
+.arch-ascii__reset:focus-visible,
+.arch-ascii__reset.is-active {
   color: var(--accent);
   border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-elevated));
 }
 
 .arch-ascii__mode:focus-visible,
@@ -3700,22 +3829,138 @@ html.ocean-feed-mode .ocean {
 
 .arch-ascii__wrap[hidden],
 .arch-3d__stage[hidden],
+.arch-3d__nav[hidden],
+.arch-3d__scenarios[hidden],
 .arch-ascii__3d-actions[hidden] {
   display: none;
+}
+
+.arch-3d__scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  padding: 0.5rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-elevated) 55%, var(--surface-base));
+}
+
+.arch-3d__scenarios-label {
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 0.15rem;
+}
+
+.arch-3d__scenario-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.68rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 44%, var(--line));
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface-elevated));
+  color: var(--koi-shiro);
+  font-family: var(--font);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.arch-3d__scenario-play {
+  font-size: 0.56rem;
+  color: var(--accent);
+  transition: color 0.2s ease;
+}
+
+.arch-3d__scenario-btn:hover,
+.arch-3d__scenario-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated));
+  outline: none;
+}
+
+.arch-3d__scenario-btn.is-playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.arch-3d__scenario-btn.is-playing .arch-3d__scenario-play {
+  color: var(--on-accent);
 }
 
 .arch-3d__stage {
   position: relative;
   width: 100%;
-  height: clamp(22rem, 48vh, 32rem);
+  height: clamp(24rem, 54vh, 35rem);
   overflow: hidden;
-  cursor: default;
+  cursor: grab;
   touch-action: none;
-  background: color-mix(in srgb, var(--surface-base) 56%, transparent);
+  background:
+    radial-gradient(ellipse 68% 64% at 50% 48%, color-mix(in srgb, var(--surface-elevated) 72%, transparent), transparent 78%),
+    color-mix(in srgb, var(--surface-base) 62%, transparent);
 }
 
 .arch-3d__stage.is-dragging {
-  cursor: default;
+  cursor: grabbing;
+}
+
+.arch-3d__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.85rem;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-base) 54%, transparent);
+}
+
+.arch-3d__nav-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.56rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-elevated) 68%, transparent);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.arch-3d__nav-pill::before {
+  content: "";
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--koi-kin) 60%, transparent);
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.arch-3d__nav-pill.is-core::before {
+  background: var(--accent);
+}
+
+.arch-3d__nav-pill:hover,
+.arch-3d__nav-pill:focus-visible,
+.arch-3d__nav-pill.is-active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-elevated));
+  outline: none;
+}
+
+.arch-3d__nav-pill.is-active::before {
+  background: var(--accent);
+  transform: scale(1.25);
 }
 
 .arch-3d__corner {
@@ -3760,16 +4005,19 @@ html.ocean-feed-mode .ocean {
   flex-direction: column;
   align-items: center;
   gap: 0.08rem;
-  background: color-mix(in srgb, var(--surface-base) 94%, transparent);
-  border: 1px solid color-mix(in srgb, var(--koi-kin, #d4a84b) 42%, var(--line));
+  background: color-mix(in srgb, var(--surface-elevated) 92%, var(--surface-base));
+  border: 1px solid color-mix(in srgb, var(--koi-kin, #8a5a12) 40%, var(--line));
+  box-shadow: 0 6px 16px -8px rgba(20, 22, 26, 0.22);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   color: var(--koi-shiro);
   font-family: var(--font);
-  padding: 0.24rem 0.52rem;
+  padding: 0.26rem 0.56rem;
   white-space: nowrap;
   pointer-events: auto;
   cursor: pointer;
   will-change: transform;
-  transition: color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, background-color 0.18s ease;
+  transition: color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .arch-3d__node-eyebrow {

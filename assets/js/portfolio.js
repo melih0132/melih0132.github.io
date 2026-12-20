@@ -106,9 +106,13 @@ const I18N = {
     archBlueprint: {
       hint: 'Hover a node to inspect · click to filter projects',
       hintTouch: 'Tap a node to inspect · tap again to filter',
-      filterCta: 'Filter →',
+      hint3d: 'Drag to orbit · click a module to focus & trace flow · double-click to reset',
+      hint3dTouch: 'Drag to orbit · tap a module to inspect & trace flow',
+      filterCta: 'Filter projects →',
       modeAscii: 'ASCII',
       mode3d: '3D Iso',
+      layers3d: 'Layers',
+      trace3d: 'Trace',
       reset3d: 'Reset'
     },
     projectPager: {
@@ -229,9 +233,13 @@ const I18N = {
     archBlueprint: {
       hint: 'Survolez un nœud pour inspecter · cliquez pour filtrer les projets',
       hintTouch: 'Touchez un nœud pour inspecter · retouchez pour filtrer',
-      filterCta: 'Filtrer →',
+      hint3d: 'Glissez pour pivoter · cliquez un module pour inspecter & tracer · double-clic réinit.',
+      hint3dTouch: 'Glissez pour pivoter · touchez un module pour inspecter & tracer',
+      filterCta: 'Filtrer les projets →',
       modeAscii: 'ASCII',
       mode3d: '3D Iso',
+      layers3d: 'Couches',
+      trace3d: 'Flux',
       reset3d: 'Réinit.'
     },
     projectPager: {
@@ -3661,6 +3669,1067 @@ class ArchDiagram {
     };
   }
 
+  getProjectBlueprint3D(universe, isFr) {
+    const t = (fr, en) => (isFr ? fr : en);
+    const makeNode = (cfg) => ({
+      eyebrow: cfg.eyebrow,
+      title: cfg.title,
+      kind: cfg.kind,
+      pos: cfg.pos,
+      tier: cfg.tier,
+      col: cfg.col ?? 1,
+      isCore: !!cfg.isCore,
+      techs: cfg.techs || [],
+      items: cfg.items || [],
+      desc: cfg.desc || ''
+    });
+
+    if (universe === 'smarthome-lite') {
+      const nodes = [
+        makeNode({
+          eyebrow: t('DASHBOARD WEB', 'WEB DASHBOARD'),
+          title: 'Next.js',
+          kind: 'web-client',
+          pos: [-4.9, 0.36, -2.95],
+          tier: 0,
+          col: 0,
+          techs: ['next', 'react', 'typescript', 'tailwind-css', 'recharts'],
+          items: ['App Router · TS', 'Tailwind · shadcn/ui', 'Recharts Monitoring'],
+          desc: t(
+            'Interface web Next.js pour piloter lumières, prises, scénarios IF-THEN et graphiques de luminosité.',
+            'Next.js web dashboard controlling lights, smart plugs, IF-THEN rules and luminance charts.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('APP MOBILE', 'MOBILE APP'),
+          title: 'Android Kotlin',
+          kind: 'mobile-app',
+          pos: [-5.15, 0.36, 0.35],
+          tier: 0,
+          col: 0,
+          techs: ['kotlin', 'jetpack-compose', 'material-3', 'retrofit'],
+          items: ['Jetpack Compose', 'Material 3', 'Retrofit REST'],
+          desc: t(
+            'Application Android native en Kotlin/Compose synchronisée en temps réel avec l’API FastAPI.',
+            'Native Kotlin & Jetpack Compose Android client talking to the FastAPI backend over Retrofit.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('NOEUD EDGE IOT', 'IOT EDGE NODE'),
+          title: 'Raspberry Pi 4',
+          kind: 'iot-edge',
+          pos: [-3.95, 0.34, 3.25],
+          tier: 1,
+          col: 0,
+          techs: ['raspberry-pi', 'flask', 'z-wave'],
+          items: ['Flask API', 'Z-Wave JS UI', 'MultiSensor 7', 'Smart Plugs'],
+          desc: t(
+            'Passerelle locale Raspberry Pi 4 reliant les capteurs et prises Z-Wave physiques via Flask.',
+            'Local Raspberry Pi 4 edge bridge connecting physical Z-Wave MultiSensors and smart plugs over Flask.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('COEUR BACKEND', 'CORE BACKEND'),
+          title: 'FastAPI Core',
+          kind: 'server-core',
+          pos: [0.0, 0.58, 0.0],
+          tier: 1,
+          col: 1,
+          isCore: true,
+          techs: ['fastapi', 'python', 'jwt', 'pydantic', 'socket-io'],
+          items: ['JWT · bcrypt', 'Pydantic', 'IF-THEN Engine', 'Smart Dimming'],
+          desc: t(
+            'Orchestrateur central FastAPI gérant l’authentification JWT, les règles domotiques et la variation lumineuse intelligente.',
+            'Central FastAPI orchestrator handling JWT auth, Pydantic validation, IF-THEN automation and smart dimming.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('STOCKAGE HYBRIDE', 'HYBRID STORAGE'),
+          title: 'PostgreSQL / Timescale',
+          kind: 'database-hybrid',
+          pos: [4.35, 0.36, -1.95],
+          tier: 2,
+          col: 2,
+          techs: ['postgresql', 'timescaledb', 'sqlalchemy', 'alembic'],
+          items: ['SQLAlchemy · Alembic', 'Relational Data', 'TimescaleDB Series'],
+          desc: t(
+            'Stockage hybride PostgreSQL & TimescaleDB combinant entités relationnelles et séries temporelles capteurs.',
+            'Hybrid PostgreSQL & TimescaleDB store combining relational state with sensor time-series telemetry.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('MACHINE LEARNING', 'MACHINE LEARNING'),
+          title: 'ML Pipelines',
+          kind: 'ai-ml',
+          pos: [4.35, 0.36, 1.95],
+          tier: 2,
+          col: 2,
+          techs: ['python', 'scikit-learn', 'pandas', 'numpy'],
+          items: ['Classification', 'Intensity Regression', 'Habit Clustering'],
+          desc: t(
+            'Pipelines scikit-learn entraînés sur l’historique TimescaleDB pour adapter automatiquement l’éclairage.',
+            'scikit-learn classification, regression and habit-clustering pipelines fed by TimescaleDB telemetry.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('CONTENEURS & QA', 'CONTAINERS & QA'),
+          title: 'Docker & Pytest',
+          kind: 'cicd-devops',
+          pos: [0.65, 0.3, 3.85],
+          tier: 3,
+          col: 1,
+          techs: ['docker', 'docker-compose', 'pytest', 'github'],
+          items: ['Docker Compose', 'Pytest Suites', 'GitHub Workflow'],
+          desc: t(
+            'Déploiement multi-services orchestré par Docker Compose et couverture automatisée des pipelines avec Pytest.',
+            'Multi-service Docker Compose stack paired with Pytest test suites covering API and ML pipelines.'
+          )
+        })
+      ];
+      const edges = [
+        { from: 0, to: 3, label: 'HTTPS / JWT' },
+        { from: 1, to: 3, label: 'Retrofit REST' },
+        { from: 2, to: 3, label: 'HTTP / Z-Wave' },
+        { from: 3, to: 4, label: 'SQLAlchemy' },
+        { from: 4, to: 5, label: t('Séries Temp.', 'Time-Series') },
+        { from: 5, to: 3, label: t('Inférence ML', 'ML Inference') },
+        { from: 6, to: 3, label: 'Compose · Pytest' }
+      ];
+      const scenarios = [
+        {
+          id: 'toggle-light',
+          label: t('Allumer la lampe', 'Turn on light'),
+          steps: [
+            {
+              from: 0,
+              to: 3,
+              label: 'POST /lights/1 {on: true}',
+              detail: t(
+                'L’utilisateur clique sur l’interrupteur dans Next.js ; la requête signée JWT arrive sur FastAPI.',
+                'User toggles the light switch in Next.js; the JWT-signed request hits FastAPI.'
+              )
+            },
+            {
+              from: 3,
+              to: 2,
+              label: 'HTTP -> Flask -> Z-Wave JS UI',
+              detail: t(
+                'FastAPI valide le schéma Pydantic et relaie la commande au serveur Flask du Raspberry Pi 4.',
+                'FastAPI validates the Pydantic payload and forwards the command to the Raspberry Pi 4 Flask bridge.'
+              )
+            },
+            {
+              from: 2,
+              to: 3,
+              label: 'Z-Wave ACK (ON)',
+              detail: t(
+                'Le Raspberry Pi pilote l’ampoule/prise Z-Wave physique et renvoie la confirmation d’état ON.',
+                'Raspberry Pi switches the physical Z-Wave lamp/plug and returns an ON state confirmation.'
+              )
+            },
+            {
+              from: 3,
+              to: 4,
+              label: 'INSERT state + telemetry',
+              detail: t(
+                'FastAPI enregistre le nouvel état et l’horodatage dans PostgreSQL / TimescaleDB.',
+                'FastAPI persists the updated device state and timestamp in PostgreSQL / TimescaleDB.'
+              )
+            },
+            {
+              from: 3,
+              to: 1,
+              label: 'Sync temps réel',
+              detail: t(
+                'L’application Android Kotlin reçoit l’état mis à jour et affiche la lampe allumée.',
+                'The Kotlin Android app receives the updated state and reflects the lamp as ON.'
+              )
+            }
+          ]
+        },
+        {
+          id: 'smart-dimming',
+          label: t('Variation ML auto', 'Auto ML dimming'),
+          steps: [
+            {
+              from: 2,
+              to: 3,
+              label: 'MultiSensor 7 (présence + lux)',
+              detail: t(
+                'Le capteur Z-Wave sur Raspberry Pi détecte une présence et envoie la luminosité ambiante.',
+                'The Z-Wave MultiSensor on Raspberry Pi detects presence and pushes ambient lux readings.'
+              )
+            },
+            {
+              from: 3,
+              to: 4,
+              label: 'TimescaleDB INSERT',
+              detail: t(
+                'FastAPI archive la mesure dans la série temporelle TimescaleDB.',
+                'FastAPI stores the reading into the TimescaleDB time-series table.'
+              )
+            },
+            {
+              from: 4,
+              to: 5,
+              label: t('Historique habitudes', 'Habit history'),
+              detail: t(
+                'Les pipelines scikit-learn lisent l’historique de présence et de luminosité.',
+                'scikit-learn pipelines read historical presence and luminance patterns.'
+              )
+            },
+            {
+              from: 5,
+              to: 3,
+              label: t('Intensité prédite (65%)', 'Predicted intensity (65%)'),
+              detail: t(
+                'Le modèle de régression/clustering renvoie la luminosité optimale (65%) à FastAPI.',
+                'The regression & clustering model returns the optimal dimming level (65%) to FastAPI.'
+              )
+            },
+            {
+              from: 3,
+              to: 2,
+              label: 'SET brightness = 65%',
+              detail: t(
+                'FastAPI commande le Raspberry Pi qui ajuste automatiquement la lampe Z-Wave à 65%.',
+                'FastAPI commands Raspberry Pi to smoothly dim the Z-Wave lamp to 65%.'
+              )
+            }
+          ]
+        }
+      ];
+      return { nodes, edges, scenarios };
+    }
+
+    if (universe === 'heva') {
+      const nodes = [
+        makeNode({
+          eyebrow: t('PORTAIL CLIENT', 'CLIENT PORTAL'),
+          title: 'React & TS SPA',
+          kind: 'web-client',
+          pos: [-4.35, 0.36, -2.05],
+          tier: 0,
+          col: 0,
+          techs: ['react', 'typescript', 'tailwind-css', 'framer'],
+          items: [t('Briefs événements', 'Event briefs'), t('Multilingue', 'Multilingual'), 'Tailwind · Framer'],
+          desc: t(
+            'SPA client multilingue pour créer et soumettre des briefs événementiels avec UX soignée.',
+            'Multilingual React/TypeScript client portal for submitting and tracking event briefs.'
+          )
+        }),
+        makeNode({
+          eyebrow: 'BACK-OFFICE',
+          title: t('Admin 2FA', 'Secure Admin'),
+          kind: 'admin-shield',
+          pos: [-4.35, 0.36, 2.05],
+          tier: 0,
+          col: 0,
+          techs: ['react', 'typescript'],
+          items: ['OTP & 2FA', t('Suivi projets', 'Project tracking'), t('Devis & validation', 'Quotes & review')],
+          desc: t(
+            'Back-office d’administration durci par OTP/2FA pour piloter les briefs, devis et clients.',
+            'Hardened OTP/2FA administration back-office for managing event projects, quotes and clients.'
+          )
+        }),
+        makeNode({
+          eyebrow: 'CLEAN ARCHITECTURE',
+          title: 'FastAPI Backend',
+          kind: 'server-core',
+          pos: [0.0, 0.58, 0.0],
+          tier: 1,
+          col: 1,
+          isCore: true,
+          techs: ['fastapi', 'python', 'openapi', 'swagger'],
+          items: ['Domain / Use Cases', 'Repositories', 'OpenAPI · Swagger'],
+          desc: t(
+            'API FastAPI structurée en Clean Architecture (routeurs, cas d’usage domaine, repositories) documentée en OpenAPI.',
+            'Clean Architecture FastAPI backend strictly separating routers, domain use-cases and repositories.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('PERSISTANCE', 'PERSISTENCE'),
+          title: 'PostgreSQL',
+          kind: 'database',
+          pos: [4.3, 0.36, -2.05],
+          tier: 2,
+          col: 2,
+          techs: ['postgresql', 'sqlalchemy', 'alembic'],
+          items: ['SQLAlchemy ORM', 'Alembic Migrations', 'Relational Model'],
+          desc: t(
+            'Base PostgreSQL gérée via SQLAlchemy et migrations versionnées Alembic.',
+            'PostgreSQL relational persistence managed via SQLAlchemy ORM and Alembic schema migrations.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('SERVICE IA', 'AI SERVICE'),
+          title: 'OpenAI API',
+          kind: 'ai-ml',
+          pos: [4.3, 0.36, 2.05],
+          tier: 2,
+          col: 2,
+          techs: ['openai'],
+          items: [t('Qualification auto', 'Auto qualification'), t('Assistant IA', 'AI assistant'), 'Scoring Briefs'],
+          desc: t(
+            'Intégration OpenAI pour qualifier automatiquement les briefs et animer l’assistant conversationnel.',
+            'OpenAI integration qualifying incoming event briefs and powering the conversational assistant.'
+          )
+        }),
+        makeNode({
+          eyebrow: 'CI/CD & DOCKER',
+          title: 'Docker & Pytest CI',
+          kind: 'cicd-devops',
+          pos: [1.35, 0.3, 3.65],
+          tier: 3,
+          col: 1,
+          techs: ['docker', 'pytest', 'github'],
+          items: ['Docker Builds', 'Pytest Gates', 'GitHub CI/CD'],
+          desc: t(
+            'Pipeline CI/CD automatisé : exécution des tests Pytest, conteneurisation Docker et déploiement continu.',
+            'Automated CI/CD pipeline running Pytest validation, Docker image builds and continuous delivery.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('DÉPLOIEMENT CLOUD', 'CLOUD DEPLOY'),
+          title: 'Netlify Live UI',
+          kind: 'cloud-azure',
+          pos: [-2.65, 0.32, -3.95],
+          tier: 3,
+          col: 0,
+          techs: ['react', 'next', 'github'],
+          items: ['Continuous Deploy', 'Edge CDN', 'heva-events.netlify.app'],
+          desc: t(
+            'Déploiement continu du frontend sur Netlify avec prévisualisations automatiques et distribution CDN.',
+            'Continuous frontend deployment on Netlify delivering the live UI over HTTPS Edge CDN.'
+          )
+        })
+      ];
+      const edges = [
+        { from: 0, to: 2, label: 'REST / JSON' },
+        { from: 1, to: 2, label: 'OTP + 2FA' },
+        { from: 2, to: 3, label: 'SQLAlchemy' },
+        { from: 2, to: 4, label: 'Prompts / Context' },
+        { from: 5, to: 2, label: 'Docker · Pytest' },
+        { from: 5, to: 6, label: t('Déploiement CI/CD', 'CI/CD Deploy') },
+        { from: 6, to: 0, label: 'CDN / HTTPS' }
+      ];
+      const scenarios = [
+        {
+          id: 'qualify-brief',
+          label: t('Qualifier un brief (IA)', 'Qualify brief (AI)'),
+          steps: [
+            {
+              from: 0,
+              to: 2,
+              label: 'POST /briefs (JSON)',
+              detail: t(
+                'Le client soumet un brief événementiel depuis le portail React/TS vers FastAPI.',
+                'Client submits a new event brief from the React/TS portal to the FastAPI backend.'
+              )
+            },
+            {
+              from: 2,
+              to: 4,
+              label: 'Prompt structuré OpenAI',
+              detail: t(
+                'La couche Application Clean Architecture sollicite OpenAI pour scorer et qualifier le besoin.',
+                'Clean Architecture application use-case calls OpenAI to score and qualify the brief.'
+              )
+            },
+            {
+              from: 4,
+              to: 2,
+              label: t('Score & synthèse IA', 'AI score & summary'),
+              detail: t(
+                'OpenAI renvoie la qualification structurée et les recommandations de prestation.',
+                'OpenAI returns the structured qualification score and tailored event recommendations.'
+              )
+            },
+            {
+              from: 2,
+              to: 3,
+              label: 'SQLAlchemy INSERT',
+              detail: t(
+                'FastAPI persiste le brief qualifié et son historique dans PostgreSQL.',
+                'FastAPI persists the qualified brief and metadata into PostgreSQL.'
+              )
+            },
+            {
+              from: 2,
+              to: 1,
+              label: 'Sync Back-Office 2FA',
+              detail: t(
+                'Le dossier qualifié apparaît dans le back-office sécurisé OTP/2FA prêt pour le devis.',
+                'The qualified brief surfaces in the OTP/2FA admin back-office ready for quoting.'
+              )
+            }
+          ]
+        },
+        {
+          id: 'heva-cicd',
+          label: t('Pipeline CI/CD -> Prod', 'CI/CD -> Production'),
+          steps: [
+            {
+              from: 5,
+              to: 2,
+              label: 'Pytest + Docker build',
+              detail: t(
+                'Le pipeline CI/CD exécute la suite Pytest et construit l’image Docker FastAPI.',
+                'CI/CD pipeline runs Pytest quality gates and builds the FastAPI Docker image.'
+              )
+            },
+            {
+              from: 5,
+              to: 6,
+              label: 'Auto Deploy Netlify',
+              detail: t(
+                'Une fois les checks verts, le frontend React est déployé en continu sur Netlify.',
+                'Once checks pass, the React frontend continuously deploys to Netlify.'
+              )
+            },
+            {
+              from: 6,
+              to: 0,
+              label: 'CDN HTTPS Live',
+              detail: t(
+                'La nouvelle version est servie aux utilisateurs via le CDN Netlify.',
+                'The updated portal is served globally over Netlify HTTPS Edge CDN.'
+              )
+            }
+          ]
+        }
+      ];
+      return { nodes, edges, scenarios };
+    }
+
+    if (universe === 'uber-laravel') {
+      const nodes = [
+        makeNode({
+          eyebrow: t('CLIENT WEB', 'WEB CLIENT'),
+          title: 'Blade & Livewire',
+          kind: 'web-client',
+          pos: [-4.35, 0.36, -1.95],
+          tier: 0,
+          col: 0,
+          techs: ['blade', 'livewire', 'bootstrap', 'vite', 'axios'],
+          items: ['Bootstrap · Vite', 'Axios', 'Rides · Uber Eats', t('Filtres temps réel', 'Live filters')],
+          desc: t(
+            'Interface Blade & Livewire réactive couvrant réservations VTC, Uber Eats et filtres d’établissements.',
+            'Reactive Blade/Livewire web UI covering ride bookings, Uber Eats and live establishment filters.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('SERVICES EXTERNES', 'EXTERNAL SERVICES'),
+          title: 'Stripe & Firebase',
+          kind: 'external-gateway',
+          pos: [-4.15, 0.34, 2.25],
+          tier: 1,
+          col: 0,
+          techs: ['stripe', 'firebase'],
+          items: ['Stripe Checkout', 'Secure Webhooks', 'Firebase Push'],
+          desc: t(
+            'Passerelle de paiement sécurisée Stripe (webhooks signés) et notifications temps réel Firebase.',
+            'Stripe Checkout payment flow with signed webhooks paired with Firebase push notifications.'
+          )
+        }),
+        makeNode({
+          eyebrow: 'MVC BACKEND',
+          title: 'Laravel PHP',
+          kind: 'server-core',
+          pos: [0.0, 0.58, 0.0],
+          tier: 1,
+          col: 1,
+          isCore: true,
+          techs: ['php', 'laravel', 'mvc'],
+          items: ['Auth & Roles', 'Eloquent ORM', 'Trips & Ratings', 'GDPR Encryption'],
+          desc: t(
+            'Cœur MVC Laravel gérant passagers, chauffeurs, courses, avis et chiffrement RGPD des données sensibles.',
+            'Laravel MVC core orchestrating passengers, drivers, reservations, ratings and GDPR field encryption.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('CLOUD & DONNÉES', 'CLOUD & DATA'),
+          title: 'PostgreSQL / Azure',
+          kind: 'database',
+          pos: [4.3, 0.36, -1.95],
+          tier: 2,
+          col: 2,
+          techs: ['postgresql', 'sql', 'microsoft-azure'],
+          items: ['PDM / PowerAMC', 'Relational SQL', 'Microsoft Azure'],
+          desc: t(
+            'Base relationnelle PostgreSQL modélisée (MCD/MLD PowerAMC) et hébergée sur Microsoft Azure.',
+            'PostgreSQL relational database modeled with PowerAMC (PDM) and hosted on Microsoft Azure.'
+          )
+        }),
+        makeNode({
+          eyebrow: 'ANALYTICS & BI',
+          title: 'Power BI',
+          kind: 'analytics-bi',
+          pos: [4.3, 0.36, 2.1],
+          tier: 2,
+          col: 2,
+          techs: ['power-bi', 'sql'],
+          items: ['Trip Analytics', 'Perf. Tracking', 'Business KPIs'],
+          desc: t(
+            'Tableaux de bord décisionnels Power BI branchés directement sur PostgreSQL pour le suivi KPI.',
+            'Power BI executive dashboards connected to PostgreSQL for trip analytics and performance KPIs.'
+          )
+        }),
+        makeNode({
+          eyebrow: 'CI/CD & QA',
+          title: 'PHPUnit & Azure CD',
+          kind: 'cicd-devops',
+          pos: [0.0, 0.3, 3.45],
+          tier: 3,
+          col: 1,
+          techs: ['phpunit', 'github', 'microsoft-azure', 'composer'],
+          items: ['PHPUnit Suites', 'Composer Build', 'GitHub -> Azure CD'],
+          desc: t(
+            'Chaîne CI/CD GitHub exécutant les tests unitaires PHPUnit et la livraison continue vers Microsoft Azure.',
+            'GitHub CI/CD pipeline executing PHPUnit suites and automating continuous delivery to Microsoft Azure.'
+          )
+        })
+      ];
+      const edges = [
+        { from: 0, to: 2, label: 'HTTPS / Livewire' },
+        { from: 1, to: 2, label: 'API / Webhooks' },
+        { from: 2, to: 3, label: 'Eloquent / SQL' },
+        { from: 3, to: 4, label: 'BI Connector' },
+        { from: 5, to: 2, label: 'PHPUnit · CD' },
+        { from: 5, to: 3, label: 'Azure Deploy' }
+      ];
+      const scenarios = [
+        {
+          id: 'book-ride',
+          label: t('Réserver & payer une course', 'Book & pay a ride'),
+          steps: [
+            {
+              from: 0,
+              to: 2,
+              label: 'POST /trips (Livewire)',
+              detail: t(
+                'Le passager choisit son trajet dans Blade/Livewire et soumet la réservation à Laravel.',
+                'Passenger selects a route in Blade/Livewire and submits the booking to Laravel.'
+              )
+            },
+            {
+              from: 2,
+              to: 1,
+              label: 'Stripe Checkout + Firebase',
+              detail: t(
+                'Laravel crée la session Stripe Checkout et notifie les chauffeurs via Firebase.',
+                'Laravel initiates a Stripe Checkout session and notifies nearby drivers via Firebase.'
+              )
+            },
+            {
+              from: 1,
+              to: 2,
+              label: 'Webhook payment.succeeded',
+              detail: t(
+                'Stripe confirme cryptographiquement le paiement via webhook signé vers Laravel.',
+                'Stripe cryptographically confirms payment back to Laravel via signed webhook.'
+              )
+            },
+            {
+              from: 2,
+              to: 3,
+              label: 'Eloquent INSERT (RGPD)',
+              detail: t(
+                'Laravel chiffre les champs sensibles (RGPD) et persiste la course sur PostgreSQL Azure.',
+                'Laravel encrypts sensitive GDPR fields and persists the ride into Azure PostgreSQL.'
+              )
+            },
+            {
+              from: 3,
+              to: 4,
+              label: 'BI Connector Refresh',
+              detail: t(
+                'Power BI agrège la course terminée dans les tableaux de bord KPI et revenus.',
+                'Power BI pulls the completed trip into live operational and revenue KPI dashboards.'
+              )
+            }
+          ]
+        },
+        {
+          id: 'laravel-cicd',
+          label: t('CI/CD PHPUnit -> Azure', 'CI/CD PHPUnit -> Azure'),
+          steps: [
+            {
+              from: 5,
+              to: 2,
+              label: 'Composer + PHPUnit',
+              detail: t(
+                'La CI exécute les tests unitaires PHPUnit (auth, rôles, paiements, RGPD).',
+                'CI runs PHPUnit test suites verifying auth, roles, payments and GDPR encryption.'
+              )
+            },
+            {
+              from: 5,
+              to: 3,
+              label: 'Azure Migrations & CD',
+              detail: t(
+                'Déploiement continu vers Microsoft Azure et synchronisation du schéma PostgreSQL.',
+                'Continuous delivery updates the Microsoft Azure deployment and PostgreSQL schema.'
+              )
+            }
+          ]
+        }
+      ];
+      return { nodes, edges, scenarios };
+    }
+
+    if (universe === 'shared-ia') {
+      const nodes = [
+        makeNode({
+          eyebrow: t('SALON COLLABORATIF', 'COLLABORATIVE ROOM'),
+          title: 'React & Vite SPA',
+          kind: 'collab-room',
+          pos: [-4.25, 0.38, 0.0],
+          tier: 0,
+          col: 0,
+          techs: ['react', 'typescript', 'vite', 'zustand', 'tailwind-css', 'shadcn-ui'],
+          items: [t('Jusqu’à 4 membres', 'Up to 4 members'), 'Zustand · Zod', 'shadcn/ui'],
+          desc: t(
+            'Salon temps réel React/Vite jusqu’à 4 participants avec présence, indicateurs de frappe et propositions.',
+            'Real-time React/Vite room for up to 4 participants with presence, typing state and prompt proposals.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('TEMPS RÉEL & CONSENSUS', 'REAL-TIME & CONSENSUS'),
+          title: 'Node.js & Socket.io',
+          kind: 'consensus-hub',
+          pos: [0.0, 0.62, 0.0],
+          tier: 1,
+          col: 1,
+          isCore: true,
+          techs: ['node-js', 'express-js', 'socket-io', 'jwt'],
+          items: ['Express · JWT', t('Validation collective', 'Peer validation'), t('Vote de conflit', 'Conflict vote')],
+          desc: t(
+            'Machine à états serveur arbitrant la validation collective et les votes avant tout appel vers OpenAI.',
+            'Server-side consensus state machine holding OpenAI calls until peers approve or resolve conflicts by vote.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('BASE DE DONNÉES', 'DATABASE'),
+          title: 'PostgreSQL',
+          kind: 'database',
+          pos: [4.2, 0.36, -2.1],
+          tier: 2,
+          col: 2,
+          techs: ['postgresql'],
+          items: [t('Salons & membres', 'Rooms & members'), t('Votes & historique', 'Votes & history')],
+          desc: t(
+            'Stockage PostgreSQL des salons, invitations, votes de consensus et historiques de conversations IA.',
+            'PostgreSQL persistence for rooms, invitations, consensus votes and full AI conversation history.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('MOTEUR IA', 'AI ENGINE'),
+          title: 'OpenAI API',
+          kind: 'ai-ml',
+          pos: [4.2, 0.36, 2.1],
+          tier: 2,
+          col: 2,
+          techs: ['openai'],
+          items: [t('Déclenché par consensus', 'Consensus-triggered'), t('Diffusion temps réel', 'Real-time stream')],
+          desc: t(
+            'Appels OpenAI déclenchés uniquement après consensus du salon, puis diffusés en streaming à tous les membres.',
+            'OpenAI calls triggered strictly on room consensus and streamed live back to every room member.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('CONTRAT & QUALITÉ', 'CONTRACT & QA'),
+          title: 'Swagger & ESLint',
+          kind: 'testing-qa',
+          pos: [0.0, 0.3, -3.3],
+          tier: 3,
+          col: 1,
+          techs: ['swagger', 'zod', 'eslint', 'github'],
+          items: ['Swagger OpenAPI', 'Zod Schemas', 'ESLint Checks'],
+          desc: t(
+            'Documentation interactive Swagger, validation stricte Zod et contrôle qualité ESLint sur le dépôt.',
+            'Interactive Swagger API contract, strict Zod payload schemas and ESLint code-quality checks.'
+          )
+        })
+      ];
+      const edges = [
+        { from: 0, to: 1, label: 'WSS Socket.io' },
+        { from: 1, to: 2, label: 'SQL' },
+        { from: 1, to: 3, label: 'AI Stream' },
+        { from: 4, to: 1, label: 'OpenAPI · Lint' }
+      ];
+      const scenarios = [
+        {
+          id: 'consensus-prompt',
+          label: t('Prompt collectif (Vote 4/4)', 'Collective prompt (4/4 Vote)'),
+          steps: [
+            {
+              from: 0,
+              to: 1,
+              label: "emit('propose_prompt')",
+              detail: t(
+                'Un membre propose un prompt ; les pairs du salon votent en temps réel via Socket.io.',
+                'A room member proposes a prompt; peers validate or vote on proposals live over Socket.io.'
+              )
+            },
+            {
+              from: 1,
+              to: 2,
+              label: 'Save consensus & votes',
+              detail: t(
+                'Une fois le consensus atteint, le serveur archive le vote validé dans PostgreSQL.',
+                'Once room consensus is reached, the server records the approved vote in PostgreSQL.'
+              )
+            },
+            {
+              from: 1,
+              to: 3,
+              label: 'OpenAI Chat Completion',
+              detail: t(
+                'La machine à états débloque l’appel unique vers OpenAI avec le prompt validé.',
+                'The consensus state machine unlocks the single OpenAI API call with the agreed prompt.'
+              )
+            },
+            {
+              from: 3,
+              to: 1,
+              label: 'Token Stream (SSE)',
+              detail: t(
+                'OpenAI renvoie la réponse en streaming progressif vers le serveur Node.js.',
+                'OpenAI streams response tokens back to the Node.js server in real time.'
+              )
+            },
+            {
+              from: 1,
+              to: 0,
+              label: 'Broadcast room (x4)',
+              detail: t(
+                'Socket.io diffuse instantanément la réponse synchronisée aux 4 participants du salon.',
+                'Socket.io broadcasts the synchronized AI stream to all 4 members in the room.'
+              )
+            }
+          ]
+        }
+      ];
+      return { nodes, edges, scenarios };
+    }
+
+    if (universe === 'uber-vuejs-dotnet') {
+      const nodes = [
+        makeNode({
+          eyebrow: 'SPA FRONTEND',
+          title: 'Vue.js App',
+          kind: 'web-client',
+          pos: [-4.3, 0.36, -1.85],
+          tier: 0,
+          col: 0,
+          techs: ['vue-js', 'vite', 'pinia', 'axios', 'bootstrap'],
+          items: ['Vite · Pinia', t('Réservation & compte', 'Booking & account'), 'Axios Client'],
+          desc: t(
+            'Application monopage Vue.js réactive pour la recherche d’itinéraires, réservation et gestion de compte.',
+            'Reactive Vue.js SPA managing trip search, booking flows, filters and passenger/driver accounts.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('CARTES & PAIEMENT', 'MAPS & PAYMENTS'),
+          title: 'Leaflet & Stripe',
+          kind: 'maps-geo',
+          pos: [-4.15, 0.34, 2.15],
+          tier: 0,
+          col: 0,
+          techs: ['leaflet', 'stripe'],
+          items: [t('Géolocalisation live', 'Live geolocation'), t('Itinéraires', 'Route mapping'), 'Stripe Payment'],
+          desc: t(
+            'Cartographie temps réel Leaflet (positions chauffeur/passager) et tunnel de paiement chiffré Stripe.',
+            'Real-time Leaflet geolocation mapping paired with encrypted Stripe payment checkout.'
+          )
+        }),
+        makeNode({
+          eyebrow: 'BACKEND API',
+          title: 'ASP.NET Core (C#)',
+          kind: 'server-core',
+          pos: [0.0, 0.58, 0.0],
+          tier: 1,
+          col: 1,
+          isCore: true,
+          techs: ['net-core', 'aspnet-core', 'csharp', 'jwt', 'mvc', 'restful-api'],
+          items: ['MVC Controllers', 'REST API · JWT', 'GDPR Encryption'],
+          desc: t(
+            'API REST ASP.NET Core découplée avec authentification JWT, chiffrement des champs sensibles et conformité RGPD.',
+            'Decoupled ASP.NET Core REST API with JWT authentication, sensitive-field encryption and GDPR compliance.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('PERSISTANCE', 'PERSISTENCE'),
+          title: 'PostgreSQL & EF Core',
+          kind: 'database',
+          pos: [4.25, 0.36, -1.55],
+          tier: 2,
+          col: 2,
+          techs: ['postgresql', 'entity-framework-core'],
+          items: ['Entity Framework Core', t('Courses & chauffeurs', 'Rides & drivers'), t('Avis & notes', 'Ratings')],
+          desc: t(
+            'Persistance PostgreSQL via Entity Framework Core modélisant courses, utilisateurs, véhicules et évaluations.',
+            'PostgreSQL persistence via Entity Framework Core modeling rides, drivers, vehicles and ratings.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('TESTS & OPENAPI', 'QA & OPENAPI'),
+          title: 'MSTest · Vitest · Swagger',
+          kind: 'testing-qa',
+          pos: [3.95, 0.34, 2.25],
+          tier: 3,
+          col: 2,
+          techs: ['mstest', 'moq', 'vitest', 'swagger', 'postman'],
+          items: ['MSTest & Moq', 'Vitest UI Tests', 'Swagger / Postman'],
+          desc: t(
+            'Suite de tests unitaires backend (MSTest/Moq) et frontend (Vitest) avec documentation OpenAPI Swagger.',
+            'Full-stack test suite (MSTest/Moq backend + Vitest frontend) backed by Swagger/OpenAPI documentation.'
+          )
+        })
+      ];
+      const edges = [
+        { from: 0, to: 1, label: 'Geo & Stripe' },
+        { from: 0, to: 2, label: 'REST / JWT' },
+        { from: 2, to: 3, label: 'EF Core' },
+        { from: 4, to: 2, label: 'MSTest · Swagger' },
+        { from: 4, to: 0, label: 'Vitest' }
+      ];
+      const scenarios = [
+        {
+          id: 'geo-ride',
+          label: t('Trajet géolocalisé & Stripe', 'Geo ride & Stripe'),
+          steps: [
+            {
+              from: 0,
+              to: 1,
+              label: 'Leaflet Route + Stripe',
+              detail: t(
+                'La SPA Vue.js calcule l’itinéraire sur Leaflet et prépare le paiement chiffré Stripe.',
+                'Vue.js SPA computes the route on Leaflet and prepares encrypted Stripe checkout.'
+              )
+            },
+            {
+              from: 1,
+              to: 0,
+              label: 'GPS Coords + Token',
+              detail: t(
+                'Retour de la position live et du jeton de paiement sécurisé vers le store Pinia.',
+                'Live geolocation coordinates and payment token return to the Pinia store.'
+              )
+            },
+            {
+              from: 0,
+              to: 2,
+              label: 'POST /api/rides (JWT)',
+              detail: t(
+                'Appel REST authentifié JWT vers les contrôleurs MVC ASP.NET Core.',
+                'Authenticated JWT REST call hits the ASP.NET Core MVC controllers.'
+              )
+            },
+            {
+              from: 2,
+              to: 3,
+              label: 'EF Core SaveChanges',
+              detail: t(
+                'Entity Framework Core enregistre la course et les données chiffrées RGPD dans PostgreSQL.',
+                'Entity Framework Core persists the ride and GDPR-encrypted fields in PostgreSQL.'
+              )
+            }
+          ]
+        },
+        {
+          id: 'dotnet-qa',
+          label: t('Validation QA & Swagger', 'QA & Swagger check'),
+          steps: [
+            {
+              from: 4,
+              to: 2,
+              label: 'MSTest + Moq + OpenAPI',
+              detail: t(
+                'Exécution des tests unitaires .NET (MSTest/Moq) et génération du contrat Swagger.',
+                'Runs .NET unit tests (MSTest/Moq) and validates the Swagger OpenAPI contract.'
+              )
+            },
+            {
+              from: 4,
+              to: 0,
+              label: 'Vitest SPA Suite',
+              detail: t(
+                'Validation automatisée des composants Vue.js et stores Pinia avec Vitest.',
+                'Automated verification of Vue.js components and Pinia stores with Vitest.'
+              )
+            }
+          ]
+        }
+      ];
+      return { nodes, edges, scenarios };
+    }
+
+    if (universe === 'la-guilde-des-seigneurs') {
+      const nodes = [
+        makeNode({
+          eyebrow: 'CONSUMER APP (front/)',
+          title: 'Symfony 7.4 Web',
+          kind: 'web-client',
+          pos: [-4.25, 0.36, -0.45],
+          tier: 0,
+          col: 0,
+          techs: ['symfony', 'twig', 'bootstrap', 'httpclient', 'jwt'],
+          items: ['Twig · Bootstrap', 'JWT Session', 'HttpClient -> API_URL'],
+          desc: t(
+            'Application web Symfony indépendante consommant exclusivement l’API REST via HttpClient et session JWT.',
+            'Independent Symfony 7.4 web app consuming the REST API exclusively over HttpClient with session JWT.'
+          )
+        }),
+        makeNode({
+          eyebrow: 'REST API (api/)',
+          title: 'Symfony 7.4 API',
+          kind: 'server-core',
+          pos: [0.0, 0.58, -0.45],
+          tier: 1,
+          col: 1,
+          isCore: true,
+          techs: ['symfony', 'jwt', 'restful-api', 'php'],
+          items: ['LexikJWT Auth', 'Security Voters', 'REST CRUD Resources'],
+          desc: t(
+            'API REST Symfony 7.4 stateless sécurisée par LexikJWT et contrôle d’accès granulaire par Security Voters.',
+            'Stateless Symfony 7.4 REST API secured with LexikJWT authentication and resource-level Security Voters.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('PERSISTANCE', 'PERSISTENCE'),
+          title: 'MySQL & Doctrine',
+          kind: 'database',
+          pos: [4.25, 0.36, -0.45],
+          tier: 2,
+          col: 2,
+          techs: ['mysql', 'doctrine'],
+          items: ['Doctrine ORM', t('Héros & bâtiments', 'Heroes & buildings'), 'Migrations & Fixtures'],
+          desc: t(
+            'Persistance MySQL gérée par Doctrine ORM : entités personnages, bâtiments, utilisateurs et migrations.',
+            'MySQL persistence managed by Doctrine ORM covering characters, buildings, users and schema migrations.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('MONOREPO DOCKER', 'DOCKER MONOREPO'),
+          title: 'Docker Compose',
+          kind: 'cicd-devops',
+          pos: [-2.05, 0.32, 2.85],
+          tier: 3,
+          col: 0,
+          techs: ['docker', 'docker-compose', 'github'],
+          items: ['front/ + api/ + MySQL', 'Isolated Networks', 'Reproducible Stack'],
+          desc: t(
+            'Orchestration Docker Compose du monorepo EIP isolant front/, api/ et la base MySQL.',
+            'Docker Compose monorepo orchestration isolating front/, api/ and MySQL containers.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('QUALITÉ & CONTRAT', 'QUALITY & CONTRACT'),
+          title: 'OpenAPI & PHPUnit',
+          kind: 'testing-qa',
+          pos: [2.15, 0.32, 2.85],
+          tier: 3,
+          col: 2,
+          techs: ['openapi', 'phpunit'],
+          items: ['Nelmio OpenAPI', 'PHPUnit (front + api)', 'JSON Fixtures'],
+          desc: t(
+            'Contrat Nelmio OpenAPI/Swagger et suites de tests PHPUnit couvrant les deux applications du monorepo.',
+            'Nelmio OpenAPI/Swagger contract and PHPUnit test suites covering both monorepo applications.'
+          )
+        })
+      ];
+      const edges = [
+        { from: 0, to: 1, label: 'HTTP / Bearer JWT' },
+        { from: 1, to: 2, label: 'Doctrine ORM' },
+        { from: 3, to: 0, label: 'Container front/' },
+        { from: 3, to: 1, label: 'Container api/' },
+        { from: 4, to: 1, label: 'Nelmio · PHPUnit' }
+      ];
+      const scenarios = [
+        {
+          id: 'create-hero',
+          label: t('Créer un héros (JWT)', 'Create hero (JWT)'),
+          steps: [
+            {
+              from: 0,
+              to: 1,
+              label: 'HttpClient POST + Bearer JWT',
+              detail: t(
+                'L’app front/ Symfony envoie la création via HttpClient avec le token JWT en session.',
+                'Symfony front/ app sends the creation payload over HttpClient with the session Bearer JWT.'
+              )
+            },
+            {
+              from: 1,
+              to: 2,
+              label: 'Voter OK -> Doctrine Persist',
+              detail: t(
+                'LexikJWT + Security Voters autorisent l’action ; Doctrine ORM persiste le héros dans MySQL.',
+                'LexikJWT and Security Voters authorize the request; Doctrine ORM persists the hero in MySQL.'
+              )
+            },
+            {
+              from: 2,
+              to: 1,
+              label: 'Entity hydrated (201)',
+              detail: t(
+                'MySQL renvoie l’entité créée, sérialisée en JSON par l’API Symfony.',
+                'MySQL returns the created entity, serialized to JSON by the Symfony API.'
+              )
+            },
+            {
+              from: 1,
+              to: 0,
+              label: 'Render Twig UI',
+              detail: t(
+                'L’application front/ affiche la fiche héros mise à jour dans Bootstrap/Twig.',
+                'The front/ consumer app renders the newly created hero card in Bootstrap/Twig.'
+              )
+            }
+          ]
+        },
+        {
+          id: 'monorepo-up',
+          label: t('Démarrer le monorepo', 'Boot monorepo stack'),
+          steps: [
+            {
+              from: 3,
+              to: 0,
+              label: 'Start front/ container',
+              detail: t(
+                'Docker Compose démarre le conteneur Symfony front/ configuré sur API_URL.',
+                'Docker Compose boots the isolated Symfony front/ container pointed at API_URL.'
+              )
+            },
+            {
+              from: 3,
+              to: 1,
+              label: 'Start api/ + MySQL',
+              detail: t(
+                'Docker Compose lance l’API REST Symfony et son réseau privé vers MySQL.',
+                'Docker Compose starts the Symfony REST API and its private network to MySQL.'
+              )
+            },
+            {
+              from: 4,
+              to: 1,
+              label: 'Nelmio Swagger + PHPUnit',
+              detail: t(
+                'Vérification du contrat OpenAPI Nelmio et exécution des suites PHPUnit.',
+                'Validates the Nelmio OpenAPI contract and runs PHPUnit test suites.'
+              )
+            }
+          ]
+        }
+      ];
+      return { nodes, edges, scenarios };
+    }
+
+    return null;
+  }
+
   bindSection(section, signal) {
     const diagram = section.querySelector('.arch-diagram');
     const svg = section.querySelector('.arch-svg');
@@ -3867,22 +4936,23 @@ class ArchDiagram {
 
     const isFr = currentLocale() === 'fr';
     const universe = document.body.dataset.universe || '';
-    const showcase3d = universe === 'smarthome-lite' || universe === 'shared-ia';
+    const custom3d = this.getProjectBlueprint3D(universe, isFr);
+    const showcase3d = true;
     const toolbar = document.createElement('div');
     toolbar.className = 'arch-ascii__toolbar';
-    toolbar.innerHTML = showcase3d
-      ? `
+    toolbar.innerHTML = `
       <div class="arch-ascii__modes" role="tablist" aria-label="${isFr ? 'Vue d’architecture' : 'Architecture view'}">
-        <button type="button" role="tab" class="arch-ascii__mode is-active" data-arch-mode="ascii" aria-selected="true">${ui.modeAscii || 'ASCII'}</button>
         <button type="button" role="tab" class="arch-ascii__mode" data-arch-mode="3d" aria-selected="false">${ui.mode3d || '3D Iso'}</button>
+        <button type="button" role="tab" class="arch-ascii__mode is-active" data-arch-mode="ascii" aria-selected="true">${ui.modeAscii || 'ASCII'}</button>
       </div>
       <div class="arch-ascii__3d-actions" data-arch-3d-actions hidden>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-explode aria-pressed="false">${ui.layers3d || 'Layers'}</button>
+        <button type="button" class="arch-ascii__reset" data-arch-3d-trace>${ui.trace3d || 'Trace'}</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="in" aria-label="${isFr ? 'Zoom avant' : 'Zoom in'}">+</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-zoom="out" aria-label="${isFr ? 'Zoom arrière' : 'Zoom out'}">−</button>
         <button type="button" class="arch-ascii__reset" data-arch-3d-reset>${ui.reset3d || 'Reset'}</button>
       </div>
-    `
-      : '';
+    `;
 
     const wrap = document.createElement('div');
     wrap.className = 'arch-ascii__wrap';
@@ -3891,18 +4961,129 @@ class ArchDiagram {
     const stage3d = document.createElement('div');
     stage3d.className = 'arch-3d__stage';
     stage3d.hidden = true;
+    const isTouchEnv = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches;
     stage3d.innerHTML = `
       <span class="arch-3d__corner is-tl" aria-hidden="true">┌</span>
       <span class="arch-3d__corner is-tr" aria-hidden="true">┐</span>
       <span class="arch-3d__corner is-bl" aria-hidden="true">└</span>
       <span class="arch-3d__corner is-br" aria-hidden="true">┘</span>
-      <span class="arch-3d__hint" aria-hidden="true">${isFr ? 'Vue isométrique fixe · survoler un bloc' : 'Fixed isometric view · hover a block'}</span>
+      <span class="arch-3d__hint" aria-hidden="true">${isTouchEnv() ? ui.hint3dTouch || 'Drag to orbit · tap a module to inspect & trace' : ui.hint3d || 'Drag to orbit · click a module to focus & trace flow · double-click to reset'}</span>
     `;
+
+    const nav3d = document.createElement('div');
+    nav3d.className = 'arch-3d__nav';
+    nav3d.hidden = true;
+    const nav3dBtns = [];
+    const navSource = custom3d ? custom3d.nodes : allNodes;
+    navSource.forEach((n, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `arch-3d__nav-pill${n === coreNode || n.isCore ? ' is-core' : ''}`;
+      b.textContent = n.title;
+      b.addEventListener(
+        'click',
+        () => {
+          scenarioBtns.forEach((sb) => sb.classList.remove('is-playing'));
+          if (arch3dInstance) arch3dInstance.focusNode(idx);
+          highlight(n);
+        },
+        { signal }
+      );
+      nav3d.appendChild(b);
+      nav3dBtns.push({ btn: b, node: n });
+    });
+
+    const scenarioBar = document.createElement('div');
+    scenarioBar.className = 'arch-3d__scenarios';
+    scenarioBar.hidden = true;
+    const scenarioBtns = [];
+    const scenariosList = custom3d?.scenarios || [];
+    if (scenariosList.length) {
+      const scLabel = document.createElement('span');
+      scLabel.className = 'arch-3d__scenarios-label';
+      scLabel.textContent = isFr ? 'Scénarios :' : 'Live flows:';
+      scenarioBar.appendChild(scLabel);
+
+      scenariosList.forEach((sc) => {
+        const sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'arch-3d__scenario-btn';
+        sb.innerHTML = `<span class="arch-3d__scenario-play" aria-hidden="true">▶</span><span>${sc.label}</span>`;
+        sb.addEventListener(
+          'click',
+          () => {
+            if (!arch3dInstance) return;
+            const wasPlaying = sb.classList.contains('is-playing');
+            scenarioBtns.forEach((b) => b.classList.remove('is-playing'));
+            if (wasPlaying) {
+              arch3dInstance.stopSequence(true);
+              setDefaultStatus();
+              return;
+            }
+            sb.classList.add('is-playing');
+            const total = sc.steps.length;
+            arch3dInstance.playSequence(sc.steps, {
+              onStep: (stepIdx, step) => {
+                const fromNode = navSource[step.from];
+                const toNode = navSource[step.to];
+                status.classList.add('is-inspecting', 'is-playing-seq');
+                nav3dBtns.forEach(({ btn }, i) => {
+                  btn.classList.toggle('is-active', i === step.from || i === step.to);
+                });
+                statusText.innerHTML = '';
+
+                const head = document.createElement('div');
+                head.className = 'arch-inspector__head';
+                const badge = document.createElement('span');
+                badge.className = 'arch-inspector__eyebrow';
+                badge.textContent = `${isFr ? 'ÉTAPE' : 'STEP'} ${stepIdx + 1}/${total}`;
+                const title = document.createElement('strong');
+                title.className = 'arch-inspector__title';
+                title.textContent = `${fromNode?.title || ''} → ${toNode?.title || ''}`;
+                head.append(badge, title);
+
+                if (step.label) {
+                  const proto = document.createElement('span');
+                  proto.className = 'arch-inspector__spec is-accent';
+                  proto.textContent = step.label;
+                  head.appendChild(proto);
+                }
+                statusText.appendChild(head);
+
+                if (step.detail) {
+                  const desc = document.createElement('p');
+                  desc.className = 'arch-inspector__desc';
+                  desc.textContent = step.detail;
+                  statusText.appendChild(desc);
+                }
+
+                const prog = document.createElement('div');
+                prog.className = 'arch-inspector__progress';
+                for (let k = 0; k < total; k++) {
+                  const seg = document.createElement('span');
+                  seg.className = `arch-inspector__progress-seg${k < stepIdx ? ' is-done' : k === stepIdx ? ' is-cur' : ''}`;
+                  prog.appendChild(seg);
+                }
+                statusText.appendChild(prog);
+                statusCta.hidden = true;
+              },
+              onComplete: () => {
+                sb.classList.remove('is-playing');
+                status.classList.remove('is-playing-seq');
+              }
+            });
+          },
+          { signal }
+        );
+        scenarioBar.appendChild(sb);
+        scenarioBtns.push(sb);
+      });
+    }
 
     const status = document.createElement('div');
     status.className = 'arch-ascii__status';
     status.setAttribute('aria-live', 'polite');
-    const statusText = document.createElement('span');
+    const statusText = document.createElement('div');
     statusText.className = 'arch-ascii__status-text';
     const statusCta = document.createElement('button');
     statusCta.type = 'button';
@@ -3910,21 +5091,26 @@ class ArchDiagram {
     statusCta.hidden = true;
     status.append(statusText, statusCta);
 
-    const isTouchEnv = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches;
     let activeTouchNode = null;
     let currentNode = null;
 
     const setDefaultStatus = () => {
       currentNode = null;
-      statusText.textContent = (isTouchEnv() ? ui.hintTouch : ui.hint) || 'Hover a node to inspect · click to filter projects';
+      status.classList.remove('is-inspecting');
+      statusText.innerHTML = '';
+      const hintSpan = document.createElement('span');
+      hintSpan.className = 'arch-ascii__status-hint';
+      hintSpan.textContent = (isTouchEnv() ? ui.hintTouch : ui.hint) || 'Hover a node to inspect · click to filter projects';
+      statusText.appendChild(hintSpan);
       statusText.removeAttribute('title');
       statusCta.textContent = '';
       statusCta.hidden = true;
+      nav3dBtns.forEach(({ btn }) => btn.classList.remove('is-active'));
     };
     setDefaultStatus();
 
     if (!showcase3d) toolbar.hidden = true;
-    box.append(toolbar, wrap, stage3d, status);
+    box.append(toolbar, scenarioBar, wrap, stage3d, nav3d, status);
     diagram.insertBefore(box, diagram.firstChild);
     diagram.classList.add('is-ascii');
 
@@ -3935,8 +5121,15 @@ class ArchDiagram {
       setDefaultStatus();
     };
 
+    const goFilter = (techs) => {
+      if (!techs.length) return;
+      const locale = currentLocale();
+      softNavigateTo(`/${locale}/?tech=${encodeURIComponent(techs.join(','))}#projects`);
+    };
+
     const highlight = (targetNode) => {
       currentNode = targetNode;
+      status.classList.add('is-inspecting');
       nodeEls.forEach(({ btn, node }) => {
         const match = node === targetNode;
         btn.classList.toggle('is-hot', match);
@@ -3947,34 +5140,52 @@ class ArchDiagram {
         el.classList.toggle('is-hot', match);
         el.classList.toggle('is-dim', !match);
       });
+      nav3dBtns.forEach(({ btn, node }) => {
+        btn.classList.toggle('is-active', node === targetNode);
+      });
 
       statusText.innerHTML = '';
-      const strong = document.createElement('strong');
-      const titleLabel = targetNode.eyebrow ? `${targetNode.eyebrow} · ${targetNode.title}` : targetNode.title;
-      strong.textContent = titleLabel;
-      statusText.appendChild(strong);
-      const specs = targetNode.items.length ? targetNode.items.join(' · ') : '';
-      const leg = legendMap.get(targetNode.layer) || '';
-      const detail = specs || leg;
-      if (detail) {
-        statusText.appendChild(document.createTextNode(` - ${detail}`));
-        statusText.title = `${titleLabel} - ${detail}`;
-      } else {
-        statusText.title = titleLabel;
+      const head = document.createElement('div');
+      head.className = 'arch-inspector__head';
+      if (targetNode.eyebrow) {
+        const eye = document.createElement('span');
+        eye.className = 'arch-inspector__eyebrow';
+        eye.textContent = targetNode.eyebrow;
+        head.appendChild(eye);
       }
+      const strong = document.createElement('strong');
+      strong.className = 'arch-inspector__title';
+      strong.textContent = targetNode.title;
+      head.appendChild(strong);
+      statusText.appendChild(head);
+
+      if (targetNode.items.length) {
+        const specsRow = document.createElement('div');
+        specsRow.className = 'arch-inspector__specs';
+        targetNode.items.forEach((item) => {
+          const pill = document.createElement('span');
+          pill.className = 'arch-inspector__spec';
+          pill.textContent = item;
+          specsRow.appendChild(pill);
+        });
+        statusText.appendChild(specsRow);
+      }
+
+      const leg = targetNode.desc || legendMap.get(targetNode.layer) || '';
+      if (leg) {
+        const desc = document.createElement('p');
+        desc.className = 'arch-inspector__desc';
+        desc.textContent = leg;
+        statusText.appendChild(desc);
+      }
+
       if (targetNode.techs.length) {
-        statusCta.textContent = ui.filterCta || 'Filter →';
+        statusCta.textContent = ui.filterCta || 'Filter projects →';
         statusCta.hidden = false;
       } else {
         statusCta.textContent = '';
         statusCta.hidden = true;
       }
-    };
-
-    const goFilter = (techs) => {
-      if (!techs.length) return;
-      const locale = currentLocale();
-      softNavigateTo(`/${locale}/?tech=${encodeURIComponent(techs.join(','))}#projects`);
     };
 
     statusCta.addEventListener(
@@ -3988,6 +5199,8 @@ class ArchDiagram {
     // Lazy-loaded Three.js 3D Isometric Architecture toggle
     const modeBtns = Array.from(toolbar.querySelectorAll('[data-arch-mode]'));
     const actions3d = toolbar.querySelector('[data-arch-3d-actions]');
+    const explodeBtn = toolbar.querySelector('[data-arch-3d-explode]');
+    const traceBtn = toolbar.querySelector('[data-arch-3d-trace]');
     const zoomInBtn = toolbar.querySelector('[data-arch-3d-zoom="in"]');
     const zoomOutBtn = toolbar.querySelector('[data-arch-3d-zoom="out"]');
     const reset3dBtn = toolbar.querySelector('[data-arch-3d-reset]');
@@ -4000,6 +5213,8 @@ class ArchDiagram {
       const is3d = mode === '3d';
       wrap.hidden = is3d;
       stage3d.hidden = !is3d;
+      nav3d.hidden = !is3d;
+      scenarioBar.hidden = !is3d || !scenariosList.length;
       if (actions3d) actions3d.hidden = !is3d;
       modeBtns.forEach((b) => {
         const active = b.getAttribute('data-arch-mode') === mode;
@@ -4015,23 +5230,56 @@ class ArchDiagram {
 
       const nodes3d = [];
       const edges3d = [];
-      const leftIdx = [];
-      leftNodes.forEach((n) => {
-        leftIdx.push(nodes3d.length);
-        nodes3dIndex.set(n, nodes3d.length);
-        nodes3d.push({ title: n.title, eyebrow: n.eyebrow, layer: n.layer, col: 0, ref: n });
-      });
-      const coreIdx = nodes3d.length;
-      nodes3dIndex.set(coreNode, coreIdx);
-      nodes3d.push({ title: coreNode.title, eyebrow: coreNode.eyebrow, layer: coreNode.layer, col: 1, isCore: true, ref: coreNode });
-      const rightIdx = [];
-      rightNodes.forEach((n) => {
-        rightIdx.push(nodes3d.length);
-        nodes3dIndex.set(n, nodes3d.length);
-        nodes3d.push({ title: n.title, eyebrow: n.eyebrow, layer: n.layer, col: 2, ref: n });
-      });
-      leftIdx.forEach((from, i) => edges3d.push({ from, to: coreIdx, label: leftFlows[i] || '' }));
-      rightIdx.forEach((to, i) => edges3d.push({ from: coreIdx, to, label: rightFlows[i] || '' }));
+      if (custom3d) {
+        custom3d.nodes.forEach((n, idx) => {
+          nodes3dIndex.set(n, idx);
+          nodes3d.push({ ...n, ref: n });
+        });
+        custom3d.edges.forEach((e) => edges3d.push({ ...e }));
+      } else {
+        const leftIdx = [];
+        leftNodes.forEach((n) => {
+          leftIdx.push(nodes3d.length);
+          nodes3dIndex.set(n, nodes3d.length);
+          nodes3d.push({
+            title: n.title,
+            eyebrow: n.eyebrow,
+            layer: n.layer,
+            techs: n.techs,
+            items: n.items,
+            col: 0,
+            ref: n
+          });
+        });
+        const coreIdx = nodes3d.length;
+        nodes3dIndex.set(coreNode, coreIdx);
+        nodes3d.push({
+          title: coreNode.title,
+          eyebrow: coreNode.eyebrow,
+          layer: coreNode.layer,
+          techs: coreNode.techs,
+          items: coreNode.items,
+          col: 1,
+          isCore: true,
+          ref: coreNode
+        });
+        const rightIdx = [];
+        rightNodes.forEach((n) => {
+          rightIdx.push(nodes3d.length);
+          nodes3dIndex.set(n, nodes3d.length);
+          nodes3d.push({
+            title: n.title,
+            eyebrow: n.eyebrow,
+            layer: n.layer,
+            techs: n.techs,
+            items: n.items,
+            col: 2,
+            ref: n
+          });
+        });
+        leftIdx.forEach((from, i) => edges3d.push({ from, to: coreIdx, label: leftFlows[i] || '' }));
+        rightIdx.forEach((to, i) => edges3d.push({ from: coreIdx, to, label: rightFlows[i] || '' }));
+      }
 
       try {
         arch3dInstance = new bundle.ArchDiagram3D(stage3d, {
@@ -4064,16 +5312,49 @@ class ArchDiagram {
         { signal }
       );
     });
+    explodeBtn?.addEventListener(
+      'click',
+      () => {
+        if (!arch3dInstance) return;
+        const on = arch3dInstance.toggleExplode();
+        explodeBtn.classList.toggle('is-active', on);
+        explodeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      },
+      { signal }
+    );
+    traceBtn?.addEventListener(
+      'click',
+      () => {
+        if (!arch3dInstance) return;
+        const cur = arch3dInstance.getFocusedIndex();
+        const coreTarget = custom3d ? custom3d.nodes.findIndex((n) => n.isCore) : nodes3dIndex.get(coreNode);
+        arch3dInstance.traceFrom(cur >= 0 ? cur : coreTarget >= 0 ? coreTarget : 0);
+      },
+      { signal }
+    );
     zoomInBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(-1.4), { signal });
     zoomOutBtn?.addEventListener('click', () => arch3dInstance?.zoomBy(1.4), { signal });
     reset3dBtn?.addEventListener(
       'click',
       () => {
         if (!arch3dInstance) return;
+        scenarioBtns.forEach((sb) => sb.classList.remove('is-playing'));
+        status.classList.remove('is-playing-seq');
+        if (arch3dInstance.isExploded()) {
+          arch3dInstance.setExploded(false);
+          explodeBtn?.classList.remove('is-active');
+          explodeBtn?.setAttribute('aria-pressed', 'false');
+        }
         arch3dInstance.resetView();
       },
       { signal }
     );
+
+    // Default to 3D Iso on project pages when motion is not reduced
+    const prefersReduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced) {
+      setArchMode('3d');
+    }
     signal.addEventListener('abort', () => {
       if (arch3dInstance) {
         arch3dInstance.destroy();

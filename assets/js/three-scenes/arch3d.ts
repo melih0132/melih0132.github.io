@@ -3,34 +3,65 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  ConeGeometry,
+  CylinderGeometry,
   DirectionalLight,
   DoubleSide,
   EdgesGeometry,
   Group,
   HemisphereLight,
+  IcosahedronGeometry,
   Line,
   LineBasicMaterial,
   LineSegments,
   Mesh,
   MeshStandardMaterial,
   NormalBlending,
+  OctahedronGeometry,
   OrthographicCamera,
   PlaneGeometry,
   Points,
   Raycaster,
   Scene,
   ShaderMaterial,
+  SphereGeometry,
+  TorusGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
+
+export type Arch3DNodeKind =
+  | "clients-multi"
+  | "mobile-app"
+  | "collab-room"
+  | "web-client"
+  | "admin-shield"
+  | "iot-edge"
+  | "consensus-hub"
+  | "server-core"
+  | "database-hybrid"
+  | "database"
+  | "ai-ml"
+  | "analytics-bi"
+  | "external-gateway"
+  | "cicd-devops"
+  | "testing-qa"
+  | "maps-geo"
+  | "cloud-azure";
 
 export interface Arch3DNode {
   id?: string;
   title: string;
   eyebrow?: string;
   layer?: string;
+  desc?: string;
+  techs?: string[];
+  items?: string[];
   col: number; // 0 = client/input, 1 = core, 2 = data/infra
+  tier?: number; // 0 = top presentation .. N = bottom infra/devops (drives Exploded Layers)
+  pos?: [number, number, number]; // optional bespoke 3D coordinates for unique project topologies
+  kind?: Arch3DNodeKind;
   isCore?: boolean;
   ref?: unknown;
 }
@@ -47,16 +78,56 @@ export interface Arch3DPalette {
   cream?: string;
 }
 
+export interface Arch3DSequenceStep {
+  from: number;
+  to: number;
+  label?: string;
+  detail?: string;
+  duration?: number; // seconds per hop (default 1.35)
+}
+
+export interface Arch3DSequenceCallbacks {
+  onStep?: (stepIndex: number, step: Arch3DSequenceStep) => void;
+  onComplete?: () => void;
+}
+
 export interface Arch3DOptions {
   nodes: Arch3DNode[];
   edges: Arch3DEdge[];
   palette?: Arch3DPalette;
   onHover?: (node: Arch3DNode | null) => void;
   onSelect?: (node: Arch3DNode) => void;
+  onFocusChange?: (idx: number, node: Arch3DNode | null) => void;
 }
+
+type NodeKind = Arch3DNodeKind;
 
 function clamp(v: number, lo: number, hi: number): number {
   return v < lo ? lo : v > hi ? hi : v;
+}
+
+function classifyNode(node: Arch3DNode): NodeKind {
+  if (node.kind) return node.kind;
+  const hay = `${node.eyebrow || ""} ${node.title} ${node.layer || ""} ${(node.techs || []).join(" ")} ${(node.items || []).join(" ")}`.toLowerCase();
+
+  if (/ci\/cd|docker|compose|github actions|devops|deploy|d[eé]ploi/.test(hay)) return "cicd-devops";
+  if (/netlify|azure cloud|cdn|hosting|h[eé]bergement/.test(hay)) return "cloud-azure";
+  if (/leaflet|maps|g[eé]oloc|geo/.test(hay)) return "maps-geo";
+  if (/pytest|phpunit|mstest|vitest|swagger|openapi|qa|test|qualit/.test(hay) && !node.isCore) return "testing-qa";
+  if (/raspberry|z-wave|iot|edge node|capteur|multisensor/.test(hay)) return "iot-edge";
+  if (/power[\s-]?bi|analytics|analytique|business kpi|\bbi\b/.test(hay)) return "analytics-bi";
+  if (/openai|machine learning|\bml\b|scikit|moteur ia|ai engine|ai service|service ia|inference|neural/.test(hay)) return "ai-ml";
+  if (/timescale|time[\s-]?series|s[eé]ries temporelles|hybrid storage|stockage hybride/.test(hay)) return "database-hybrid";
+  if (/postgres|mysql|database|base de donn|persistence|persistance|doctrine|entity[\s-]?framework|\bsql\b/.test(hay) && node.col === 2) return "database";
+  if (/consensus|socket\.?io|real[\s-]?time|temps r[eé]el/.test(hay) && (node.isCore || node.col === 1)) return "consensus-hub";
+  if (node.isCore || node.col === 1) return "server-core";
+  if (/stripe|firebase|webhook|external|externe/.test(hay)) return "external-gateway";
+  if (/back[\s-]?office|admin|otp|2fa/.test(hay)) return "admin-shield";
+  if (/android|kotlin|jetpack|mobile/.test(hay) && !/next|react|web/.test(hay)) return "mobile-app";
+  if (/android|kotlin|jetpack|mobile/.test(hay)) return "clients-multi";
+  if (/collab|room|salon|4 member|4 membre|sync/.test(hay)) return "collab-room";
+  if (node.col === 2) return "database";
+  return "web-client";
 }
 
 const FLOOR_VERT = /* glsl */ `
@@ -76,27 +147,27 @@ const FLOOR_FRAG = /* glsl */ `
 
   void main() {
     vec2 p = (vUv - 0.5) * 2.0;
-    float radial = 1.0 - smoothstep(0.42, 0.98, length(p * vec2(0.86, 1.08)));
+    float radial = 1.0 - smoothstep(0.45, 0.98, length(p * vec2(0.84, 1.08)));
     if (radial < 0.01) discard;
 
     // Fine blueprint cell grid + major architectural divisions
-    vec2 subUv = vUv * vec2(36.0, 22.0);
+    vec2 subUv = vUv * vec2(38.0, 24.0);
     vec2 subD = abs(fract(subUv - 0.5) - 0.5) / max(vec2(0.0001), fwidth(subUv));
     float subGrid = 1.0 - smoothstep(0.0, 1.15, min(subD.x, subD.y));
 
-    vec2 majUv = vUv * vec2(9.0, 5.5);
+    vec2 majUv = vUv * vec2(9.5, 6.0);
     vec2 majD = abs(fract(majUv - 0.5) - 0.5) / max(vec2(0.0001), fwidth(majUv));
     float majGrid = 1.0 - smoothstep(0.0, 1.3, min(majD.x, majD.y));
 
     // Subtle column zone dividers separating Client | Core | Data
-    float zoneL = 1.0 - smoothstep(0.0, 0.0045, abs(p.x + 0.30));
-    float zoneR = 1.0 - smoothstep(0.0, 0.0045, abs(p.x - 0.30));
+    float zoneL = 1.0 - smoothstep(0.0, 0.0042, abs(p.x + 0.30));
+    float zoneR = 1.0 - smoothstep(0.0, 0.0042, abs(p.x - 0.30));
     float zones = max(zoneL, zoneR);
 
     // Expanding koi-pond ripple ring when clicking/focusing a node
     float rippleRing = 0.0;
-    if (uRippleTime >= 0.0 && uRippleTime < 1.6) {
-      vec2 aspectDiff = (vUv - uRippleCenter) * vec2(1.61, 1.0);
+    if (uRippleTime >= 0.0 && uRippleTime < 1.65) {
+      vec2 aspectDiff = (vUv - uRippleCenter) * vec2(1.62, 1.0);
       float dist = length(aspectDiff);
       float waveR = uRippleTime * 0.72;
       float ring1 = exp(-pow((dist - waveR) * 24.0, 2.0));
@@ -106,7 +177,7 @@ const FLOOR_FRAG = /* glsl */ `
     }
 
     vec3 col = mix(uGold, uAccent, clamp(zones * 0.55 + rippleRing * 0.85, 0.0, 1.0));
-    float alpha = (subGrid * 0.14 + majGrid * 0.26 + zones * 0.28 + rippleRing * 0.65) * radial;
+    float alpha = (subGrid * 0.13 + majGrid * 0.25 + zones * 0.26 + rippleRing * 0.68) * radial;
     if (alpha < 0.008) discard;
 
     gl_FragColor = vec4(col, alpha);
@@ -119,7 +190,7 @@ const SHADOW_FRAG = /* glsl */ `
   void main() {
     vec2 p = (vUv - 0.5) * 2.0;
     float d = length(p);
-    float a = (1.0 - smoothstep(0.18, 0.96, d)) * uOpacity;
+    float a = (1.0 - smoothstep(0.16, 0.96, d)) * uOpacity;
     if (a < 0.004) discard;
     gl_FragColor = vec4(0.08, 0.09, 0.11, a);
   }
@@ -135,8 +206,8 @@ const PACKET_VERT = /* glsl */ `
     vHot = aHot;
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mvPos;
-    float baseSize = mix(64.0, 96.0, aHot);
-    gl_PointSize = clamp(baseSize / max(1.0, -mvPos.z), 4.2, 9.5);
+    float baseSize = mix(72.0, 112.0, aHot);
+    gl_PointSize = clamp(baseSize / max(1.0, -mvPos.z), 4.6, 10.5);
   }
 `;
 
@@ -152,11 +223,21 @@ const PACKET_FRAG = /* glsl */ `
     float d = max(p.x, p.y);
     if (d > 0.44) discard;
     vec3 col = mix(uGold, uAccent, vHot);
-    float border = smoothstep(0.32, 0.44, d);
-    col = mix(col, uCream, border * 0.35);
+    float border = smoothstep(0.30, 0.44, d);
+    col = mix(col, uCream, border * 0.4);
     gl_FragColor = vec4(col, vAlpha);
   }
 `;
+
+interface SculptureMats {
+  paper: MeshStandardMaterial;
+  strata: MeshStandardMaterial;
+  darkInk: MeshStandardMaterial;
+  accentGlass: MeshStandardMaterial;
+  cobaltGlass: MeshStandardMaterial;
+  emeraldGlass: MeshStandardMaterial;
+  goldMetal: MeshStandardMaterial;
+}
 
 interface NodeRig {
   group: Group;
@@ -167,7 +248,7 @@ interface NodeRig {
   shadowMesh: Mesh;
   shadowMat: ShaderMaterial;
   pillars: LineSegments;
-  coreSpin?: Mesh;
+  animate?: (elapsed: number, isHot: boolean) => void;
   bw: number;
   bh: number;
   bd: number;
@@ -179,6 +260,7 @@ interface NodeRig {
   tracePulse: number;
   topOffset: number;
   isCore: boolean;
+  kind: NodeKind;
 }
 
 interface TraceWave {
@@ -232,6 +314,7 @@ export class ArchDiagram3D {
   private cAccent: Color;
   private cGold: Color;
   private cCream: Color;
+  private cCobalt = new Color("#3879bd");
   private cDim = new Color("#a8a296");
 
   private hoveredIdx = -1;
@@ -240,22 +323,31 @@ export class ArchDiagram3D {
   private explodeMix = 0;
   private rippleStart = -10;
   private traceWaves: TraceWave[] = [];
+  private activeSeq: {
+    steps: Arch3DSequenceStep[];
+    stepIdx: number;
+    stepStart: number;
+    from: number;
+    to: number;
+    conduitIdx: number;
+    callbacks?: Arch3DSequenceCallbacks;
+  } | null = null;
   private dragging = false;
   private movedDist = 0;
   private lastX = 0;
   private lastY = 0;
   private readonly defaultYaw = Math.PI / 4;
   private readonly defaultPitch = Math.atan(1 / Math.SQRT2);
-  private defaultRadius = 11.4;
+  private defaultRadius = 14;
   private yaw = Math.PI / 4;
   private pitch = Math.atan(1 / Math.SQRT2);
   private targetYaw = Math.PI / 4;
   private targetPitch = Math.atan(1 / Math.SQRT2);
-  private radius = 11.4;
-  private targetRadius = 11.4;
+  private radius = 14;
+  private targetRadius = 14;
   private zoomOffset = 0;
-  private lookTarget = new Vector3(0, 0.52, 0);
-  private targetLook = new Vector3(0, 0.52, 0);
+  private lookTarget = new Vector3(0, 0.56, 0);
+  private targetLook = new Vector3(0, 0.56, 0);
   private externalPaused = false;
 
   private raf = 0;
@@ -270,6 +362,7 @@ export class ArchDiagram3D {
 
   private onHover?: Arch3DOptions["onHover"];
   private onSelect?: Arch3DOptions["onSelect"];
+  private onFocusChange?: Arch3DOptions["onFocusChange"];
   private tmpProj = new Vector3();
 
   constructor(container: HTMLElement, options: Arch3DOptions) {
@@ -277,16 +370,17 @@ export class ArchDiagram3D {
     this.nodes = options.nodes;
     this.onHover = options.onHover;
     this.onSelect = options.onSelect;
+    this.onFocusChange = options.onFocusChange;
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.pageVisible = document.visibilityState !== "hidden";
 
     const pal = options.palette || {};
-    this.cAccent = new Color(pal.accent || "#dc382a");
-    this.cGold = new Color(pal.gold || "#d4a84b");
-    this.cCream = new Color(pal.cream || "#f0ece4");
+    this.cAccent = new Color(pal.accent || "#b82931");
+    this.cGold = new Color(pal.gold || "#8a5a12");
+    this.cCream = new Color(pal.cream || "#14161a");
 
     this.scene = new Scene();
-    this.camera = new OrthographicCamera(-8, 8, 8, -8, 0.1, 80);
+    this.camera = new OrthographicCamera(-8, 8, 8, -8, 0.1, 90);
     this.renderer = new WebGLRenderer({
       antialias: true,
       alpha: true,
@@ -306,17 +400,17 @@ export class ArchDiagram3D {
     this.scene.add(this.root);
 
     // Architectural studio lighting for sculpted Washi paper-craft maquette shading
-    const hemi = new HemisphereLight(0xfffdf8, 0xbab1a2, 1.35);
+    const hemi = new HemisphereLight(0xfffdf8, 0xbab1a2, 1.4);
     this.scene.add(hemi);
-    const keyLight = new DirectionalLight(0xfff8ee, 1.15);
-    keyLight.position.set(6.5, 11.5, 7.5);
+    const keyLight = new DirectionalLight(0xfff8ee, 1.2);
+    keyLight.position.set(7.0, 12.0, 7.5);
     this.scene.add(keyLight);
-    const rimLight = new DirectionalLight(0xd4e4f7, 0.48);
-    rimLight.position.set(-7.5, 5.0, -6.5);
+    const rimLight = new DirectionalLight(0xd4e4f7, 0.55);
+    rimLight.position.set(-7.5, 5.5, -6.5);
     this.scene.add(rimLight);
 
     // 1. Custom GLSL blueprint floor grid with smooth radial fade
-    const floorGeom = new PlaneGeometry(14.5, 9.0, 1, 1);
+    const floorGeom = new PlaneGeometry(16.8, 11.4, 1, 1);
     floorGeom.rotateX(-Math.PI / 2);
     this.floorMat = new ShaderMaterial({
       vertexShader: FLOOR_VERT,
@@ -335,17 +429,29 @@ export class ArchDiagram3D {
     floor.position.y = -0.02;
     this.root.add(floor);
 
-    // 1b. Translucent 3D architectural elevation decks (visible in Exploded 3D Layers mode)
-    const deckLevels = [
-      { y: 2.02, color: new Color("#3879bd") },
-      { y: 0.92, color: this.cAccent.clone() },
-      { y: 0.04, color: this.cGold.clone() },
+    // 1b. Dynamic multi-tier translucent 3D architectural elevation decks (3, 4, or 5 strata per project!)
+    const maxTier = Math.max(
+      2,
+      ...this.nodes.map((n) => (typeof n.tier === "number" ? n.tier : clamp(n.isCore ? 1 : n.col, 0, 2))),
+    );
+    const tierCount = maxTier + 1;
+    const deckColors = [
+      this.cCobalt.clone(),
+      this.cAccent.clone(),
+      this.cGold.clone(),
+      new Color("#2e7d5b"),
+      new Color("#6b5ca5"),
     ];
-    deckLevels.forEach((lvl) => {
-      const dg = new PlaneGeometry(6.8, 4.4);
+    const deckYs: number[] = [];
+    for (let tIdx = 0; tIdx < tierCount; tIdx++) {
+      // Tier 0 at top, Tier maxTier at ground
+      const y = tierCount <= 1 ? 0.04 : 0.04 + ((tierCount - 1 - tIdx) / (tierCount - 1)) * (tierCount >= 4 ? 2.65 : 2.08);
+      deckYs.push(y);
+      const col = deckColors[tIdx % deckColors.length];
+      const dg = new PlaneGeometry(8.6, 5.8);
       dg.rotateX(-Math.PI / 2);
       const dm = new MeshStandardMaterial({
-        color: lvl.color,
+        color: col,
         roughness: 0.4,
         metalness: 0.05,
         transparent: true,
@@ -354,232 +460,188 @@ export class ArchDiagram3D {
         side: DoubleSide,
       });
       const deckMesh = new Mesh(dg, dm);
-      deckMesh.position.y = lvl.y;
+      deckMesh.position.y = y;
       deckMesh.visible = false;
 
-      const fg = new EdgesGeometry(new BoxGeometry(6.8, 0.01, 4.4));
+      const fg = new EdgesGeometry(new BoxGeometry(8.6, 0.01, 5.8));
       const fm = new LineBasicMaterial({
-        color: lvl.color,
+        color: col,
         transparent: true,
         opacity: 0,
       });
       const deckFrame = new LineSegments(fg, fm);
-      deckFrame.position.y = lvl.y;
+      deckFrame.position.y = y;
       deckFrame.visible = false;
 
       this.root.add(deckMesh, deckFrame);
-      this.strataDecks.push({ mesh: deckMesh, frame: deckFrame, baseY: lvl.y });
-    });
+      this.strataDecks.push({ mesh: deckMesh, frame: deckFrame, baseY: y });
+    }
 
-    // 2. Place modules by architectural role, not by a forced 3-column template.
-    const roleOf = (node: Arch3DNode) => {
-      const text = `${node.eyebrow || ""} ${node.title}`.toLowerCase();
-      if (/raspberry|z-wave|iot edge|edge node/.test(text)) return "edge";
-      if (/openai|machine learning|\bml\b|pipeline|scikit/.test(text)) return "service";
-      if (node.isCore || node.col === 1) return "core";
-      if (/postgres|mysql|storage|database|timescale|doctrine/.test(text) || node.col === 2) return "store";
-      return "client";
-    };
-    const roleAnchor: Record<string, Vector3> = {
-      client: new Vector3(-4.15, 0.42, -2.15),
-      edge: new Vector3(-3.85, 0.32, 2.35),
-      core: new Vector3(0, 0.82, 0),
-      store: new Vector3(4.05, 0.4, -2.05),
-      service: new Vector3(4.15, 0.36, 2.25),
-    };
-    const roleCount: Record<string, number> = {};
-    const roleSeen: Record<string, number> = {};
-    this.nodes.forEach((node) => {
-      const role = roleOf(node);
-      roleCount[role] = (roleCount[role] || 0) + 1;
+    // 2. Spatial placement: honors bespoke per-project 3D coordinates when provided,
+    // or falls back to balanced column placement.
+    const colBuckets: number[][] = [[], [], []];
+    this.nodes.forEach((node, idx) => {
+      const c = clamp(node.isCore ? 1 : node.col, 0, 2);
+      colBuckets[c].push(idx);
     });
     this.positions = new Array(this.nodes.length);
-    this.nodes.forEach((node, idx) => {
-      const role = roleOf(node);
-      const seen = roleSeen[role] || 0;
-      roleSeen[role] = seen + 1;
-      const anchor = roleAnchor[role].clone();
-      const count = roleCount[role] || 1;
-      if (count > 1) anchor.z += (seen / (count - 1) - 0.5) * 2.4;
-      this.positions[idx] = anchor;
+    const colX = [-4.05, 0, 4.05];
+    colBuckets.forEach((indices, colIdx) => {
+      const count = indices.length;
+      indices.forEach((nodeIdx, posInCol) => {
+        const node = this.nodes[nodeIdx];
+        if (node.pos) {
+          this.positions[nodeIdx] = new Vector3(node.pos[0], node.pos[1], node.pos[2]);
+        } else {
+          const z = count <= 1 ? 0 : (posInCol / (count - 1) - 0.5) * 4.1;
+          const y = colIdx === 1 ? 0.48 : 0.34;
+          this.positions[nodeIdx] = new Vector3(colX[colIdx], y, z);
+        }
+      });
     });
 
-    // 3. Build sculpted architectural Washi paper-craft 3D modules per layer
-    const washiPaper = new MeshStandardMaterial({
-      color: new Color("#fcf9f3"),
-      roughness: 0.72,
-      metalness: 0.03,
-      polygonOffset: true,
-      polygonOffsetFactor: 1,
-      polygonOffsetUnits: 1,
-    });
-    const washiStrata = new MeshStandardMaterial({
-      color: new Color("#f3ede1"),
-      roughness: 0.68,
-      metalness: 0.04,
-      polygonOffset: true,
-      polygonOffsetFactor: 1,
-      polygonOffsetUnits: 1,
-    });
-    const glassAccent = new MeshStandardMaterial({
-      color: this.cAccent.clone(),
-      roughness: 0.25,
-      metalness: 0.12,
+    // 3. Shared architectural materials (Washi paper-craft + technical blueprint)
+    const mats: SculptureMats = {
+      paper: new MeshStandardMaterial({
+        color: new Color("#fcf9f3"),
+        roughness: 0.7,
+        metalness: 0.03,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
+      }),
+      strata: new MeshStandardMaterial({
+        color: new Color("#f1eadc"),
+        roughness: 0.66,
+        metalness: 0.05,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
+      }),
+      darkInk: new MeshStandardMaterial({
+        color: new Color("#2b2e35"),
+        roughness: 0.52,
+        metalness: 0.18,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
+      }),
+      accentGlass: new MeshStandardMaterial({
+        color: this.cAccent.clone(),
+        roughness: 0.24,
+        metalness: 0.14,
+        transparent: true,
+        opacity: 0.38,
+      }),
+      cobaltGlass: new MeshStandardMaterial({
+        color: this.cCobalt.clone(),
+        roughness: 0.22,
+        metalness: 0.12,
+        transparent: true,
+        opacity: 0.3,
+      }),
+      emeraldGlass: new MeshStandardMaterial({
+        color: new Color("#2e7d5b"),
+        roughness: 0.34,
+        metalness: 0.08,
+        transparent: true,
+        opacity: 0.36,
+      }),
+      goldMetal: new MeshStandardMaterial({
+        color: new Color("#c59a45"),
+        roughness: 0.36,
+        metalness: 0.42,
+      }),
+    };
+
+    const hitMatInvisible = new MeshStandardMaterial({
       transparent: true,
-      opacity: 0.34,
-    });
-    const glassClient = new MeshStandardMaterial({
-      color: new Color("#3879bd"),
-      roughness: 0.22,
-      metalness: 0.1,
-      transparent: true,
-      opacity: 0.22,
+      opacity: 0,
+      depthWrite: false,
     });
 
+    // 4. Build domain-relevant semantic 3D architectural sculptures
     this.nodes.forEach((node, idx) => {
       const isCore = !!node.isCore || node.col === 1;
-      const isData = node.col === 2;
+      const kind = classifyNode(node);
       const pos = this.positions[idx];
 
-      const bw = isCore ? 1.95 : 1.62;
-      const bd = isCore ? 1.42 : 1.08;
-      const bh = isCore ? 1.04 : isData ? 0.72 : 0.46;
+      const bw = isCore ? 1.98 : 1.72;
+      const bd = isCore ? 1.56 : 1.32;
+      const bh = isCore ? 1.35 : 0.96;
 
       // Soft contact drop-shadow on floor beneath each module
-      const shadowGeom = new PlaneGeometry(bw * 1.65, bd * 1.65);
+      const shadowGeom = new PlaneGeometry(bw * 1.72, bd * 1.72);
       shadowGeom.rotateX(-Math.PI / 2);
       const shadowMat = new ShaderMaterial({
         vertexShader: FLOOR_VERT,
         fragmentShader: SHADOW_FRAG,
         transparent: true,
         depthWrite: false,
-        uniforms: { uOpacity: { value: isCore ? 0.22 : 0.16 } },
+        uniforms: { uOpacity: { value: isCore ? 0.24 : 0.17 } },
       });
       const shadowMesh = new Mesh(shadowGeom, shadowMat);
       shadowMesh.position.set(pos.x, -0.01, pos.z);
       this.root.add(shadowMesh);
 
-      // Ground footprint plinth anchored on floor (stays on floor when module lifts on hover!)
-      const footGeom = new EdgesGeometry(new BoxGeometry(bw * 1.08, 0.04, bd * 1.08));
+      // Ground footprint plinth anchored on floor (stays grounded when module lifts on hover!)
+      const footGeom = new EdgesGeometry(new BoxGeometry(bw * 1.08, 0.035, bd * 1.08));
       const footMat = new LineBasicMaterial({
         color: isCore ? this.cAccent.clone() : this.cGold.clone(),
         transparent: true,
-        opacity: isCore ? 0.48 : 0.28,
+        opacity: isCore ? 0.5 : 0.3,
       });
       const footprint = new LineSegments(footGeom, footMat);
       footprint.position.set(pos.x, 0.01, pos.z);
       this.root.add(footprint);
 
-      // 4 hairline corner anchor pillars connecting floor plinth to module
+      // 4 hairline corner anchor pillars connecting floor plinth to module base
       const hw = bw * 0.46;
       const hd = bd * 0.46;
+      const baseDrop = pos.y - 0.14;
       const pillarPts = [
-        new Vector3(pos.x - hw, 0.02, pos.z - hd), new Vector3(pos.x - hw, pos.y - bh * 0.45, pos.z - hd),
-        new Vector3(pos.x + hw, 0.02, pos.z - hd), new Vector3(pos.x + hw, pos.y - bh * 0.45, pos.z - hd),
-        new Vector3(pos.x - hw, 0.02, pos.z + hd), new Vector3(pos.x - hw, pos.y - bh * 0.45, pos.z + hd),
-        new Vector3(pos.x + hw, 0.02, pos.z + hd), new Vector3(pos.x + hw, pos.y - bh * 0.45, pos.z + hd),
+        new Vector3(pos.x - hw, 0.02, pos.z - hd), new Vector3(pos.x - hw, baseDrop, pos.z - hd),
+        new Vector3(pos.x + hw, 0.02, pos.z - hd), new Vector3(pos.x + hw, baseDrop, pos.z - hd),
+        new Vector3(pos.x - hw, 0.02, pos.z + hd), new Vector3(pos.x - hw, baseDrop, pos.z + hd),
+        new Vector3(pos.x + hw, 0.02, pos.z + hd), new Vector3(pos.x + hw, baseDrop, pos.z + hd),
       ];
       const pillars = new LineSegments(
         new BufferGeometry().setFromPoints(pillarPts),
-        new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.24 }),
+        new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.22 }),
       );
       this.root.add(pillars);
 
-      // Movable module group (lifts smoothly on hover)
+      // Movable module group (lifts smoothly on hover / trace)
       const group = new Group();
       group.position.copy(pos);
       this.root.add(group);
 
-      const wires: LineSegments[] = [];
-      const accentWires: LineSegments[] = [];
-      let coreSpin: Mesh | undefined;
-
-      const hitGeom = new BoxGeometry(bw, bh, bd);
-      const hitMesh = new Mesh(hitGeom, isData ? washiStrata : washiPaper);
+      // Invisible bounding hit-box for reliable raycasting across detailed sculptures
+      const hitGeom = new BoxGeometry(bw * 1.06, bh * 1.25, bd * 1.06);
+      const hitMesh = new Mesh(hitGeom, hitMatInvisible);
+      hitMesh.position.y = bh * 0.32;
       hitMesh.userData.index = idx;
-      if (isData) {
-        // Make outer hitMesh invisible for Data so the 3 sculpted strata slabs show cleanly
-        hitMesh.material = new MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
-      }
       group.add(hitMesh);
       this.hitMeshes.push(hitMesh);
 
-      if (isCore) {
-        // Core: sculpted architectural tower + luminous inner accent core + floating accent band
-        const outerWire = new LineSegments(
-          new EdgesGeometry(hitGeom),
-          new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.92 }),
-        );
-        group.add(outerWire);
-        wires.push(outerWire);
+      const built = this.buildSculpture(kind, bw, bh, bd, mats);
+      group.add(built.meshGroup);
 
-        const coreGeom = new BoxGeometry(bw * 0.52, bh * 0.44, bd * 0.52);
-        coreSpin = new Mesh(coreGeom, glassAccent);
-        coreSpin.position.y = bh * 0.5 + 0.24;
-        group.add(coreSpin);
-
-        const innerWire = new LineSegments(
-          new EdgesGeometry(coreGeom),
-          new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.95 }),
-        );
-        coreSpin.add(innerWire);
-        accentWires.push(innerWire);
-
-        const band = new LineSegments(
-          new EdgesGeometry(new BoxGeometry(bw * 1.05, 0.03, bd * 1.05)),
-          new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.72 }),
-        );
-        group.add(band);
-        accentWires.push(band);
-      } else if (isData) {
-        // Data/Infra: 3 distinct sculpted architectural storage strata slabs
-        const plateH = bh * 0.24;
-        const plateGeom = new BoxGeometry(bw, plateH, bd);
-        const offsets = [-bh * 0.34, 0, bh * 0.34];
-        offsets.forEach((oy, si) => {
-          const slab = new Mesh(plateGeom, si === 2 ? washiPaper : washiStrata);
-          slab.position.y = oy;
-          group.add(slab);
-          const wire = new LineSegments(
-            new EdgesGeometry(plateGeom),
-            new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: si === 2 ? 0.88 : 0.62 }),
-          );
-          wire.position.y = oy;
-          group.add(wire);
-          wires.push(wire);
-        });
-      } else {
-        // Client: sculpted plinth + translucent water-glass top viewport slab
-        const mainWire = new LineSegments(
-          new EdgesGeometry(hitGeom),
-          new LineBasicMaterial({ color: this.cGold.clone(), transparent: true, opacity: 0.85 }),
-        );
-        const screenGeom = new BoxGeometry(bw * 0.84, 0.06, bd * 0.78);
-        const screenMesh = new Mesh(screenGeom, glassClient);
-        screenMesh.position.y = bh * 0.5 + 0.04;
-        const bezel = new LineSegments(
-          new EdgesGeometry(screenGeom),
-          new LineBasicMaterial({ color: this.cCream.clone(), transparent: true, opacity: 0.58 }),
-        );
-        bezel.position.y = bh * 0.5 + 0.04;
-        group.add(mainWire, screenMesh, bezel);
-        wires.push(mainWire, bezel);
-      }
-
-      const explodedY = node.col === 0 ? 2.45 : node.col === 1 ? 1.32 : 0.28;
-      const explodedX = (node.col - 1) * 2.25;
-      const explodedPos = new Vector3(explodedX, explodedY, pos.z * 0.85);
+      const tier = typeof node.tier === "number" ? clamp(node.tier, 0, maxTier) : clamp(node.isCore ? 1 : node.col, 0, maxTier);
+      const explodedY = deckYs[tier] + 0.18;
+      const explodedX = pos.x * 0.68;
+      const explodedPos = new Vector3(explodedX, explodedY, pos.z * 0.68);
 
       this.rigs.push({
         group,
         hitMesh,
-        wires,
-        accentWires,
+        wires: built.wires,
+        accentWires: built.accentWires,
         footprint,
         shadowMesh,
         shadowMat,
         pillars,
-        coreSpin,
+        animate: built.animate,
         bw,
         bh,
         bd,
@@ -589,13 +651,15 @@ export class ArchDiagram3D {
         lift: 0,
         targetLift: 0,
         tracePulse: 0,
-        topOffset: isCore ? bh * 0.5 + 0.62 : bh * 0.5 + 0.24,
+        topOffset: built.topOffset + 0.24,
         isCore,
+        kind,
       });
 
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `arch-3d__node-label${isCore ? " is-core" : ""}`;
+      btn.dataset.kind = kind;
       if (node.eyebrow) {
         const eye = document.createElement("span");
         eye.className = "arch-3d__node-eyebrow";
@@ -623,34 +687,27 @@ export class ArchDiagram3D {
       this.nodeLabels.push(btn);
     });
 
-    // 4. Stepped 3D orthogonal conduits + glowing terminal port dots
+    // 5. Stepped 3D orthogonal conduits + glowing terminal port dots (handles X-axis & Z-axis flows)
     options.edges.forEach((edge) => {
       const a = this.positions[edge.from];
       const b = this.positions[edge.to];
       if (!a || !b) return;
-      const dir = b.x > a.x ? 1 : -1;
-      const aOff = this.rigs[edge.from].isCore ? 1.0 : 0.84;
-      const bOff = this.rigs[edge.to].isCore ? 1.0 : 0.84;
-      const midX = (a.x + b.x) * 0.5;
-      const p0 = new Vector3(a.x + dir * aOff, a.y, a.z);
-      const p1 = new Vector3(midX, a.y, a.z);
-      const p2 = new Vector3(midX, b.y, b.z);
-      const p3 = new Vector3(b.x - dir * bOff, b.y, b.z);
-      const pts = [p0, p1, p2, p3];
+      const pts = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
+      this.computeConduitPoints(edge.from, edge.to, a, b, 0, pts);
 
       const mat = new LineBasicMaterial({
         color: this.cGold.clone(),
         transparent: true,
-        opacity: 0.45,
+        opacity: 0.5,
       });
       const line = new Line(new BufferGeometry().setFromPoints(pts), mat);
       this.root.add(line);
 
       // Port dots at entry/exit of each conduit
       const portGeom = new BufferGeometry();
-      portGeom.setAttribute("position", new BufferAttribute(new Float32Array([p0.x, p0.y, p0.z, p3.x, p3.y, p3.z]), 3));
-      portGeom.setAttribute("aAlpha", new BufferAttribute(new Float32Array([0.85, 0.85]), 1));
-      portGeom.setAttribute("aHot", new BufferAttribute(new Float32Array([0.4, 0.4]), 1));
+      portGeom.setAttribute("position", new BufferAttribute(new Float32Array([pts[0].x, pts[0].y, pts[0].z, pts[3].x, pts[3].y, pts[3].z]), 3));
+      portGeom.setAttribute("aAlpha", new BufferAttribute(new Float32Array([0.9, 0.9]), 1));
+      portGeom.setAttribute("aHot", new BufferAttribute(new Float32Array([0.45, 0.45]), 1));
       const ports = new Points(
         portGeom,
         new ShaderMaterial({
@@ -668,7 +725,11 @@ export class ArchDiagram3D {
       );
       this.root.add(ports);
 
-      const mid = new Vector3(midX, (a.y + b.y) * 0.5 + 0.16, (a.z + b.z) * 0.5);
+      const mid = new Vector3(
+        (pts[1].x + pts[2].x) * 0.5,
+        (pts[1].y + pts[2].y) * 0.5 + 0.16,
+        (pts[1].z + pts[2].z) * 0.5,
+      );
       this.conduits.push({ from: edge.from, to: edge.to, points: pts, line, ports, label: edge.label, mid });
 
       const fl = document.createElement("span");
@@ -679,7 +740,7 @@ export class ArchDiagram3D {
       this.flowLabels.push(fl);
     });
 
-    // 5. Multi-packet animated ASCII square data streams
+    // 6. Multi-packet animated ASCII square data streams
     this.packetCount = Math.max(1, this.conduits.length * PACKETS_PER_CONDUIT);
     this.packetPositions = new Float32Array(this.packetCount * 3);
     this.packetAlphas = new Float32Array(this.packetCount);
@@ -725,21 +786,769 @@ export class ArchDiagram3D {
     this.schedule();
   }
 
+  /**
+   * Builds a recognizable, domain-specific Washi paper-craft 3D architectural illustration
+   * for each node kind instead of generic boxes.
+   */
+  private buildSculpture(
+    kind: NodeKind,
+    bw: number,
+    bh: number,
+    bd: number,
+    mats: SculptureMats,
+  ): {
+    meshGroup: Group;
+    wires: LineSegments[];
+    accentWires: LineSegments[];
+    topOffset: number;
+    animate?: (elapsed: number, isHot: boolean) => void;
+  } {
+    const g = new Group();
+    const wires: LineSegments[] = [];
+    const accentWires: LineSegments[] = [];
+
+    const addPart = (
+      geom: BufferGeometry,
+      mat: MeshStandardMaterial,
+      pos: [number, number, number],
+      opts?: { wire?: "gold" | "accent" | "none"; rot?: [number, number, number]; opacity?: number; target?: Group },
+    ) => {
+      const target = opts?.target || g;
+      const mesh = new Mesh(geom, mat);
+      mesh.position.set(pos[0], pos[1], pos[2]);
+      if (opts?.rot) mesh.rotation.set(opts.rot[0], opts.rot[1], opts.rot[2]);
+      target.add(mesh);
+
+      const wMode = opts?.wire ?? "gold";
+      if (wMode !== "none") {
+        const w = new LineSegments(
+          new EdgesGeometry(geom),
+          new LineBasicMaterial({
+            color: wMode === "accent" ? this.cAccent.clone() : this.cGold.clone(),
+            transparent: true,
+            opacity: opts?.opacity ?? (wMode === "accent" ? 0.92 : 0.78),
+          }),
+        );
+        w.position.copy(mesh.position);
+        w.rotation.copy(mesh.rotation);
+        target.add(w);
+        if (wMode === "accent") accentWires.push(w);
+        else wires.push(w);
+      }
+      return mesh;
+    };
+
+    // Shared thin architectural plinth base (anchors every sculpture cleanly)
+    const baseH = 0.12;
+    addPart(new BoxGeometry(bw, baseH, bd), mats.strata, [0, -0.06, 0], { wire: "gold", opacity: 0.72 });
+
+    // --- 1. CLIENTS MULTI (Desktop Web Dashboard + Android Smartphone) ---
+    if (kind === "clients-multi") {
+      // Desktop monitor stand + angled wide screen
+      addPart(new BoxGeometry(0.38, 0.05, 0.34), mats.paper, [-0.26, 0.03, -0.06]);
+      addPart(new BoxGeometry(0.1, 0.24, 0.08), mats.strata, [-0.26, 0.16, -0.1]);
+
+      const monitor = new Group();
+      monitor.position.set(-0.26, 0.62, -0.04);
+      monitor.rotation.x = -0.1;
+      g.add(monitor);
+      addPart(new BoxGeometry(1.06, 0.68, 0.07), mats.paper, [0, 0, 0], { target: monitor });
+      addPart(new BoxGeometry(0.96, 0.56, 0.025), mats.cobaltGlass, [0, -0.01, 0.04], { wire: "accent", opacity: 0.72, target: monitor });
+      // Miniature dashboard UI cards etched on the glass viewport
+      addPart(new BoxGeometry(0.24, 0.42, 0.02), mats.paper, [-0.31, -0.03, 0.055], { wire: "gold", opacity: 0.55, target: monitor });
+      addPart(new BoxGeometry(0.54, 0.18, 0.02), mats.paper, [0.14, 0.09, 0.055], { wire: "gold", opacity: 0.55, target: monitor });
+      addPart(new BoxGeometry(0.25, 0.18, 0.02), mats.accentGlass, [0.0, -0.14, 0.055], { wire: "accent", opacity: 0.65, target: monitor });
+      addPart(new BoxGeometry(0.25, 0.18, 0.02), mats.paper, [0.29, -0.14, 0.055], { wire: "gold", opacity: 0.55, target: monitor });
+
+      // Standing Android smartphone beside monitor
+      const phone = new Group();
+      phone.position.set(0.56, 0.38, 0.22);
+      phone.rotation.y = -0.28;
+      phone.rotation.x = -0.12;
+      g.add(phone);
+      addPart(new BoxGeometry(0.36, 0.66, 0.06), mats.paper, [0, 0, 0], { target: phone });
+      addPart(new BoxGeometry(0.3, 0.54, 0.02), mats.cobaltGlass, [0, 0.01, 0.035], { wire: "accent", opacity: 0.78, target: phone });
+      // Toggle pill on mobile UI
+      const toggleDot = addPart(new BoxGeometry(0.16, 0.06, 0.02), mats.accentGlass, [0, 0.12, 0.048], { wire: "none", target: phone });
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.24,
+        animate: (elapsed) => {
+          phone.position.y = 0.38 + Math.sin(elapsed * 2.1) * 0.022;
+          toggleDot.position.x = Math.sin(elapsed * 1.8) * 0.03;
+        },
+      };
+    }
+
+    // --- 2. COLLABORATIVE ROOM (Browser Viewport + 4 Synced Participant Avatars) ---
+    if (kind === "collab-room") {
+      // Main collaborative room screen
+      const screen = new Group();
+      screen.position.set(0, 0.56, -0.18);
+      screen.rotation.x = -0.08;
+      g.add(screen);
+      addPart(new BoxGeometry(1.36, 0.78, 0.08), mats.paper, [0, 0, 0], { target: screen });
+      addPart(new BoxGeometry(1.26, 0.58, 0.025), mats.cobaltGlass, [0, -0.05, 0.045], { wire: "gold", opacity: 0.65, target: screen });
+      // Chat / consensus prompt bars on screen
+      addPart(new BoxGeometry(0.76, 0.1, 0.02), mats.paper, [-0.16, 0.1, 0.06], { wire: "none", target: screen });
+      addPart(new BoxGeometry(0.62, 0.1, 0.02), mats.accentGlass, [0.18, -0.06, 0.06], { wire: "accent", opacity: 0.8, target: screen });
+      addPart(new BoxGeometry(0.84, 0.08, 0.02), mats.paper, [-0.08, -0.22, 0.06], { wire: "none", target: screen });
+
+      // 4 miniature participant tokens arranged in a collaborative arc in front of the screen
+      const avatars: Group[] = [];
+      for (let i = 0; i < 4; i++) {
+        const t = (i / 3 - 0.5) * 1.15;
+        const av = new Group();
+        av.position.set(t, 0.22, 0.36 + (1 - Math.abs(i - 1.5) * 0.22) * 0.14);
+        g.add(av);
+        addPart(new CylinderGeometry(0.085, 0.105, 0.14, 12), mats.paper, [0, 0, 0], { wire: "gold", opacity: 0.7, target: av });
+        addPart(new SphereGeometry(0.068, 12, 10), i === 1 ? mats.accentGlass : mats.cobaltGlass, [0, 0.14, 0], { wire: "none", target: av });
+        avatars.push(av);
+      }
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.24,
+        animate: (elapsed) => {
+          avatars.forEach((av, i) => {
+            av.position.y = 0.22 + Math.sin(elapsed * 2.4 + i * 1.1) * 0.032;
+          });
+        },
+      };
+    }
+
+    // --- 3. WEB CLIENT / SPA (Browser Window with Chrome Dots & Layout Grid) ---
+    if (kind === "web-client") {
+      // Base stand
+      addPart(new BoxGeometry(0.48, 0.05, 0.38), mats.paper, [0, 0.03, 0]);
+      addPart(new BoxGeometry(0.14, 0.2, 0.1), mats.strata, [0, 0.14, -0.06]);
+
+      const win = new Group();
+      win.position.set(0, 0.58, 0.02);
+      win.rotation.x = -0.1;
+      g.add(win);
+      addPart(new BoxGeometry(1.38, 0.82, 0.08), mats.paper, [0, 0, 0], { target: win });
+      // Top browser chrome strip
+      addPart(new BoxGeometry(1.3, 0.1, 0.025), mats.strata, [0, 0.32, 0.045], { wire: "gold", opacity: 0.65, target: win });
+      for (let d = 0; d < 3; d++) {
+        addPart(new SphereGeometry(0.022, 8, 8), d === 0 ? mats.accentGlass : mats.goldMetal, [-0.54 + d * 0.08, 0.32, 0.065], { wire: "none", target: win });
+      }
+      // Viewport glass + UI columns
+      addPart(new BoxGeometry(1.26, 0.58, 0.025), mats.cobaltGlass, [0, -0.06, 0.045], { wire: "accent", opacity: 0.68, target: win });
+      addPart(new BoxGeometry(0.32, 0.44, 0.02), mats.paper, [-0.41, -0.07, 0.062], { wire: "gold", opacity: 0.5, target: win });
+      addPart(new BoxGeometry(0.76, 0.2, 0.02), mats.paper, [0.18, 0.05, 0.062], { wire: "gold", opacity: 0.5, target: win });
+      const pulseBar = addPart(new BoxGeometry(0.76, 0.14, 0.02), mats.accentGlass, [0.18, -0.18, 0.062], { wire: "accent", opacity: 0.72, target: win });
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.24,
+        animate: (elapsed) => {
+          pulseBar.scale.x = 0.88 + Math.sin(elapsed * 2.0) * 0.1;
+        },
+      };
+    }
+
+    // --- 4. ADMIN SHIELD (Back-Office Console + Security Shield + Rotating 2FA Ring) ---
+    if (kind === "admin-shield") {
+      // Back-office stepped terminal console
+      addPart(new BoxGeometry(1.18, 0.34, 0.84), mats.paper, [0, 0.18, -0.08]);
+      addPart(new BoxGeometry(1.06, 0.06, 0.68), mats.strata, [0, 0.38, -0.06]);
+
+      // Upright hexagonal security shield emblem
+      const shield = new Group();
+      shield.position.set(0, 0.76, 0.12);
+      g.add(shield);
+      addPart(new CylinderGeometry(0.36, 0.24, 0.1, 6), mats.paper, [0, 0, 0], { rot: [Math.PI / 2, 0, 0], wire: "accent", opacity: 0.92, target: shield });
+      addPart(new CylinderGeometry(0.22, 0.15, 0.12, 6), mats.accentGlass, [0, 0, 0.01], { rot: [Math.PI / 2, 0, 0], wire: "gold", opacity: 0.72, target: shield });
+
+      // Rotating 2FA / OTP verification halo
+      const haloGeom = new TorusGeometry(0.48, 0.022, 8, 28);
+      const halo = new Mesh(haloGeom, mats.goldMetal);
+      halo.position.set(0, 0.76, 0.12);
+      g.add(halo);
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.38,
+        animate: (elapsed) => {
+          halo.rotation.z = elapsed * 0.85;
+          halo.rotation.x = Math.sin(elapsed * 1.1) * 0.28;
+          shield.position.y = 0.76 + Math.sin(elapsed * 1.9) * 0.03;
+        },
+      };
+    }
+
+    // --- 5. IOT EDGE NODE (Raspberry Pi PCB + GPIO Pins + USB/Eth Ports + Z-Wave Radio Rings) ---
+    if (kind === "iot-edge") {
+      // PCB circuit board
+      addPart(new BoxGeometry(1.48, 0.08, 1.02), mats.emeraldGlass, [0, 0.06, 0], { wire: "gold", opacity: 0.88 });
+      // Central SoC CPU + metallic heatsink fins
+      addPart(new BoxGeometry(0.34, 0.14, 0.34), mats.darkInk, [-0.06, 0.17, 0.02], { wire: "gold", opacity: 0.75 });
+      for (let f = -1; f <= 1; f++) {
+        addPart(new BoxGeometry(0.32, 0.06, 0.04), mats.goldMetal, [-0.06, 0.27, 0.02 + f * 0.1], { wire: "none" });
+      }
+      // Dual-row GPIO header pins along back edge
+      for (let p = 0; p < 8; p++) {
+        const px = -0.52 + p * 0.12;
+        addPart(new CylinderGeometry(0.014, 0.014, 0.15, 6), mats.goldMetal, [px, 0.16, -0.38], { wire: "none" });
+        addPart(new CylinderGeometry(0.014, 0.014, 0.15, 6), mats.goldMetal, [px, 0.16, -0.3], { wire: "none" });
+      }
+      // USB & Ethernet port blocks on right/front edge
+      addPart(new BoxGeometry(0.24, 0.2, 0.22), mats.paper, [0.58, 0.19, -0.22]);
+      addPart(new BoxGeometry(0.22, 0.18, 0.18), mats.paper, [0.58, 0.18, 0.08]);
+      addPart(new BoxGeometry(0.22, 0.18, 0.18), mats.paper, [0.58, 0.18, 0.32]);
+
+      // Z-Wave antenna mast + expanding concentric radio signal rings
+      addPart(new CylinderGeometry(0.028, 0.04, 0.72, 10), mats.darkInk, [-0.52, 0.44, 0.26], { wire: "none" });
+      addPart(new SphereGeometry(0.06, 10, 10), mats.accentGlass, [-0.52, 0.82, 0.26], { wire: "accent", opacity: 0.95 });
+
+      const rings: Array<{ mesh: Mesh; mat: MeshStandardMaterial; phase: number }> = [];
+      for (let r = 0; r < 3; r++) {
+        const rMat = new MeshStandardMaterial({
+          color: this.cAccent.clone(),
+          roughness: 0.3,
+          transparent: true,
+          opacity: 0.7,
+        });
+        const ring = new Mesh(new TorusGeometry(0.26, 0.014, 8, 24), rMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(-0.52, 0.82, 0.26);
+        g.add(ring);
+        rings.push({ mesh: ring, mat: rMat, phase: r / 3 });
+      }
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.28,
+        animate: (elapsed) => {
+          rings.forEach(({ mesh, mat, phase }) => {
+            const u = (elapsed * 0.55 + phase) % 1;
+            const sc = 0.35 + u * 2.1;
+            mesh.scale.set(sc, sc, 1);
+            mesh.position.y = 0.78 + u * 0.26;
+            mat.opacity = Math.sin(u * Math.PI) * 0.78;
+          });
+        },
+      };
+    }
+
+    // --- 6. CONSENSUS HUB (Real-Time Socket.io + 4 Vote Gates + Rotating Consensus Crystal) ---
+    if (kind === "consensus-hub") {
+      // Octagonal tiered hub base
+      addPart(new CylinderGeometry(0.76, 0.86, 0.26, 8), mats.paper, [0, 0.14, 0], { wire: "gold", opacity: 0.85 });
+      addPart(new CylinderGeometry(0.56, 0.64, 0.24, 8), mats.strata, [0, 0.39, 0], { wire: "gold", opacity: 0.78 });
+
+      // 4 directional vote/sync gates positioned around the hub
+      const gateAngles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
+      const gates: Mesh[] = [];
+      gateAngles.forEach((ang) => {
+        const gx = Math.cos(ang) * 0.74;
+        const gz = Math.sin(ang) * 0.74;
+        const gate = addPart(new BoxGeometry(0.16, 0.32, 0.16), mats.cobaltGlass, [gx, 0.36, gz], { wire: "accent", opacity: 0.8 });
+        gates.push(gate);
+      });
+
+      // Levitating rotating octahedral consensus crystal
+      const crystalGeom = new OctahedronGeometry(0.32, 0);
+      const crystal = new Mesh(crystalGeom, mats.accentGlass);
+      crystal.position.y = 0.96;
+      g.add(crystal);
+      const crystalWire = new LineSegments(
+        new EdgesGeometry(crystalGeom),
+        new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.96 }),
+      );
+      crystal.add(crystalWire);
+      accentWires.push(crystalWire);
+
+      // Dual counter-rotating WebSocket orbital sync rings
+      const ringA = new Mesh(new TorusGeometry(0.58, 0.018, 8, 32), mats.goldMetal);
+      ringA.position.y = 0.96;
+      ringA.rotation.x = Math.PI / 2.6;
+      g.add(ringA);
+
+      const ringB = new Mesh(new TorusGeometry(0.46, 0.015, 8, 28), mats.accentGlass);
+      ringB.position.y = 0.96;
+      ringB.rotation.x = -Math.PI / 2.8;
+      g.add(ringB);
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.56,
+        animate: (elapsed) => {
+          crystal.rotation.y = elapsed * 0.75;
+          crystal.position.y = 0.96 + Math.sin(elapsed * 2.0) * 0.05;
+          ringA.rotation.z = elapsed * 0.6;
+          ringB.rotation.z = -elapsed * 0.9;
+          gates.forEach((gate, i) => {
+            gate.position.y = 0.36 + Math.sin(elapsed * 2.4 + i * 1.57) * 0.03;
+          });
+        },
+      };
+    }
+
+    // --- 7. SERVER CORE (Multi-Blade Server Rack Tower + Orbital Routing Core) ---
+    if (kind === "server-core") {
+      // 3 stacked server rack blades with separation gaps
+      const bladeYs = [0.16, 0.44, 0.72];
+      const leds: Mesh[] = [];
+      bladeYs.forEach((by, bi) => {
+        addPart(new BoxGeometry(1.42, 0.21, 1.06), bi === 2 ? mats.paper : mats.strata, [0, by, 0], { wire: "gold", opacity: 0.85 });
+        // Front status LED bar on each blade
+        const led = addPart(new BoxGeometry(0.32, 0.045, 0.03), mats.accentGlass, [-0.42, by, 0.545], { wire: "none" });
+        leds.push(led);
+        // Front ventilation slots
+        for (let s = 0; s < 3; s++) {
+          addPart(new BoxGeometry(0.14, 0.03, 0.025), mats.darkInk, [0.1 + s * 0.2, by, 0.54], { wire: "none" });
+        }
+      });
+
+      // Vertical architectural corner bus rails
+      const rx = 0.74;
+      const rz = 0.56;
+      [
+        [-rx, -rz],
+        [rx, -rz],
+        [-rx, rz],
+        [rx, rz],
+      ].forEach(([x, z]) => {
+        addPart(new BoxGeometry(0.05, 0.88, 0.05), mats.goldMetal, [x, 0.46, z], { wire: "none" });
+      });
+
+      // Levitating core processor prism + orbital routing ring
+      const prismGeom = new OctahedronGeometry(0.26, 0);
+      const prism = new Mesh(prismGeom, mats.accentGlass);
+      prism.position.y = 1.18;
+      g.add(prism);
+      const prismWire = new LineSegments(
+        new EdgesGeometry(prismGeom),
+        new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.95 }),
+      );
+      prism.add(prismWire);
+      accentWires.push(prismWire);
+
+      const orbit = new Mesh(new TorusGeometry(0.46, 0.016, 8, 32), mats.goldMetal);
+      orbit.position.y = 1.18;
+      orbit.rotation.x = Math.PI / 2.2;
+      g.add(orbit);
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.64,
+        animate: (elapsed) => {
+          prism.rotation.y = elapsed * 0.65;
+          prism.position.y = 1.18 + Math.sin(elapsed * 1.8) * 0.045;
+          orbit.rotation.z = elapsed * 0.55;
+          leds.forEach((led, i) => {
+            led.scale.x = 0.7 + Math.abs(Math.sin(elapsed * 2.2 + i * 0.9)) * 0.5;
+          });
+        },
+      };
+    }
+
+    // --- 8. DATABASE & HYBRID TIMESCALEDB (Stacked Cylindrical Drum + Optional Time-Series Histogram) ---
+    if (kind === "database" || kind === "database-hybrid") {
+      const isHybrid = kind === "database-hybrid";
+      const cx = isHybrid ? -0.26 : 0;
+      const r = isHybrid ? 0.48 : 0.56;
+
+      // 3 stacked beveled cylindrical storage platters
+      const tierYs = [0.16, 0.42, 0.68];
+      tierYs.forEach((ty, ti) => {
+        addPart(new CylinderGeometry(r, r, 0.2, 24), ti === 2 ? mats.paper : mats.strata, [cx, ty, 0], { wire: "gold", opacity: ti === 2 ? 0.88 : 0.68 });
+      });
+      // Luminous accent data ring crowning the drum
+      const topRing = new Mesh(new TorusGeometry(r * 0.76, 0.02, 8, 28), mats.accentGlass);
+      topRing.rotation.x = Math.PI / 2;
+      topRing.position.set(cx, 0.82, 0);
+      g.add(topRing);
+
+      const bars: Mesh[] = [];
+      if (isHybrid) {
+        // Miniature 3D time-series histogram beside the PostgreSQL cylinder
+        const heights = [0.22, 0.44, 0.34, 0.62];
+        heights.forEach((h, bi) => {
+          const bar = addPart(
+            new BoxGeometry(0.14, h, 0.16),
+            bi === 3 ? mats.accentGlass : mats.cobaltGlass,
+            [0.48, h * 0.5 + 0.02, -0.32 + bi * 0.22],
+            { wire: bi === 3 ? "accent" : "gold", opacity: 0.78 },
+          );
+          bars.push(bar);
+        });
+      }
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.18,
+        animate: (elapsed) => {
+          topRing.position.y = 0.82 + Math.sin(elapsed * 2.0) * 0.025;
+          bars.forEach((b, i) => {
+            b.scale.y = 0.88 + Math.sin(elapsed * 2.1 + i * 0.85) * 0.14;
+          });
+        },
+      };
+    }
+
+    // --- 9. AI / ML ENGINE (3D Neural Lattice + Rotating Faceted Inference Core) ---
+    if (kind === "ai-ml") {
+      // Lower 3x3 tensor grid platform
+      addPart(new BoxGeometry(1.18, 0.1, 0.92), mats.paper, [0, 0.08, 0], { wire: "gold", opacity: 0.8 });
+
+      // 6 peripheral neural nodes arranged in a spatial ring connected by synaptic filaments
+      const corePos = new Vector3(0, 0.74, 0);
+      const synapsePts: Vector3[] = [];
+      const satellites: Mesh[] = [];
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2;
+        const sx = Math.cos(ang) * 0.52;
+        const sz = Math.sin(ang) * 0.42;
+        const sy = 0.34 + (i % 2) * 0.18;
+        const sat = addPart(new OctahedronGeometry(0.085, 0), i % 2 === 0 ? mats.cobaltGlass : mats.paper, [sx, sy, sz], { wire: "gold", opacity: 0.82 });
+        satellites.push(sat);
+        synapsePts.push(new Vector3(sx, sy, sz), corePos.clone());
+      }
+      const synapses = new LineSegments(
+        new BufferGeometry().setFromPoints(synapsePts),
+        new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.65 }),
+      );
+      g.add(synapses);
+      accentWires.push(synapses);
+
+      // Faceted icosahedral AI inference core + orbiting token ring
+      const coreGeom = new IcosahedronGeometry(0.28, 0);
+      const core = new Mesh(coreGeom, mats.accentGlass);
+      core.position.copy(corePos);
+      g.add(core);
+      const coreWire = new LineSegments(
+        new EdgesGeometry(coreGeom),
+        new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.96 }),
+      );
+      core.add(coreWire);
+      accentWires.push(coreWire);
+
+      const tokenRing = new Mesh(new TorusGeometry(0.46, 0.015, 8, 28), mats.goldMetal);
+      tokenRing.position.copy(corePos);
+      tokenRing.rotation.x = Math.PI / 2.4;
+      g.add(tokenRing);
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.36,
+        animate: (elapsed) => {
+          core.rotation.y = elapsed * 0.7;
+          core.rotation.x = elapsed * 0.35;
+          tokenRing.rotation.z = -elapsed * 0.8;
+          satellites.forEach((sat, i) => {
+            sat.rotation.y = elapsed * 0.9 + i;
+          });
+        },
+      };
+    }
+
+    // --- 10. ANALYTICS & BI (3D Isometric Bar-Chart Columns + Floating Trendline + Gauge) ---
+    if (kind === "analytics-bi") {
+      // Back grid backdrop slab
+      addPart(new BoxGeometry(1.36, 0.78, 0.06), mats.paper, [0, 0.42, -0.44], { wire: "gold", opacity: 0.68 });
+
+      // 4 stepped 3D KPI bar columns
+      const barHeights = [0.28, 0.48, 0.38, 0.72];
+      const barMeshes: Mesh[] = [];
+      const trendPts: Vector3[] = [];
+      barHeights.forEach((h, i) => {
+        const bx = -0.45 + i * 0.3;
+        const bar = addPart(
+          new BoxGeometry(0.2, h, 0.24),
+          i === 3 ? mats.accentGlass : i % 2 === 0 ? mats.cobaltGlass : mats.paper,
+          [bx, h * 0.5 + 0.02, 0.08],
+          { wire: i === 3 ? "accent" : "gold", opacity: 0.85 },
+        );
+        barMeshes.push(bar);
+        trendPts.push(new Vector3(bx, h + 0.18, 0.08));
+      });
+
+      // Floating KPI trendline polyline above bars
+      const trendLine = new Line(
+        new BufferGeometry().setFromPoints(trendPts),
+        new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.95 }),
+      );
+      g.add(trendLine);
+
+      // Trendline peak dot
+      const peakDot = addPart(new SphereGeometry(0.055, 10, 10), mats.accentGlass, [0.45, 0.9, 0.08], { wire: "none" });
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.24,
+        animate: (elapsed) => {
+          barMeshes.forEach((bar, i) => {
+            bar.scale.y = 0.92 + Math.sin(elapsed * 1.9 + i * 0.75) * 0.09;
+          });
+          peakDot.position.y = 0.9 + Math.sin(elapsed * 2.4) * 0.035;
+        },
+      };
+    }
+
+    // --- 1b. MOBILE APP (Dedicated Kotlin / Jetpack Compose Smartphone Monolith) ---
+    if (kind === "mobile-app") {
+      const phone = new Group();
+      phone.position.set(0, 0.52, 0);
+      phone.rotation.y = -0.22;
+      phone.rotation.x = -0.1;
+      g.add(phone);
+      addPart(new BoxGeometry(0.54, 0.96, 0.08), mats.paper, [0, 0, 0], { target: phone });
+      addPart(new BoxGeometry(0.46, 0.8, 0.025), mats.cobaltGlass, [0, 0.01, 0.045], { wire: "accent", opacity: 0.78, target: phone });
+      // Material 3 floating cards & slider inside the mobile screen
+      addPart(new BoxGeometry(0.36, 0.18, 0.02), mats.paper, [0, 0.22, 0.065], { wire: "gold", opacity: 0.55, target: phone });
+      addPart(new BoxGeometry(0.36, 0.16, 0.02), mats.paper, [0, -0.02, 0.065], { wire: "gold", opacity: 0.55, target: phone });
+      const toggle = addPart(new BoxGeometry(0.18, 0.08, 0.025), mats.accentGlass, [0, -0.24, 0.068], { wire: "accent", opacity: 0.85, target: phone });
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.24,
+        animate: (elapsed) => {
+          phone.position.y = 0.52 + Math.sin(elapsed * 2.0) * 0.03;
+          toggle.position.x = Math.sin(elapsed * 1.9) * 0.05;
+        },
+      };
+    }
+
+    // --- 11b. CI/CD & DEVOPS (Docker Shipping Containers + Automated Pipeline Ring) ---
+    if (kind === "cicd-devops") {
+      // 3 stacked Docker container modules
+      addPart(new BoxGeometry(0.44, 0.26, 0.34), mats.cobaltGlass, [-0.26, 0.15, -0.12], { wire: "gold", opacity: 0.82 });
+      addPart(new BoxGeometry(0.44, 0.26, 0.34), mats.paper, [0.24, 0.15, -0.12], { wire: "gold", opacity: 0.82 });
+      addPart(new BoxGeometry(0.46, 0.26, 0.34), mats.accentGlass, [0, 0.44, -0.12], { wire: "accent", opacity: 0.9 });
+
+      // Automated CI/CD pipeline orbital ring + 3 stage nodes (Build -> Test -> Deploy)
+      const pipeRing = new Mesh(new TorusGeometry(0.48, 0.02, 8, 28), mats.goldMetal);
+      pipeRing.rotation.x = Math.PI / 2;
+      pipeRing.position.set(0, 0.72, 0.08);
+      g.add(pipeRing);
+
+      const stagePivot = new Group();
+      stagePivot.position.set(0, 0.72, 0.08);
+      g.add(stagePivot);
+      for (let s = 0; s < 3; s++) {
+        const ang = (s / 3) * Math.PI * 2;
+        addPart(
+          new BoxGeometry(0.11, 0.11, 0.11),
+          s === 0 ? mats.accentGlass : s === 1 ? mats.emeraldGlass : mats.cobaltGlass,
+          [Math.cos(ang) * 0.48, 0, Math.sin(ang) * 0.48],
+          { wire: "gold", opacity: 0.85, target: stagePivot },
+        );
+      }
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.18,
+        animate: (elapsed) => {
+          stagePivot.rotation.y = elapsed * 0.9;
+        },
+      };
+    }
+
+    // --- 11c. TESTING & QA / OPENAPI (Verification Bench + Spec Scroll + Check Prism) ---
+    if (kind === "testing-qa") {
+      // OpenAPI / Swagger specification slab
+      addPart(new BoxGeometry(0.92, 0.64, 0.07), mats.paper, [-0.14, 0.36, -0.16], { rot: [-0.12, 0.14, 0], wire: "gold", opacity: 0.85 });
+      for (let row = 0; row < 3; row++) {
+        addPart(new BoxGeometry(0.62, 0.06, 0.02), row === 0 ? mats.emeraldGlass : mats.strata, [-0.14, 0.5 - row * 0.14, -0.11], { rot: [-0.12, 0.14, 0], wire: "none" });
+      }
+      // Floating test-suite pass prism
+      const checkPrism = addPart(new OctahedronGeometry(0.2, 0), mats.emeraldGlass, [0.46, 0.48, 0.18], { wire: "accent", opacity: 0.92 });
+      const checkRing = new Mesh(new TorusGeometry(0.32, 0.014, 8, 24), mats.goldMetal);
+      checkRing.position.set(0.46, 0.48, 0.18);
+      checkRing.rotation.x = Math.PI / 2.2;
+      g.add(checkRing);
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.12,
+        animate: (elapsed) => {
+          checkPrism.rotation.y = elapsed * 0.8;
+          checkPrism.position.y = 0.48 + Math.sin(elapsed * 2.2) * 0.035;
+          checkRing.rotation.z = -elapsed * 0.65;
+        },
+      };
+    }
+
+    // --- 11d. MAPS & GEOLOCATION (Leaflet Topographic Map + Floating Location Pin + Route) ---
+    if (kind === "maps-geo") {
+      // Topographic map slab
+      addPart(new BoxGeometry(1.32, 0.1, 0.96), mats.paper, [0, 0.08, 0], { wire: "gold", opacity: 0.85 });
+      addPart(new BoxGeometry(1.18, 0.025, 0.82), mats.cobaltGlass, [0, 0.14, 0], { wire: "gold", opacity: 0.48 });
+
+      // Route polyline across the map
+      const routePts = [
+        new Vector3(-0.46, 0.18, 0.24),
+        new Vector3(-0.12, 0.18, -0.06),
+        new Vector3(0.22, 0.18, 0.08),
+        new Vector3(0.46, 0.18, -0.22),
+      ];
+      const routeLine = new Line(
+        new BufferGeometry().setFromPoints(routePts),
+        new LineBasicMaterial({ color: this.cAccent.clone(), transparent: true, opacity: 0.95 }),
+      );
+      g.add(routeLine);
+
+      // Floating 3D geolocation pin
+      const pin = new Group();
+      pin.position.set(0.18, 0.62, -0.04);
+      g.add(pin);
+      addPart(new ConeGeometry(0.14, 0.34, 12), mats.accentGlass, [0, -0.14, 0], { rot: [Math.PI, 0, 0], wire: "accent", opacity: 0.92, target: pin });
+      addPart(new SphereGeometry(0.14, 12, 10), mats.accentGlass, [0, 0.08, 0], { wire: "gold", opacity: 0.72, target: pin });
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.18,
+        animate: (elapsed) => {
+          pin.position.y = 0.62 + Math.sin(elapsed * 2.4) * 0.055;
+          pin.rotation.y = elapsed * 0.6;
+        },
+      };
+    }
+
+    // --- 11e. CLOUD / NETLIFY / AZURE CDN (Layered Cloud Platform + Uplink Spires) ---
+    if (kind === "cloud-azure") {
+      // Layered cloud terrace
+      addPart(new CylinderGeometry(0.56, 0.64, 0.18, 6), mats.paper, [0, 0.12, 0], { wire: "gold", opacity: 0.85 });
+      addPart(new CylinderGeometry(0.36, 0.42, 0.16, 6), mats.cobaltGlass, [0, 0.3, 0], { wire: "accent", opacity: 0.82 });
+      // 3 CDN / Edge uplink spires
+      const spires: Mesh[] = [];
+      for (let i = 0; i < 3; i++) {
+        const ang = (i / 3) * Math.PI * 2 + 0.4;
+        const sp = addPart(new CylinderGeometry(0.035, 0.05, 0.38, 8), mats.accentGlass, [Math.cos(ang) * 0.32, 0.46, Math.sin(ang) * 0.32], { wire: "none" });
+        spires.push(sp);
+      }
+      const cdnHalo = new Mesh(new TorusGeometry(0.54, 0.015, 8, 28), mats.goldMetal);
+      cdnHalo.rotation.x = Math.PI / 2;
+      cdnHalo.position.y = 0.62;
+      g.add(cdnHalo);
+
+      return {
+        meshGroup: g,
+        wires,
+        accentWires,
+        topOffset: 1.14,
+        animate: (elapsed) => {
+          cdnHalo.position.y = 0.62 + Math.sin(elapsed * 2.0) * 0.035;
+          cdnHalo.rotation.z = elapsed * 0.55;
+          spires.forEach((sp, i) => {
+            sp.scale.y = 0.85 + Math.sin(elapsed * 2.5 + i * 1.4) * 0.18;
+          });
+        },
+      };
+    }
+
+    // --- 12. EXTERNAL GATEWAY (Stripe Payment Card Slab + Firebase Broadcast Beacon) ---
+    // Angled Stripe payment card monolith
+    const card = new Group();
+    card.position.set(-0.28, 0.42, 0.06);
+    card.rotation.y = 0.22;
+    card.rotation.x = -0.14;
+    g.add(card);
+    addPart(new BoxGeometry(0.86, 0.54, 0.06), mats.paper, [0, 0, 0], { target: card });
+    addPart(new BoxGeometry(0.86, 0.1, 0.066), mats.darkInk, [0, 0.12, 0], { wire: "none", target: card });
+    addPart(new BoxGeometry(0.18, 0.14, 0.02), mats.goldMetal, [-0.24, -0.06, 0.04], { wire: "none", target: card });
+
+    // Firebase webhook / notification beacon spire
+    addPart(new CylinderGeometry(0.14, 0.22, 0.22, 8), mats.strata, [0.46, 0.12, -0.08], { wire: "gold", opacity: 0.75 });
+    const spire = addPart(new ConeGeometry(0.14, 0.42, 6), mats.accentGlass, [0.46, 0.46, -0.08], { wire: "accent", opacity: 0.92 });
+    const pulseRing = new Mesh(new TorusGeometry(0.24, 0.015, 8, 24), mats.accentGlass);
+    pulseRing.rotation.x = Math.PI / 2;
+    pulseRing.position.set(0.46, 0.52, -0.08);
+    g.add(pulseRing);
+
+    return {
+      meshGroup: g,
+      wires,
+      accentWires,
+      topOffset: 1.18,
+      animate: (elapsed) => {
+        card.position.y = 0.42 + Math.sin(elapsed * 1.8) * 0.025;
+        spire.rotation.y = elapsed * 0.7;
+        const u = (elapsed * 0.65) % 1;
+        const sc = 0.6 + u * 1.1;
+        pulseRing.scale.set(sc, sc, 1);
+        pulseRing.position.y = 0.48 + u * 0.22;
+      },
+    };
+  }
+
   zoomBy(delta: number) {
-    this.zoomOffset = clamp(this.zoomOffset + delta, -2.4, 3.2);
+    this.zoomOffset = clamp(this.zoomOffset + delta, -2.6, 3.2);
     this.resize();
   }
 
+  isExploded(): boolean {
+    return this.exploded;
+  }
+
+  setExploded(val: boolean) {
+    if (this.exploded === val) return;
+    this.exploded = val;
+    this.targetPitch = val ? 0.44 : this.defaultPitch;
+    this.targetLook.set(0, val ? 1.15 : 0.56, 0);
+    if (this.reducedMotion.matches || this.externalPaused) {
+      this.explodeMix = val ? 1 : 0;
+      this.pitch = this.targetPitch;
+      this.lookTarget.copy(this.targetLook);
+      this.updateLayoutGeometry();
+      this.renderFrame();
+    }
+  }
+
+  toggleExplode(): boolean {
+    this.setExploded(!this.exploded);
+    return this.exploded;
+  }
+
+  getFocusedIndex(): number {
+    return this.focusedIdx;
+  }
+
   resetView() {
+    this.stopSequence(true);
     this.zoomOffset = 0;
     this.focusedIdx = -1;
     this.hoveredIdx = -1;
     this.targetYaw = this.defaultYaw;
-    this.targetPitch = this.exploded ? 0.42 : this.defaultPitch;
-    this.targetRadius = this.exploded ? this.defaultRadius * 1.12 : this.defaultRadius;
-    this.targetLook.set(0, this.exploded ? 1.15 : 0.52, 0);
+    this.targetPitch = this.exploded ? 0.44 : this.defaultPitch;
+    this.targetRadius = this.defaultRadius;
+    this.targetLook.set(0, this.exploded ? 1.15 : 0.56, 0);
+    this.resize();
     this.applyHighlight();
     this.onHover?.(null);
+    this.onFocusChange?.(-1, null);
     if (this.reducedMotion.matches || this.externalPaused) {
       this.yaw = this.targetYaw;
       this.pitch = this.targetPitch;
@@ -756,21 +1565,121 @@ export class ArchDiagram3D {
 
   focusNode(idx: number) {
     if (idx < 0 || idx >= this.rigs.length) return;
+    this.stopSequence(true);
     this.focusedIdx = idx;
     this.hoveredIdx = idx;
     const rig = this.rigs[idx];
     const p = rig.currentPos;
-    this.targetLook.set(clamp(p.x * 0.55, -2.2, 2.2), clamp(p.y + 0.08, 0.35, 2.3), clamp(p.z * 0.55, -1.5, 1.5));
-    this.targetYaw = clamp(this.defaultYaw + (p.x < -0.5 ? -0.22 : p.x > 0.5 ? 0.24 : 0), -0.75, 1.55);
-    this.targetPitch = clamp(this.exploded ? 0.46 : 0.56, 0.24, 1.15);
-    this.targetRadius = clamp(this.defaultRadius * 0.84 + this.zoomOffset, 7.2, 20.0);
+    this.targetLook.set(clamp(p.x * 0.48, -2.2, 2.2), clamp(p.y + 0.24, 0.45, 2.35), clamp(p.z * 0.48, -1.5, 1.5));
+    this.targetYaw = clamp(this.defaultYaw + (p.x < -0.5 ? -0.18 : p.x > 0.5 ? 0.2 : 0), -0.65, 1.45);
+    this.targetPitch = clamp(this.exploded ? 0.46 : 0.58, 0.26, 1.12);
     this.traceFrom(idx);
     this.applyHighlight();
     this.onHover?.(this.nodes[idx]);
+    this.onFocusChange?.(idx, this.nodes[idx]);
     if (this.reducedMotion.matches || this.externalPaused) {
       this.yaw = this.targetYaw;
       this.pitch = this.targetPitch;
       this.radius = this.targetRadius;
+      this.lookTarget.copy(this.targetLook);
+      this.renderFrame();
+    }
+  }
+
+  /**
+   * Choreographed step-by-step causal sequence playback (e.g. "Turn on light":
+   * Next.js -> FastAPI -> Raspberry Pi 4 -> FastAPI -> PostgreSQL -> Android).
+   */
+  playSequence(steps: Arch3DSequenceStep[], callbacks?: Arch3DSequenceCallbacks) {
+    if (!steps.length) return;
+    this.stopSequence(true);
+    this.focusedIdx = -1;
+    this.hoveredIdx = -1;
+    this.activeSeq = {
+      steps,
+      stepIdx: -1,
+      stepStart: this.elapsed,
+      from: steps[0].from,
+      to: steps[0].to,
+      conduitIdx: -1,
+      callbacks,
+    };
+    this.advanceSequenceStep(0);
+  }
+
+  stopSequence(silent = false) {
+    if (!this.activeSeq) return;
+    const cb = this.activeSeq.callbacks;
+    this.activeSeq = null;
+    this.traceWaves = [];
+    this.applyHighlight();
+    if (!silent) cb?.onComplete?.();
+  }
+
+  private advanceSequenceStep(nextIdx: number) {
+    if (!this.activeSeq) return;
+    if (nextIdx >= this.activeSeq.steps.length) {
+      const cb = this.activeSeq.callbacks;
+      this.activeSeq = null;
+      this.applyHighlight();
+      cb?.onComplete?.();
+      return;
+    }
+    const step = this.activeSeq.steps[nextIdx];
+    this.activeSeq.stepIdx = nextIdx;
+    this.activeSeq.stepStart = this.elapsed;
+    this.activeSeq.from = step.from;
+    this.activeSeq.to = step.to;
+
+    // Locate matching conduit (forward or reverse!)
+    let cIdx = -1;
+    let reverse = false;
+    for (let i = 0; i < this.conduits.length; i++) {
+      const c = this.conduits[i];
+      if (c.from === step.from && c.to === step.to) {
+        cIdx = i;
+        reverse = false;
+        break;
+      }
+      if (c.from === step.to && c.to === step.from) {
+        cIdx = i;
+        reverse = true;
+        break;
+      }
+    }
+    this.activeSeq.conduitIdx = cIdx;
+
+    const fromRig = this.rigs[step.from];
+    const toRig = this.rigs[step.to];
+    if (fromRig) {
+      fromRig.tracePulse = 1.0;
+      this.triggerFloorRipple(fromRig.currentPos.x, fromRig.currentPos.z);
+    }
+    if (fromRig && toRig) {
+      const mx = (fromRig.currentPos.x + toRig.currentPos.x) * 0.5;
+      const my = (fromRig.currentPos.y + toRig.currentPos.y) * 0.5 + 0.25;
+      const mz = (fromRig.currentPos.z + toRig.currentPos.z) * 0.5;
+      this.targetLook.set(clamp(mx * 0.42, -2.0, 2.0), clamp(my, 0.45, 2.2), clamp(mz * 0.42, -1.6, 1.6));
+    }
+
+    const dur = step.duration ?? 1.45;
+    this.traceWaves = [];
+    if (cIdx >= 0) {
+      this.traceWaves.push({
+        conduitIdx: cIdx,
+        reverse,
+        startTime: this.elapsed + 0.08,
+        duration: Math.max(0.55, dur * 0.62),
+        targetNode: step.to,
+        pulsed: false,
+      });
+    } else if (toRig) {
+      toRig.tracePulse = 1.0;
+    }
+
+    this.applyHighlight();
+    this.activeSeq.callbacks?.onStep?.(nextIdx, step);
+    if (this.reducedMotion.matches || this.externalPaused) {
       this.lookTarget.copy(this.targetLook);
       this.renderFrame();
     }
@@ -816,9 +1725,37 @@ export class ArchDiagram3D {
     }
   }
 
+  private computeConduitPoints(fromIdx: number, toIdx: number, a: Vector3, b: Vector3, t: number, out: Vector3[]) {
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const ay = a.y + 0.1;
+    const by = b.y + 0.1;
+    const shrink = 1 - t * 0.38;
+
+    if (Math.abs(dx) >= Math.abs(dz)) {
+      const dir = dx >= 0 ? 1 : -1;
+      const aOff = this.rigs[fromIdx].bw * 0.56 * shrink;
+      const bOff = this.rigs[toIdx].bw * 0.56 * shrink;
+      const midX = (a.x + b.x) * 0.5;
+      out[0].set(a.x + dir * aOff, ay, a.z);
+      out[1].set(midX, ay, a.z);
+      out[2].set(midX, by, b.z);
+      out[3].set(b.x - dir * bOff, by, b.z);
+    } else {
+      const dir = dz >= 0 ? 1 : -1;
+      const aOff = this.rigs[fromIdx].bd * 0.58 * shrink;
+      const bOff = this.rigs[toIdx].bd * 0.58 * shrink;
+      const midZ = (a.z + b.z) * 0.5;
+      out[0].set(a.x, ay, a.z + dir * aOff);
+      out[1].set(a.x, ay, midZ);
+      out[2].set(b.x, by, midZ);
+      out[3].set(b.x, by, b.z - dir * bOff);
+    }
+  }
+
   private triggerFloorRipple(worldX: number, worldZ: number) {
-    const u = clamp(worldX / 14.5 + 0.5, 0.08, 0.92);
-    const v = clamp(-worldZ / 9.0 + 0.5, 0.08, 0.92);
+    const u = clamp(worldX / 16.8 + 0.5, 0.08, 0.92);
+    const v = clamp(-worldZ / 11.4 + 0.5, 0.08, 0.92);
     this.floorMat.uniforms.uRippleCenter.value.set(u, v);
     this.rippleStart = this.elapsed;
     this.floorMat.uniforms.uRippleTime.value = 0.0;
@@ -831,8 +1768,8 @@ export class ArchDiagram3D {
       d.mesh.visible = show;
       d.frame.visible = show;
       if (show) {
-        (d.mesh.material as MeshStandardMaterial).opacity = t * 0.075;
-        (d.frame.material as LineBasicMaterial).opacity = t * 0.34;
+        (d.mesh.material as MeshStandardMaterial).opacity = t * 0.08;
+        (d.frame.material as LineBasicMaterial).opacity = t * 0.38;
         const sc = 0.92 + t * 0.08;
         d.mesh.scale.set(sc, 1, sc);
         d.frame.scale.set(sc, 1, sc);
@@ -847,7 +1784,7 @@ export class ArchDiagram3D {
 
       const hw = rig.bw * 0.46;
       const hd = rig.bd * 0.46;
-      const topY = Math.max(0.05, rig.currentPos.y - rig.bh * 0.45);
+      const topY = Math.max(0.05, rig.currentPos.y - 0.14);
       const posAttr = rig.pillars.geometry.attributes.position as BufferAttribute;
       const px = rig.currentPos.x;
       const pz = rig.currentPos.z;
@@ -866,14 +1803,7 @@ export class ArchDiagram3D {
     this.conduits.forEach((c) => {
       const a = this.rigs[c.from].currentPos;
       const b = this.rigs[c.to].currentPos;
-      const dir = b.x >= a.x ? 1 : -1;
-      const aOff = (this.rigs[c.from].isCore ? 1.0 : 0.84) * (1 - t * 0.45);
-      const bOff = (this.rigs[c.to].isCore ? 1.0 : 0.84) * (1 - t * 0.45);
-      const midX = (a.x + b.x) * 0.5;
-      c.points[0].set(a.x + dir * aOff, a.y, a.z);
-      c.points[1].set(midX, a.y, a.z);
-      c.points[2].set(midX, b.y, b.z);
-      c.points[3].set(b.x - dir * bOff, b.y, b.z);
+      this.computeConduitPoints(c.from, c.to, a, b, t, c.points);
 
       const lAttr = c.line.geometry.attributes.position as BufferAttribute;
       for (let i = 0; i < 4; i++) {
@@ -886,7 +1816,11 @@ export class ArchDiagram3D {
       pAttr.setXYZ(1, c.points[3].x, c.points[3].y, c.points[3].z);
       pAttr.needsUpdate = true;
 
-      c.mid.set(midX, (a.y + b.y) * 0.5 + 0.16, (a.z + b.z) * 0.5);
+      c.mid.set(
+        (c.points[1].x + c.points[2].x) * 0.5,
+        (c.points[1].y + c.points[2].y) * 0.5 + 0.16,
+        (c.points[1].z + c.points[2].z) * 0.5,
+      );
     });
   }
 
@@ -946,17 +1880,28 @@ export class ArchDiagram3D {
   }
 
   private setHovered(idx: number) {
+    if (this.activeSeq) return;
     if (this.hoveredIdx === idx) return;
     this.hoveredIdx = idx;
     this.applyHighlight();
-    this.onHover?.(idx >= 0 ? this.nodes[idx] : null);
+    if (idx >= 0) {
+      this.onHover?.(this.nodes[idx]);
+    } else if (this.focusedIdx >= 0) {
+      this.onHover?.(this.nodes[this.focusedIdx]);
+    } else {
+      this.onHover?.(null);
+    }
     if (this.reducedMotion.matches) this.renderFrame();
   }
 
   private applyHighlight() {
-    const h = this.hoveredIdx >= 0 ? this.hoveredIdx : this.focusedIdx;
+    const seq = this.activeSeq;
+    const h = seq ? -1 : this.hoveredIdx >= 0 ? this.hoveredIdx : this.focusedIdx;
     const connected = new Set<number>();
-    if (h >= 0) {
+    if (seq) {
+      connected.add(seq.from);
+      connected.add(seq.to);
+    } else if (h >= 0) {
       connected.add(h);
       this.conduits.forEach((c) => {
         if (c.from === h) connected.add(c.to);
@@ -964,16 +1909,17 @@ export class ArchDiagram3D {
       });
     }
 
+    const hasFocus = !!seq || h >= 0;
     this.rigs.forEach((rig, idx) => {
       const lbl = this.nodeLabels[idx];
-      const isSelf = idx === h;
+      const isSelf = seq ? idx === seq.from || idx === seq.to : idx === h;
       const isAdj = connected.has(idx);
-      const dimmed = h >= 0 && !isAdj;
-      rig.targetLift = isSelf ? 0.24 : isAdj ? 0.06 : 0;
+      const dimmed = hasFocus && !isAdj;
+      rig.targetLift = isSelf ? 0.24 : isAdj ? 0.07 : 0;
 
       const footMat = rig.footprint.material as LineBasicMaterial;
       footMat.color.copy(isSelf ? this.cAccent : rig.isCore ? this.cAccent : this.cGold);
-      footMat.opacity = isSelf ? 0.85 : dimmed ? 0.1 : rig.isCore ? 0.42 : 0.24;
+      footMat.opacity = isSelf ? 0.88 : dimmed ? 0.12 : rig.isCore ? 0.45 : 0.26;
 
       rig.wires.forEach((w) => {
         const m = w.material as LineBasicMaterial;
@@ -985,17 +1931,17 @@ export class ArchDiagram3D {
           m.opacity = 0.92;
         } else if (dimmed) {
           m.color.copy(this.cDim);
-          m.opacity = 0.22;
+          m.opacity = 0.24;
         } else {
           m.color.copy(this.cGold);
-          m.opacity = rig.isCore ? 0.85 : 0.72;
+          m.opacity = rig.isCore ? 0.86 : 0.74;
         }
       });
 
       rig.accentWires.forEach((w) => {
         const m = w.material as LineBasicMaterial;
-        m.color.copy(isSelf ? this.cCream : this.cAccent);
-        m.opacity = dimmed ? 0.18 : 0.92;
+        m.color.copy(this.cAccent);
+        m.opacity = dimmed ? 0.2 : 0.94;
       });
 
       lbl.classList.toggle("is-hot", isSelf);
@@ -1004,10 +1950,10 @@ export class ArchDiagram3D {
 
     this.conduits.forEach((c, idx) => {
       const mat = c.line.material as LineBasicMaterial;
-      const isHot = h >= 0 && (c.from === h || c.to === h);
-      const dimmed = h >= 0 && !isHot;
+      const isHot = seq ? idx === seq.conduitIdx : h >= 0 && (c.from === h || c.to === h);
+      const dimmed = hasFocus && !isHot;
       mat.color.copy(isHot ? this.cAccent : dimmed ? this.cDim : this.cGold);
-      mat.opacity = isHot ? 0.96 : dimmed ? 0.12 : 0.44;
+      mat.opacity = isHot ? 0.96 : dimmed ? 0.14 : 0.48;
       this.flowLabels[idx].classList.toggle("is-hot", isHot);
       this.flowLabels[idx].classList.toggle("is-dim", dimmed);
     });
@@ -1067,7 +2013,7 @@ export class ArchDiagram3D {
           ? 1.0
           : dimmed
             ? 0.06
-            : (isHot ? 1.0 : 0.72) * Math.sin(u * Math.PI);
+            : (isHot ? 1.0 : 0.75) * Math.sin(u * Math.PI);
         this.packetHots[k] = waveBoost ? 1.0 : isHot ? 1 : 0.35;
         k++;
       }
@@ -1081,8 +2027,8 @@ export class ArchDiagram3D {
     const rect = this.container.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return;
     const aspect = rect.width / Math.max(rect.height, 1);
-    const fit = Math.max(1, 1.2 / Math.max(0.72, aspect));
-    const frustum = 6.5 * fit * (1 + this.zoomOffset * 0.08);
+    const fit = Math.max(1, 1.18 / Math.max(0.72, aspect));
+    const frustum = (this.nodes.length >= 6 ? 6.45 : 5.75) * fit * (1 + this.zoomOffset * 0.09);
     this.camera.left = -frustum * aspect;
     this.camera.right = frustum * aspect;
     this.camera.top = frustum;
@@ -1093,9 +2039,9 @@ export class ArchDiagram3D {
   }
 
   private updateCamera() {
-    const yaw = this.defaultYaw;
-    const pitch = this.defaultPitch;
-    const radius = 14;
+    const yaw = this.yaw;
+    const pitch = this.pitch;
+    const radius = this.radius;
     const x = this.lookTarget.x + Math.sin(yaw) * Math.cos(pitch) * radius;
     const y = this.lookTarget.y + Math.sin(pitch) * radius;
     const z = this.lookTarget.z + Math.cos(yaw) * Math.cos(pitch) * radius;
@@ -1111,9 +2057,9 @@ export class ArchDiagram3D {
     if (w < 1 || h < 1) return;
 
     const compact = w < 520;
-    const bottomReserve = compact ? 12 : 36;
-    const gap = 5;
-    const edge = 6;
+    const bottomReserve = compact ? 14 : 38;
+    const gap = 6;
+    const edge = 8;
     const placed = this.rigs.map((rig, idx) => {
       const p = rig.group.position;
       this.tmpProj.set(p.x, p.y + rig.topOffset, p.z).project(this.camera);
@@ -1271,28 +2217,36 @@ export class ArchDiagram3D {
       this.updateLayoutGeometry();
     }
 
+    // Advance choreographed scenario sequence timer
+    if (this.activeSeq) {
+      const curStep = this.activeSeq.steps[this.activeSeq.stepIdx];
+      const dur = curStep?.duration ?? 1.45;
+      if (this.elapsed - this.activeSeq.stepStart >= dur) {
+        this.advanceSequenceStep(this.activeSeq.stepIdx + 1);
+      }
+    }
+
     // Floor ripple shader clock
     const rAge = this.elapsed - this.rippleStart;
     this.floorMat.uniforms.uRippleTime.value = rAge >= 0 && rAge < 1.65 ? rAge : -1.0;
 
-    // Smooth hover lift + trace pulse + subtle living levitation on the Core tower
+    // Smooth hover lift + trace pulse + domain-specific sculpture animations
     const liftEase = Math.min(1, dt * 9.5);
-    this.rigs.forEach((rig) => {
+    const hotIdx = this.hoveredIdx >= 0 ? this.hoveredIdx : this.focusedIdx;
+    this.rigs.forEach((rig, idx) => {
       rig.lift += (rig.targetLift - rig.lift) * liftEase;
       if (rig.tracePulse > 0.001) {
         rig.tracePulse = Math.max(0, rig.tracePulse - dt * 1.9);
       }
-      const coreFloat = rig.isCore ? Math.sin(this.elapsed * 1.4) * 0.045 : 0;
+      const coreFloat = rig.isCore ? Math.sin(this.elapsed * 1.35) * 0.035 : 0;
       const pulseLift = Math.sin(rig.tracePulse * Math.PI) * 0.22;
       const yPos = rig.currentPos.y + rig.lift + pulseLift + coreFloat;
       rig.group.position.y = yPos;
       const heightRatio = clamp(yPos / 2.6, 0.12, 1.0);
-      rig.shadowMat.uniforms.uOpacity.value = (rig.isCore ? 0.22 : 0.16) * (1.0 - heightRatio * 0.45);
-      const sScale = 1.0 - rig.lift * 0.28;
+      rig.shadowMat.uniforms.uOpacity.value = (rig.isCore ? 0.24 : 0.17) * (1.0 - heightRatio * 0.45);
+      const sScale = 1.0 - rig.lift * 0.26;
       rig.shadowMesh.scale.set(sScale, 1, sScale);
-      if (rig.coreSpin) {
-        rig.coreSpin.rotation.y = this.elapsed * 0.45;
-      }
+      rig.animate?.(this.elapsed, idx === hotIdx);
     });
 
     this.renderFrame();
@@ -1362,7 +2316,12 @@ export class ArchDiagram3D {
       this.movedDist += Math.hypot(dx, dy);
       this.lastX = e.clientX;
       this.lastY = e.clientY;
-      if (this.reducedMotion.matches) {
+
+      // Smooth constrained isometric orbit while dragging
+      this.targetYaw = clamp(this.targetYaw - dx * 0.0068, this.defaultYaw - 1.25, this.defaultYaw + 1.25);
+      this.targetPitch = clamp(this.targetPitch + dy * 0.0052, 0.24, 1.12);
+
+      if (this.reducedMotion.matches || this.externalPaused) {
         this.yaw = this.targetYaw;
         this.pitch = this.targetPitch;
         this.renderFrame();
