@@ -1737,7 +1737,7 @@ class AboutSkills {
           }
           filters.filterSingleTech(key, label);
           const target = document.getElementById('projects');
-          if (target) target.scrollIntoView({ behavior: 'smooth' });
+          if (target) smoothScrollToTarget(target);
         },
         { signal: this.signal }
       );
@@ -2045,7 +2045,7 @@ class SiteChrome {
         const top = document.getElementById('home');
         if (top) top.focus({ preventScroll: true });
         history.pushState({ soft: true }, '', `${location.pathname}${location.search}#home`);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        smoothScrollToTarget(0);
         this.clearNavActive();
       }, { signal });
     });
@@ -3071,7 +3071,7 @@ class CommandPalette {
       if (window.__projectFilters) {
         window.__projectFilters.applyTechFromSearch(item.techKey, item.techLabel);
         const target = document.getElementById('projects');
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
+        if (target) smoothScrollToTarget(target);
       } else {
         const locale = currentLocale();
         softNavigateTo(`/${locale}/?tech=${encodeURIComponent(item.techKey)}#projects`);
@@ -5547,7 +5547,7 @@ class ArchDiagram {
             return hay.includes(q);
           });
           const targetIdx = idx >= 0 ? idx : Math.max(0, navSource.findIndex((n) => n.isCore));
-          section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          smoothScrollToTarget(section, { block: 'center' });
           if (desiredMode !== '3d') setArchMode('3d');
           setTimeout(() => {
             if (!arch3dInstance) return;
@@ -6119,7 +6119,7 @@ class MiniTerminal {
       this.printLine(ui.contactLine || CONTACT_EMAIL, 'is-accent');
       const contactEl = document.getElementById('contact');
       if (contactEl) {
-        contactEl.scrollIntoView({ behavior: 'smooth' });
+        smoothScrollToTarget(contactEl);
       } else {
         softNavigateTo(`/${locale}/#contact`);
       }
@@ -6185,7 +6185,7 @@ class MiniTerminal {
         if (window.__projectFilters) {
           window.__projectFilters.applyTechFromSearch(key, arg);
           const target = document.getElementById('projects');
-          if (target) target.scrollIntoView({ behavior: 'smooth' });
+          if (target) smoothScrollToTarget(target);
           if (window.__oceanEngine?.ripple) window.__oceanEngine.ripple();
           this.printLine(typeof ui.filteringTech === 'function' ? ui.filteringTech(arg) : `Filter: ${arg}`, 'is-accent');
         } else {
@@ -6934,13 +6934,15 @@ class SoftNav {
     status.textContent = label;
     main.append(status, this.isProjectPath(pathname) ? this.buildProjectSkeleton() : this.buildHomeSkeleton());
     window.scrollTo(0, 0);
+    window.__smoothScroll?.sync();
   }
 
   scrollToHash(hash, behavior = 'smooth') {
+    const instant = behavior === 'auto' || behavior === 'instant';
     if (!hash || hash === '#' || hash === '#home') {
       const top = document.getElementById('home');
       if (top) top.focus({ preventScroll: true });
-      window.scrollTo({ top: 0, behavior });
+      smoothScrollToTarget(0, { instant });
       return;
     }
     let target = null;
@@ -6951,7 +6953,7 @@ class SoftNav {
       target = document.getElementById(id);
     }
     if (target) {
-      target.scrollIntoView({ behavior });
+      smoothScrollToTarget(target, { instant });
     }
   }
 
@@ -7095,6 +7097,7 @@ class SoftNav {
           });
         } else {
           window.scrollTo(0, 0);
+          window.__smoothScroll?.sync();
         }
       };
 
@@ -7156,8 +7159,286 @@ class SoftNav {
   }
 }
 
+function smoothScrollToTarget(target, { instant = false, block = 'start' } = {}) {
+  const scroller = window.__smoothScroll;
+  if (scroller && scroller.enabled) {
+    scroller.scrollTo(target, { instant, block });
+    return;
+  }
+  const behavior = instant || systemReducedMotion() ? 'auto' : 'smooth';
+  if (typeof target === 'number') {
+    window.scrollTo({ top: target, behavior });
+  } else if (target && typeof target.scrollIntoView === 'function') {
+    target.scrollIntoView({ behavior, block });
+  }
+}
+
+class SmoothScroll {
+  constructor() {
+    this.damping = 3.6;
+    this.anchorDamping = 4.6;
+    this.wheelMultiplier = 0.68;
+    this.stopThreshold = 0.35;
+
+    this.enabled = false;
+    this.currentY = window.scrollY;
+    this.targetY = window.scrollY;
+    this.lastAppliedY = window.scrollY;
+    this.activeDamping = this.damping;
+    this.rafId = 0;
+    this.lastTime = 0;
+    this.isApplying = false;
+
+    this.onWheel = this.onWheel.bind(this);
+    this.onNativeScroll = this.onNativeScroll.bind(this);
+    this.onMouseDown = this.onMouseDown.bind(this);
+    this.onTouchStart = this.onTouchStart.bind(this);
+    this.onKeyDown = this.onKeyDown.bind(this);
+    this.onResize = this.onResize.bind(this);
+    this.tick = this.tick.bind(this);
+
+    this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.onMotionChange = () => this.updateEnabled();
+    if (typeof this.reducedMotionQuery.addEventListener === 'function') {
+      this.reducedMotionQuery.addEventListener('change', this.onMotionChange);
+    }
+
+    window.__smoothScroll = this;
+    this.updateEnabled();
+  }
+
+  updateEnabled() {
+    const shouldEnable = !this.reducedMotionQuery.matches;
+    if (shouldEnable === this.enabled) return;
+    if (shouldEnable) this.enable();
+    else this.disable();
+  }
+
+  enable() {
+    if (this.enabled) return;
+    this.enabled = true;
+    this.sync();
+    document.documentElement.classList.add('smooth-scroll-active');
+    window.addEventListener('wheel', this.onWheel, { passive: false });
+    window.addEventListener('scroll', this.onNativeScroll, { passive: true });
+    window.addEventListener('mousedown', this.onMouseDown, { passive: true });
+    window.addEventListener('touchstart', this.onTouchStart, { passive: true });
+    window.addEventListener('keydown', this.onKeyDown, { passive: true });
+    window.addEventListener('resize', this.onResize, { passive: true });
+  }
+
+  disable() {
+    if (!this.enabled) return;
+    this.enabled = false;
+    this.stop();
+    document.documentElement.classList.remove('smooth-scroll-active');
+    window.removeEventListener('wheel', this.onWheel);
+    window.removeEventListener('scroll', this.onNativeScroll);
+    window.removeEventListener('mousedown', this.onMouseDown);
+    window.removeEventListener('touchstart', this.onTouchStart);
+    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('resize', this.onResize);
+  }
+
+  getMaxScroll() {
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
+
+  clampY(y) {
+    return Math.max(0, Math.min(this.getMaxScroll(), y));
+  }
+
+  sync() {
+    this.stop();
+    const y = window.scrollY;
+    this.currentY = y;
+    this.targetY = y;
+    this.lastAppliedY = y;
+  }
+
+  start() {
+    if (this.rafId) return;
+    this.lastTime = 0;
+    this.rafId = requestAnimationFrame(this.tick);
+  }
+
+  stop() {
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
+    this.lastTime = 0;
+  }
+
+  isLocked() {
+    const body = document.body;
+    return (
+      body.classList.contains('cmd-palette-open') ||
+      body.classList.contains('nav-open') ||
+      body.classList.contains('spotlight-open') ||
+      document.documentElement.classList.contains('is-soft-nav')
+    );
+  }
+
+  shouldBypassTarget(target, deltaY) {
+    let el = target instanceof Element ? target : target?.parentElement;
+    while (el && el !== document.body && el !== document.documentElement) {
+      if (
+        el.getAttribute('role') === 'dialog' ||
+        el.classList.contains('mini-term') ||
+        el.classList.contains('cmd-palette') ||
+        el.classList.contains('spotlight')
+      ) {
+        return true;
+      }
+      const style = window.getComputedStyle(el);
+      const overflowY = style.overflowY;
+      if (
+        (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') &&
+        el.scrollHeight > el.clientHeight + 1
+      ) {
+        const canScrollDown = deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+        const canScrollUp = deltaY < 0 && el.scrollTop > 1;
+        if (canScrollDown || canScrollUp) {
+          return true;
+        }
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  onWheel(e) {
+    if (!this.enabled || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.deltaY === 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (this.isLocked() || this.shouldBypassTarget(e.target, e.deltaY)) return;
+
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 24;
+    else if (e.deltaMode === 2) delta *= window.innerHeight;
+    delta = Math.max(-420, Math.min(420, delta));
+
+    if (!this.rafId) {
+      this.currentY = window.scrollY;
+      this.targetY = window.scrollY;
+      this.lastAppliedY = window.scrollY;
+    }
+
+    e.preventDefault();
+    this.activeDamping = this.damping;
+    this.targetY = this.clampY(this.targetY + delta * this.wheelMultiplier);
+    this.start();
+  }
+
+  onNativeScroll() {
+    if (this.isApplying) return;
+    const y = window.scrollY;
+    if (!this.rafId || Math.abs(y - this.lastAppliedY) > 1.5) {
+      this.stop();
+      this.currentY = y;
+      this.targetY = y;
+      this.lastAppliedY = y;
+    }
+  }
+
+  onMouseDown(e) {
+    if (e.button === 1 || e.clientX >= document.documentElement.clientWidth) {
+      this.sync();
+    }
+  }
+
+  onTouchStart() {
+    this.sync();
+  }
+
+  onKeyDown(e) {
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    if (
+      e.key === 'ArrowUp' ||
+      e.key === 'ArrowDown' ||
+      e.key === 'PageUp' ||
+      e.key === 'PageDown' ||
+      e.key === 'Home' ||
+      e.key === 'End' ||
+      e.key === ' '
+    ) {
+      this.sync();
+    }
+  }
+
+  onResize() {
+    this.targetY = this.clampY(this.targetY);
+    this.currentY = this.clampY(this.currentY);
+  }
+
+  applyScroll(y) {
+    this.isApplying = true;
+    window.scrollTo(window.scrollX, y);
+    this.lastAppliedY = window.scrollY;
+    this.isApplying = false;
+  }
+
+  tick(now) {
+    const dt = this.lastTime ? Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000)) : 1 / 60;
+    this.lastTime = now;
+
+    const maxScroll = this.getMaxScroll();
+    this.targetY = Math.max(0, Math.min(maxScroll, this.targetY));
+    const diff = this.targetY - this.currentY;
+
+    if (Math.abs(diff) <= this.stopThreshold) {
+      this.currentY = this.targetY;
+      this.applyScroll(this.currentY);
+      this.stop();
+      return;
+    }
+
+    const alpha = 1 - Math.exp(-this.activeDamping * dt);
+    this.currentY += diff * alpha;
+    this.applyScroll(this.currentY);
+    this.rafId = requestAnimationFrame(this.tick);
+  }
+
+  scrollTo(target, { instant = false, block = 'start' } = {}) {
+    let destY = 0;
+    if (typeof target === 'number') {
+      destY = target;
+    } else if (target instanceof Element) {
+      const rect = target.getBoundingClientRect();
+      if (block === 'center') {
+        destY = rect.top + window.scrollY - Math.max(0, (window.innerHeight - rect.height) / 2);
+      } else {
+        const marginTop = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+        destY = rect.top + window.scrollY - marginTop;
+      }
+    } else {
+      return;
+    }
+
+    destY = this.clampY(destY);
+
+    if (instant || !this.enabled) {
+      this.stop();
+      this.applyScroll(destY);
+      this.currentY = window.scrollY;
+      this.targetY = window.scrollY;
+      return;
+    }
+
+    if (!this.rafId) {
+      this.currentY = window.scrollY;
+      this.lastAppliedY = window.scrollY;
+    }
+    this.targetY = destY;
+    this.activeDamping = this.anchorDamping;
+    this.start();
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   getProjectsCatalog();
+  new SmoothScroll();
   new OceanBoot();
   bootPage();
   new SumiInkTransition();

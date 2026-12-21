@@ -59,6 +59,10 @@ html {
   scroll-behavior: smooth;
 }
 
+html.smooth-scroll-active {
+  scroll-behavior: auto;
+}
+
 /* Proportional scaling for large monitors, ultrawides & 4K TVs */
 @media (min-width: 112em) {
   html {
