@@ -56,6 +56,8 @@ const I18N = {
       oceanOff: 'Disable reduced ocean',
       oceanPause: 'Pause ocean',
       oceanResume: 'Resume ocean',
+      themeDark: 'Switch to dark mode (Sumi ink)',
+      themeLight: 'Switch to light mode (Washi paper)',
       feedPond: 'Scatter food for koi',
       feedModeOn: 'Enable feed mode (F)',
       feedModeOff: 'Disable feed mode (F)',
@@ -187,6 +189,8 @@ const I18N = {
       oceanOff: 'Désactiver l’océan réduit',
       oceanPause: 'Mettre l’océan en pause',
       oceanResume: 'Reprendre l’océan',
+      themeDark: 'Passer en mode sombre (encre sumi)',
+      themeLight: 'Passer en mode clair (papier washi)',
       feedPond: 'Nourrir les koïs',
       feedModeOn: 'Activer le mode nourrir (F)',
       feedModeOff: 'Quitter le mode nourrir (F)',
@@ -299,8 +303,121 @@ const BLUE_FISH_LIGHT = [
   [72, 148, 220]
 ];
 
-function getEffectiveColorScheme() {
+const THEME_STORAGE_KEY = 'portfolio-theme';
+
+function readThemePref() {
+  try {
+    const v = localStorage.getItem(THEME_STORAGE_KEY);
+    if (v === 'dark' || v === 'light') return v;
+  } catch {}
   return 'light';
+}
+
+function getEffectiveColorScheme() {
+  const attr = document.documentElement.dataset.theme;
+  if (attr === 'dark' || attr === 'light') return attr;
+  return readThemePref();
+}
+
+function applyTheme(nextTheme, { animate = true, origin = null } = {}) {
+  const theme = nextTheme === 'dark' ? 'dark' : 'light';
+  const prevPalette = window.__oceanCurrentPalette || readOceanPaletteFromCss();
+  if (animate && !systemReducedMotion()) {
+    document.documentElement.classList.add('is-theme-switching');
+    window.clearTimeout(window.__themeSwitchTimer);
+    window.__themeSwitchTimer = window.setTimeout(() => {
+      document.documentElement.classList.remove('is-theme-switching');
+    }, 420);
+  }
+  document.documentElement.dataset.theme = theme;
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {}
+
+  const metaColor = document.querySelector('meta[name="theme-color"]');
+  if (metaColor) metaColor.setAttribute('content', theme === 'dark' ? '#111316' : '#f5f0e6');
+  const metaScheme = document.querySelector('meta[name="color-scheme"]');
+  if (metaScheme) metaScheme.setAttribute('content', theme);
+
+  syncThemeToggleButtons();
+
+  const targetPalette = readOceanPaletteFromCss();
+  if (window.__oceanEngine) {
+    if (origin && typeof window.__oceanEngine.ripple === 'function') {
+      window.__oceanEngine.ripple(origin.x, origin.y);
+    }
+    syncOceanAtmosphere({
+      animate,
+      duration: 500,
+      preserveFishCount: true,
+      fromPalette: prevPalette,
+      toPalette: targetPalette
+    });
+  }
+
+  const threePal = readThreeScenesPalette();
+  if (window.__arch3DInstances) {
+    window.__arch3DInstances.forEach((inst) => inst.setPalette?.(threePal));
+  }
+}
+
+function toggleTheme(origin = null) {
+  const next = getEffectiveColorScheme() === 'dark' ? 'light' : 'dark';
+  applyTheme(next, { animate: true, origin });
+  return next;
+}
+
+function syncThemeToggleButtons() {
+  const isDark = getEffectiveColorScheme() === 'dark';
+  const isFr = currentLocale() === 'fr';
+  const label = isDark
+    ? isFr
+      ? 'Passer en mode clair'
+      : 'Switch to light mode'
+    : isFr
+      ? 'Passer en mode sombre'
+      : 'Switch to dark mode';
+  document.querySelectorAll('.header__theme-btn').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(isDark));
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    btn.textContent = isDark ? '◐' : '◑';
+  });
+}
+
+function ensureHeaderThemeToggle(signal) {
+  const makeBtn = (extraClass = '') => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = extraClass ? `header__theme-btn ${extraClass}` : 'header__theme-btn';
+    btn.addEventListener(
+      'click',
+      (e) => {
+        toggleTheme({ x: e.clientX, y: e.clientY });
+      },
+      { signal }
+    );
+    return btn;
+  };
+
+  const headerContent = document.querySelector('.header__content');
+  if (headerContent) {
+    const langList = headerContent.querySelector('.header__lang');
+    if (langList && !langList.querySelector('.header__lang-theme')) {
+      const li = document.createElement('li');
+      li.className = 'header__lang-theme';
+      li.appendChild(makeBtn());
+      langList.appendChild(li);
+    }
+    if (!headerContent.querySelector('.header__theme-btn--mobile')) {
+      const toggleBtn = headerContent.querySelector('.header__toggle');
+      const mobileBtn = makeBtn('header__theme-btn--mobile');
+      if (toggleBtn) headerContent.insertBefore(mobileBtn, toggleBtn);
+      else headerContent.appendChild(mobileBtn);
+    }
+  }
+
+  syncThemeToggleButtons();
 }
 
 function toggleOceanFeedMode() {
@@ -3149,6 +3266,15 @@ class CommandPalette {
       keywords: 'cv resume pdf'
     });
 
+    const isDarkTheme = getEffectiveColorScheme() === 'dark';
+    items.push({
+      group: ui.actions,
+      label: isDarkTheme ? ui.themeLight || 'Switch to light mode' : ui.themeDark || 'Switch to dark mode',
+      meta: isDarkTheme ? '◐' : '◑',
+      action: 'toggle-theme',
+      keywords: 'theme dark light sombre clair mode night washi sumi'
+    });
+
     const powerOn = systemReducedMotion() || readOceanPowerPref();
     items.push({
       group: ui.actions,
@@ -3404,6 +3530,11 @@ class CommandPalette {
     if (item.action === 'open-terminal') {
       this.close();
       window.__miniTerminal?.show();
+      return;
+    }
+    if (item.action === 'toggle-theme') {
+      this.close();
+      toggleTheme();
       return;
     }
     if (item.action === 'copy-email') {
@@ -5996,7 +6127,7 @@ class ArchDiagram {
       { signal }
     );
 
-    // Default to 3D Iso on project pages when motion is not reduced
+    // Default to 3D Iso on all viewports when motion is not reduced
     const prefersReduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!prefersReduced) {
       setArchMode('3d');
@@ -6479,6 +6610,13 @@ class MiniTerminal {
       return;
     }
 
+    if (cmd === 'theme' || cmd === 'dark' || cmd === 'light') {
+      const target = cmd === 'dark' ? 'dark' : cmd === 'light' ? 'light' : getEffectiveColorScheme() === 'dark' ? 'light' : 'dark';
+      applyTheme(target, { animate: true });
+      this.printLine(target === 'dark' ? 'Theme: dark (Sumi ink)' : 'Theme: light (Washi paper)', 'is-accent');
+      return;
+    }
+
     if (cmd === 'pause') {
       toggleOceanPause();
       const paused = isOceanPaused();
@@ -6681,6 +6819,7 @@ function bootPage(options = {}) {
   });
   syncCopyrightYears();
   ensureFooterRoseMark();
+  ensureHeaderThemeToggle(signal);
   new PondContemplation(signal);
   new ColophonModal(signal);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -7130,13 +7269,13 @@ class SoftNav {
           : this.docScrollMemory.has(nextKey)
             ? this.docScrollMemory.get(nextKey)
             : null;
-      if (nextNavId != null) this.currentNavId = nextNavId;
 
       if (nextKey === this.currentDocKey && !this.pending) {
-        if (location.hash) {
-          this.scrollToHash(location.hash, 'smooth');
-        } else if (typeof savedY === 'number') {
+        if (nextNavId != null) this.currentNavId = nextNavId;
+        if (typeof savedY === 'number') {
           smoothScrollToTarget(savedY);
+        } else if (location.hash) {
+          this.scrollToHash(location.hash, 'smooth');
         } else {
           smoothScrollToTarget(0);
         }
@@ -7146,7 +7285,7 @@ class SoftNav {
         this.queuedPop = { href: location.href, restoreScrollY: savedY, navId: nextNavId };
         return;
       }
-      this.load(location.href, false, null, '', savedY);
+      this.load(location.href, false, null, '', savedY, nextNavId);
     });
   }
 
@@ -7335,7 +7474,7 @@ class SoftNav {
     return true;
   }
 
-  async load(href, push, origin = null, label = '', restoreScrollY = null) {
+  async load(href, push, origin = null, label = '', restoreScrollY = null, popNavId = null) {
     if (this.pending) return;
     if (!isSafeSameOriginHref(href)) return;
     if (push) this.saveCurrentScroll();
@@ -7420,6 +7559,8 @@ class SoftNav {
           this.navCounter += 1;
           this.currentNavId = this.navCounter;
           history.pushState({ soft: true, navId: this.currentNavId }, '', href);
+        } else if (popNavId != null) {
+          this.currentNavId = popNavId;
         }
         this.currentDocKey = this.getDocKey(targetUrl);
 
@@ -7430,12 +7571,7 @@ class SoftNav {
           fromFish
         });
 
-        if (targetUrl.hash) {
-          this.scrollToHash(targetUrl.hash, 'auto');
-          requestAnimationFrame(() => {
-            this.scrollToHash(targetUrl.hash, 'auto');
-          });
-        } else if (typeof restoreScrollY === 'number' && restoreScrollY > 0) {
+        if (!push && typeof restoreScrollY === 'number') {
           const applyRestored = () => {
             const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
             window.scrollTo(0, Math.min(restoreScrollY, maxY));
@@ -7456,6 +7592,11 @@ class SoftNav {
             },
             { once: true }
           );
+        } else if (targetUrl.hash) {
+          this.scrollToHash(targetUrl.hash, 'auto');
+          requestAnimationFrame(() => {
+            this.scrollToHash(targetUrl.hash, 'auto');
+          });
         } else {
           window.scrollTo(0, 0);
           window.__smoothScroll?.sync();
@@ -7512,9 +7653,8 @@ class SoftNav {
       if (this.queuedPop) {
         const next = this.queuedPop;
         this.queuedPop = null;
-        if (next.navId != null) this.currentNavId = next.navId;
         if (this.getDocKey(new URL(next.href, location.href)) !== this.currentDocKey) {
-          this.load(next.href, false, null, '', next.restoreScrollY);
+          this.load(next.href, false, null, '', next.restoreScrollY, next.navId);
         }
       }
     }
@@ -7560,9 +7700,13 @@ class SmoothScroll {
     this.tick = this.tick.bind(this);
 
     this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
     this.onMotionChange = () => this.updateEnabled();
     if (typeof this.reducedMotionQuery.addEventListener === 'function') {
       this.reducedMotionQuery.addEventListener('change', this.onMotionChange);
+    }
+    if (typeof this.finePointerQuery.addEventListener === 'function') {
+      this.finePointerQuery.addEventListener('change', this.onMotionChange);
     }
 
     window.__smoothScroll = this;
@@ -7570,7 +7714,7 @@ class SmoothScroll {
   }
 
   updateEnabled() {
-    const shouldEnable = !this.reducedMotionQuery.matches;
+    const shouldEnable = !this.reducedMotionQuery.matches && this.finePointerQuery.matches;
     if (shouldEnable === this.enabled) return;
     if (shouldEnable) this.enable();
     else this.disable();
@@ -8274,18 +8418,24 @@ class ColophonModal {
     const rows = isFr
       ? [
           ['Architecture', '0 framework · HTML statique, CSS natif, Vanilla JS & TypeScript (esbuild + LightningCSS)'],
-          ['Moteurs', 'Étang koïs Canvas 2D · Shader Sumi-e WebGL · Diagramme 3D Three.js (lazy) · Scroll inertiel & FLIP natif'],
+          ['Moteurs', 'Étang koïs Canvas 2D · Shader Sumi-e WebGL · Diagramme 3D Three.js (lazy) · FLIP natif'],
           ['Typographie', 'Instrument Serif · Inter · JetBrains Mono'],
-          ['Papier vivant', this.getDaylightLabel()],
-          ['Raccourcis PC', 'Ctrl/⌘K Palette · Espace Pause · F Nourrir · C Contemplation (F11) · ² Terminal']
+          ['Papier vivant', this.getDaylightLabel()]
         ]
       : [
           ['Architecture', '0 frameworks · Static HTML, native CSS, Vanilla JS & TypeScript (esbuild + LightningCSS)'],
-          ['Engines', 'Canvas 2D Koi Pond · WebGL Sumi-e Shader · Three.js 3D Arch (lazy) · Inertial Scroll & native FLIP'],
+          ['Engines', 'Canvas 2D Koi Pond · WebGL Sumi-e Shader · Three.js 3D Arch (lazy) · native FLIP'],
           ['Typography', 'Instrument Serif · Inter · JetBrains Mono'],
-          ['Living paper', this.getDaylightLabel()],
-          ['Desktop keys', 'Ctrl/⌘K Palette · Space Pause · F Feed · C Contemplation (F11) · ² Terminal']
+          ['Living paper', this.getDaylightLabel()]
         ];
+
+    if (isDesktopKeyboardEnv()) {
+      rows.push(
+        isFr
+          ? ['Raccourcis PC', 'Ctrl/⌘K Palette · Espace Pause · F Nourrir · C Contemplation (F11) · ² Terminal']
+          : ['Desktop keys', 'Ctrl/⌘K Palette · Space Pause · F Feed · C Contemplation (F11) · ² Terminal']
+      );
+    }
 
     rows.forEach(([k, v], idx) => {
       const row = document.createElement('div');
@@ -8357,6 +8507,7 @@ class ColophonModal {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  document.documentElement.dataset.theme = readThemePref();
   new GrenobleDaylight();
   getProjectsCatalog();
   new SmoothScroll();
