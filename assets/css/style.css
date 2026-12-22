@@ -178,6 +178,13 @@ html[data-theme="dark"] [data-universe="kube"] {
   --accent: #d4a84b;
 }
 
+html[data-theme="dark"] [data-universe="lpo"] {
+  --koi-beni: #5ca87c;
+  --koi-orange: #d49552;
+  --koi-kin: #7cb872;
+  --accent: #5ca87c;
+}
+
 html[data-theme="dark"] .btn--solid:hover {
   color: #fbf8f2;
 }
@@ -3791,6 +3798,13 @@ html.is-soft-nav .header {
   --koi-orange: #a8741a;
   --koi-kin: #8a5a12;
   --accent: #8a5a12;
+}
+
+[data-universe="lpo"] {
+  --koi-beni: #356648;
+  --koi-orange: #8a5832;
+  --koi-kin: #4e6b44;
+  --accent: #356648;
 }
 
 /* Feed mode cursor cue on pond */

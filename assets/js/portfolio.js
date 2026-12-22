@@ -607,7 +607,8 @@ const PROJECT_COVER_IMAGES = {
   'uber-vuejs-dotnet': '/assets/webp/uber-s4/home.webp',
   'la-guilde-des-seigneurs': '/assets/webp/la-guilde-des-seigneurs/homepage-api.webp',
   docker: '/assets/og/docker.png',
-  kube: '/assets/webp/kube/main.webp'
+  kube: '/assets/webp/kube/main.webp',
+  lpo: '/assets/webp/lpo/power-bi.webp'
 };
 
 class ProjectFilters {

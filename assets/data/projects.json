@@ -4,7 +4,7 @@
       "id": "smarthome-lite",
       "featured": true,
       "featuredOrder": 0,
-      "order": 15,
+      "order": 12,
       "titles": {
         "fr": "SmartHome Lite",
         "en": "SmartHome Lite"
@@ -56,7 +56,7 @@
       "id": "heva",
       "featured": true,
       "featuredOrder": 1,
-      "order": 11,
+      "order": 9,
       "titles": {
         "fr": "Helvetic Events",
         "en": "Helvetic Events"
@@ -96,7 +96,7 @@
       "id": "shared-ia",
       "featured": true,
       "featuredOrder": 2,
-      "order": 14,
+      "order": 11,
       "titles": {
         "fr": "Shared IA",
         "en": "Shared IA"
@@ -135,7 +135,7 @@
       "id": "uber-laravel",
       "featured": true,
       "featuredOrder": 3,
-      "order": 7,
+      "order": 6,
       "titles": {
         "fr": "Uber Laravel",
         "en": "Uber Laravel"
@@ -148,6 +148,7 @@
         "PostgreSQL",
         "SQL",
         "Bootstrap",
+        "HTML/CSS",
         "Vite",
         "Axios",
         "Node.js",
@@ -177,7 +178,7 @@
       "id": "uber-vuejs-dotnet",
       "featured": true,
       "featuredOrder": 4,
-      "order": 9,
+      "order": 7,
       "titles": {
         "fr": "Uber Vue/.NET",
         "en": "Uber Vue/.NET"
@@ -220,7 +221,7 @@
     {
       "id": "la-guilde-des-seigneurs",
       "featured": false,
-      "order": 16,
+      "order": 13,
       "titles": {
         "fr": "La Guilde des Seigneurs",
         "en": "La Guilde des Seigneurs"
@@ -232,6 +233,7 @@
         "Doctrine",
         "JWT",
         "Bootstrap",
+        "HTML/CSS",
         "Twig",
         "JavaScript",
         "OpenAPI",
@@ -255,7 +257,7 @@
     {
       "id": "docker",
       "featured": false,
-      "order": 10,
+      "order": 8,
       "titles": {
         "fr": "Docker & Kubernetes",
         "en": "Docker & Kubernetes"
@@ -292,7 +294,7 @@
     {
       "id": "kube",
       "featured": false,
-      "order": 6,
+      "order": 5,
       "titles": {
         "fr": "KUBE",
         "en": "KUBE"
@@ -358,7 +360,7 @@
     {
       "id": "lpo",
       "featured": false,
-      "order": 5,
+      "order": 4,
       "titles": {
         "fr": "LPO",
         "en": "LPO"
@@ -375,37 +377,16 @@
         "Git",
         "GitHub"
       ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/showcase/lpo"
-    },
-    {
-      "id": "flutter-apps",
-      "featured": false,
-      "order": 8,
-      "titles": {
-        "fr": "Flutter",
-        "en": "Flutter"
-      },
-      "technologies": [
-        "Flutter",
-        "Dart",
-        "Provider",
-        "HTTP",
-        "RESTful API",
-        "Firebase",
-        "Material 3",
-        "Gradle",
-        "VS Code",
-        "Git",
-        "GitHub"
-      ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/mobile/flutter"
+      "githubOnly": false,
+      "detailPaths": {
+        "en": "/en/projects/lpo.html",
+        "fr": "/fr/projets/lpo.html"
+      }
     },
     {
       "id": "swift-apps",
       "featured": false,
-      "order": 12,
+      "order": 10,
       "titles": {
         "fr": "Swift",
         "en": "Swift"
@@ -423,30 +404,9 @@
       "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/mobile/swift"
     },
     {
-      "id": "kotlin-apps",
-      "featured": false,
-      "order": 13,
-      "titles": {
-        "fr": "Kotlin",
-        "en": "Kotlin"
-      },
-      "technologies": [
-        "Kotlin",
-        "Jetpack Compose",
-        "Gradle",
-        "Android Studio",
-        "Material 3",
-        "JUnit",
-        "Git",
-        "GitHub"
-      ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/mobile/kotlin"
-    },
-    {
       "id": "dotnet-core-projects",
       "featured": false,
-      "order": 4,
+      "order": 3,
       "titles": {
         "fr": ".NET Core",
         "en": ".NET Core"
@@ -501,33 +461,6 @@
       ],
       "githubOnly": true,
       "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/python"
-    },
-    {
-      "id": "web-projects",
-      "featured": false,
-      "order": 3,
-      "titles": {
-        "fr": "Web",
-        "en": "Web"
-      },
-      "technologies": [
-        "PHP",
-        "OOP",
-        "Design Patterns",
-        "MVC",
-        "MySQL",
-        "HTML/CSS",
-        "JavaScript",
-        "Node.js",
-        "Express.js",
-        "Socket.io",
-        "Phaser",
-        "VS Code",
-        "Git",
-        "GitHub"
-      ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/web"
     }
   ]
 }
