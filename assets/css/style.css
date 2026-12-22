@@ -1168,6 +1168,23 @@ textarea {
   font-weight: 600;
 }
 
+.projects-filters-search__fallback {
+  padding: 0.44rem 0.75rem;
+  font-size: 0.74rem;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+}
+
+.projects-filters-search__fallback a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.projects-filters-search__fallback a:hover,
+.projects-filters-search__fallback a:focus-visible {
+  color: var(--koi-beni, #dc382a);
+}
+
 .projects-filters-search__list [role='option'] {
   display: flex;
   align-items: center;

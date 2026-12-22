@@ -18,7 +18,8 @@ const I18N = {
       clearSearch: 'Clear search',
       clearFilters: 'Clear active filters',
       indexTitle: (n) => `Available stack · ${n} technologies`,
-      notFound: (q) => `“${q}” is not in this portfolio`,
+      notFound: (q) => `“${q}” is not in the showcase list`,
+      notFoundGithub: 'Browse labs & coursework on GitHub ↗',
       closestHint: 'Try one of the available technologies:'
     },
     contactForm: {
@@ -151,7 +152,8 @@ const I18N = {
       clearSearch: 'Effacer la saisie',
       clearFilters: 'Effacer les filtres actifs',
       indexTitle: (n) => `Stack disponible · ${n} technologies`,
-      notFound: (q) => `« ${q} » n’est pas présent dans ce portfolio`,
+      notFound: (q) => `« ${q} » ne figure pas dans les projets vitrines`,
+      notFoundGithub: 'Voir les labs & TP sur GitHub ↗',
       closestHint: 'Technologies disponibles :'
     },
     contactForm: {
@@ -1163,6 +1165,16 @@ class ProjectFilters {
       msgSpan.textContent = msg;
       empty.append(xIcon, msgSpan);
       this.searchList.appendChild(empty);
+
+      const fallback = document.createElement('li');
+      fallback.className = 'projects-filters-search__fallback';
+      const fallbackLink = document.createElement('a');
+      fallbackLink.href = 'https://github.com/melih0132/all-my-projects';
+      fallbackLink.target = '_blank';
+      fallbackLink.rel = 'noreferrer';
+      fallbackLink.textContent = ui.notFoundGithub || 'Browse labs & coursework on GitHub ↗';
+      fallback.appendChild(fallbackLink);
+      this.searchList.appendChild(fallback);
 
       const hint = document.createElement('li');
       hint.className = 'projects-filters-search__head';

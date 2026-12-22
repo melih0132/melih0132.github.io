@@ -315,49 +315,6 @@
       }
     },
     {
-      "id": "evit-shuriken",
-      "featured": false,
-      "order": 0,
-      "titles": {
-        "fr": "Evit'Shuriken",
-        "en": "Evit'Shuriken"
-      },
-      "technologies": [
-        ".NET/C#",
-        "WPF",
-        "XAML",
-        "Visual Studio",
-        "Git",
-        "GitHub"
-      ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/dotnet/without-db/wpf/evit-shuriken"
-    },
-    {
-      "id": "dortan-app",
-      "featured": false,
-      "order": 1,
-      "titles": {
-        "fr": "DortanApp",
-        "en": "DortanApp"
-      },
-      "technologies": [
-        ".NET/C#",
-        "WPF",
-        "XAML",
-        "SQL",
-        "PostgreSQL",
-        "pgAdmin4",
-        "Figma",
-        "Visual Studio",
-        "Git",
-        "GitHub",
-        "UML"
-      ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/dotnet/with-db/dortan-app"
-    },
-    {
       "id": "lpo",
       "featured": false,
       "order": 4,
@@ -382,85 +339,6 @@
         "en": "/en/projects/lpo.html",
         "fr": "/fr/projets/lpo.html"
       }
-    },
-    {
-      "id": "swift-apps",
-      "featured": false,
-      "order": 10,
-      "titles": {
-        "fr": "Swift",
-        "en": "Swift"
-      },
-      "technologies": [
-        "Swift",
-        "UIKit",
-        "Foundation",
-        "Xcode",
-        "iOS",
-        "Git",
-        "GitHub"
-      ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/mobile/swift"
-    },
-    {
-      "id": "dotnet-core-projects",
-      "featured": false,
-      "order": 3,
-      "titles": {
-        "fr": ".NET Core",
-        "en": ".NET Core"
-      },
-      "technologies": [
-        "ASP.NET Core",
-        ".NET Core",
-        "C#",
-        "RESTful API",
-        "Entity Framework Core",
-        "WinUI 3",
-        "XAML",
-        "MVVM",
-        "PostgreSQL",
-        "Swagger",
-        "xUnit",
-        "MSTest",
-        "Moq",
-        "Visual Studio",
-        "VS Code",
-        "Git",
-        "GitHub",
-        "Postman"
-      ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/dotnet/net-core"
-    },
-    {
-      "id": "python-projects",
-      "featured": false,
-      "order": 2,
-      "titles": {
-        "fr": "Python",
-        "en": "Python"
-      },
-      "technologies": [
-        "Python",
-        "Tkinter",
-        "SQLite",
-        "NumPy",
-        "Matplotlib",
-        "scikit-learn",
-        "Pygame",
-        "MQTT",
-        "MongoDB",
-        "OpenAI",
-        "Git",
-        "GitHub",
-        "VS Code",
-        "PyCharm",
-        "pip"
-      ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/python"
     }
   ]
 }
