@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f0e6">
+  <meta name="description" content="DevOps & containerization track: multi-service Docker Compose stacks, Kubernetes (quote-app), and CI/CD pipeline (todo-production)." />
+  <link rel="canonical" href="https://melih0132.github.io/en/projects/docker.html" />
+  <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/docker.html" />
+  <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/docker.html" />
+  <link rel="alternate" hreflang="x-default" href="https://melih0132.github.io/en/projects/docker.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Melih CETINKAYA" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Docker & Kubernetes | Melih CETINKAYA" />
+  <meta property="og:description" content="DevOps & containerization track: multi-service Docker Compose stacks, Kubernetes (quote-app), and CI/CD pipeline (todo-production)." />
+  <meta property="og:url" content="https://melih0132.github.io/en/projects/docker.html" />
+  <meta property="og:image" content="https://melih0132.github.io/assets/og/docker.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="/assets/css/style.min.css" />
+  <link rel="icon" href="/assets/img/logo.png" type="image/png">
+  <title>Docker &amp; Kubernetes | Melih CETINKAYA</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Docker & Kubernetes",
+    "description": "DevOps & containerization track: multi-service Docker Compose stacks, Kubernetes (quote-app), and CI/CD pipeline (todo-production).",
+    "url": "https://melih0132.github.io/en/projects/docker.html",
+    "image": "https://melih0132.github.io/assets/og/docker.png",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Melih CETINKAYA",
+      "url": "https://melih0132.github.io/en/"
+    },
+    "programmingLanguage": [
+      "Docker",
+      "Docker Compose",
+      "Kubernetes",
+      "Node.js",
+      "Express.js",
+      "Fastify",
+      "PHP",
+      "Composer",
+      "Sass",
+      "Apache",
+      "Nginx",
+      "MongoDB",
+      "MariaDB",
+      "PostgreSQL",
+      "Redis",
+      "PHPUnit",
+      "PHPStan",
+      "GitHub Actions",
+      "GitLab CI",
+      "Git",
+      "GitHub"
+    ],
+    "codeRepository": "https://github.com/melih0132/all-my-projects/tree/main/docker"
+  }
+  </script>
+</head>
+<body data-ocean-fish="48" data-universe="docker">
+  <canvas class="ocean" data-ocean aria-hidden="true"></canvas>
+  <div class="site">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="header">
+      <div class="header__content">
+        <a class="header__brand" href="/en/">Melih C.</a>
+        <ul class="header__links">
+          <li><a class="header__link" href="/en/">Home</a></li>
+          <li><a class="header__link" href="/en/#projects">Projects</a></li>
+          <li><a class="header__link" href="/en/#about">About</a></li>
+          <li><a class="header__link" href="/en/#contact">Contact</a></li>
+        </ul>
+        <ul class="header__lang">
+          <li><a href="/fr/projets/docker.html" data-set-lang="fr">FR</a></li>
+          <li><a href="/en/projects/docker.html" data-set-lang="en" aria-current="true">EN</a></li>
+        </ul>
+        <button class="header__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-panel">Menu</button>
+      </div>
+      <div class="header__panel" id="nav-panel" data-nav-panel>
+        <ul>
+          <li><a href="/en/">Home</a></li>
+          <li><a href="/en/#projects">Projects</a></li>
+          <li><a href="/en/#about">About</a></li>
+          <li><a href="/en/#contact">Contact</a></li>
+        </ul>
+        <ul class="header__lang">
+          <li><a href="/fr/projets/docker.html" data-set-lang="fr">FR</a></li>
+          <li><a href="/en/projects/docker.html" data-set-lang="en" aria-current="true">EN</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="project-hero">
+        <div class="wrap">
+          <h1 class="project-hero__title">Docker &amp; Kubernetes</h1>
+          <div class="project-hero__lead">
+            <p>Four-stage containerized infrastructure track: custom images, multi-service Docker Compose stacks, Kubernetes manifests (<code>quote-app</code>), and CI/CD delivery (<code>todo-production</code>).</p>
+          </div>
+          <div class="hero__actions">
+            <a class="btn btn--solid" href="https://github.com/melih0132/all-my-projects/tree/main/docker" target="_blank" rel="noreferrer">View on GitHub</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="project-body">
+        <section class="project-block">
+          <div class="wrap">
+            <h2>Overview</h2>
+            <p>Progressive reproducible infrastructure under <code>docker/</code>: minimal Alpine images &amp; containerized Sass builds, multi-service Compose stacks (Node.js/MongoDB, PHP/Apache/MariaDB), Kubernetes orchestration for <code>quote-app</code> (Fastify + PostgreSQL 16), and a production-oriented <code>todo-production</code> stack (Nginx, custom PHP image, PostgreSQL 15, Redis 7).</p>
+            <p>Each stage emphasizes network isolation, persistent volumes, environment-driven configuration, and automated CI/CD pipelines (GitHub Actions Docker Hub publish workflow, GitLab CI, PHPUnit, and PHPStan).</p>
+          </div>
+        </section>
+
+        <section class="project-block" data-arch-section>
+          <div class="wrap">
+            <h2>Architecture</h2>
+            <div class="arch-diagram">
+              <svg class="arch-svg" viewBox="0 0 1026 446" role="img" aria-label="Docker Compose, Kubernetes, and CI/CD architecture diagram">
+                <defs>
+                  <marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--accent)" />
+                  </marker>
+                </defs>
+                <g transform="translate(10, 18)" data-arch-node="cicd" data-arch-techs="docker,github-actions,gitlab-ci,phpunit,phpstan" tabindex="0" role="button">
+                  <rect width="206" height="194" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
+                  <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">IMAGES &amp; CI/CD</text>
+                  <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">Docker &amp; Actions</text>
+                  <text x="16" y="90" fill="var(--muted)" font-size="16">Alpine Dockerfiles</text>
+                  <text x="16" y="112" fill="var(--muted)" font-size="16">GitHub Actions</text>
+                  <text x="16" y="134" fill="var(--muted)" font-size="16">GitLab CI · Push</text>
+                  <text x="16" y="156" fill="var(--muted)" font-size="16">PHPUnit · PHPStan</text>
+                </g>
+                <g transform="translate(10, 234)" data-arch-node="compose" data-arch-techs="docker-compose,nginx,php,redis,postgresql" tabindex="0" role="button">
+                  <rect width="206" height="194" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
+                  <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">PROD COMPOSE</text>
+                  <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">Todo Production</text>
+                  <text x="16" y="90" fill="var(--muted)" font-size="16">Nginx Reverse Proxy</text>
+                  <text x="16" y="112" fill="var(--muted)" font-size="16">Custom PHP Image</text>
+                  <text x="16" y="134" fill="var(--muted)" font-size="16">PostgreSQL · Redis</text>
+                  <text x="16" y="156" fill="var(--muted)" font-size="16">Bridge Network</text>
+                </g>
+                <g transform="translate(388, 34)" data-arch-node="k8s" data-arch-techs="kubernetes,fastify,node-js,docker" tabindex="0" role="button">
+                  <rect width="250" height="378" rx="2" fill="var(--surface-elevated)" stroke="var(--accent)" stroke-width="1.5" />
+                  <text x="16" y="114" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">K8S ORCHESTRATION</text>
+                  <text x="16" y="144" fill="var(--koi-shiro)" font-size="18" font-weight="600">Kubernetes · Quote</text>
+                  <text x="16" y="176" fill="var(--muted)" font-size="16">Namespace quote-lab</text>
+                  <text x="16" y="198" fill="var(--muted)" font-size="16">RollingUpdate (0 down)</text>
+                  <text x="16" y="220" fill="var(--muted)" font-size="16">Probes /health</text>
+                  <text x="16" y="242" fill="var(--muted)" font-size="16">CPU/RAM Requests</text>
+                  <text x="16" y="264" fill="var(--muted)" font-size="16">Fastify · Service</text>
+                </g>
+                <g transform="translate(810, 18)" data-arch-node="persistence" data-arch-techs="postgresql,kubernetes" tabindex="0" role="button">
+                  <rect width="206" height="194" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
+                  <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">K8S PERSISTENCE</text>
+                  <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">PostgreSQL &amp; PVC</text>
+                  <text x="16" y="90" fill="var(--muted)" font-size="16">PVC postgres-data</text>
+                  <text x="16" y="112" fill="var(--muted)" font-size="16">ConfigMap init.sql</text>
+                  <text x="16" y="134" fill="var(--muted)" font-size="16">Secret DATABASE_URL</text>
+                  <text x="16" y="156" fill="var(--muted)" font-size="16">Postgres 16 Alpine</text>
+                </g>
+                <g transform="translate(810, 234)" data-arch-node="stacks" data-arch-techs="express-js,mongodb,mariadb,apache,sass" tabindex="0" role="button">
+                  <rect width="206" height="194" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
+                  <text x="16" y="28" fill="var(--accent)" font-size="13" letter-spacing="0.4" font-weight="600">MULTI-SERVICE</text>
+                  <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">Compose Labs</text>
+                  <text x="16" y="90" fill="var(--muted)" font-size="16">Node · Express</text>
+                  <text x="16" y="112" fill="var(--muted)" font-size="16">MongoDB · MariaDB</text>
+                  <text x="16" y="134" fill="var(--muted)" font-size="16">Apache · Sass</text>
+                  <text x="16" y="156" fill="var(--muted)" font-size="16">Named Volumes</text>
+                </g>
+                <g>
+                  <line x1="224" y1="115" x2="380" y2="115" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" />
+                  <text x="302" y="103" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">Build &amp; Push</text>
+                </g>
+                <g>
+                  <line x1="224" y1="331" x2="380" y2="331" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+                  <text x="302" y="319" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">Compose / K8s</text>
+                </g>
+                <g>
+                  <line x1="646" y1="115" x2="802" y2="115" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+                  <text x="724" y="103" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">PVC · Secrets</text>
+                </g>
+                <g>
+                  <line x1="646" y1="331" x2="802" y2="331" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arch-arrow)" marker-start="url(#arch-arrow)" />
+                  <text x="724" y="319" text-anchor="middle" fill="var(--koi-shiro)" font-size="13" letter-spacing="0.3" stroke="var(--surface-base)" stroke-width="5" paint-order="stroke">Local Stacks</text>
+                </g>
+              </svg>
+              <ul class="arch-legend">
+                <li data-arch-legend="cicd"><strong>Build &amp; CI/CD</strong> · Optimized Alpine/PHP Dockerfiles and automated Docker Hub publishing through GitHub Actions, paired with PHPUnit and PHPStan quality checks.</li>
+                <li data-arch-legend="compose"><strong><code>todo-production</code> Stack</strong> · Four-service Docker Compose setup (Nginx, custom PHP, PostgreSQL 15, Redis 7) on an isolated bridge network with dev/prod overrides and <code>.env</code> secrets.</li>
+                <li data-arch-legend="k8s"><strong><code>quote-app</code> on Kubernetes</strong> · Declarative manifests (<code>Deployment</code> with zero-downtime <code>RollingUpdate</code>, <code>/health</code> liveness/readiness probes, CPU/memory quotas, and <code>Service</code>).</li>
+                <li data-arch-legend="persistence"><strong>Storage &amp; Configuration</strong> · PostgreSQL 16 persistence via <code>PersistentVolumeClaim</code>, SQL bootstrapping via <code>ConfigMap</code>, and credential injection via Kubernetes <code>Secret</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="project-block">
+          <div class="wrap">
+            <h2>Features &amp; Components</h2>
+            <ul>
+              <li><strong>Kubernetes (<code>k8s/quote-app</code>)</strong> · Node.js/Fastify + Handlebars + PostgreSQL 16 app with zero-downtime <code>RollingUpdate</code>, HTTP <code>/health</code> probes, <code>PVC</code>, <code>ConfigMap</code>, and <code>Secret</code>.</li>
+              <li><strong>Production Compose (<code>projects/todo-production</code>)</strong> · Nginx reverse proxy, custom PHP image, PostgreSQL 15, Redis 7 cache, <code>docker-compose.override.yml</code>, and GitHub Actions publish workflow.</li>
+              <li><strong>Multi-service stacks (<code>compose/</code>)</strong> · Reproducible Node.js/MongoDB, PHP/Apache/MariaDB, and multi-container Compose topologies.</li>
+              <li><strong>Basics &amp; Quality (<code>basics/</code>, <code>projects/todo-app</code>)</strong> · Minimal Alpine containers, containerized Sass builds, GitLab CI pipelines, PHPUnit tests, and PHPStan static analysis.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="project-block">
+          <div class="wrap">
+            <h2>Stack</h2>
+            <p class="project-tech"><a class="project-tech__item" href="/en/?tech=docker#projects">Docker</a> <a class="project-tech__item" href="/en/?tech=docker-compose#projects">Docker Compose</a> <a class="project-tech__item" href="/en/?tech=kubernetes#projects">Kubernetes</a> <a class="project-tech__item" href="/en/?tech=node-js#projects">Node.js</a> <a class="project-tech__item" href="/en/?tech=express-js#projects">Express.js</a> <a class="project-tech__item" href="/en/?tech=fastify#projects">Fastify</a> <a class="project-tech__item" href="/en/?tech=php#projects">PHP</a> <a class="project-tech__item" href="/en/?tech=composer#projects">Composer</a> <a class="project-tech__item" href="/en/?tech=sass#projects">Sass</a> <a class="project-tech__item" href="/en/?tech=apache#projects">Apache</a> <a class="project-tech__item" href="/en/?tech=nginx#projects">Nginx</a> <a class="project-tech__item" href="/en/?tech=mongodb#projects">MongoDB</a> <a class="project-tech__item" href="/en/?tech=mariadb#projects">MariaDB</a> <a class="project-tech__item" href="/en/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/en/?tech=redis#projects">Redis</a> <a class="project-tech__item" href="/en/?tech=phpunit#projects">PHPUnit</a> <a class="project-tech__item" href="/en/?tech=phpstan#projects">PHPStan</a> <a class="project-tech__item" href="/en/?tech=github-actions#projects">GitHub Actions</a> <a class="project-tech__item" href="/en/?tech=gitlab-ci#projects">GitLab CI</a> <a class="project-tech__item" href="/en/?tech=git#projects">Git</a> <a class="project-tech__item" href="/en/?tech=github#projects">GitHub</a></p>
+          </div>
+        </section>
+
+        <section class="project-block">
+          <div class="wrap">
+            <h2>Actions</h2>
+            <div class="project-actions">
+              <a class="btn btn--solid" href="https://github.com/melih0132/all-my-projects/tree/main/docker" target="_blank" rel="noreferrer">View on GitHub</a>
+              <a class="btn" href="/en/#projects">Back to projects</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <span>&copy; <span class="copyright-year"></span> | Melih CETINKAYA</span>
+        <a href="https://github.com/melih0132" target="_blank" rel="noreferrer">github.com/melih0132</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.copyright-year').forEach((el) => { el.textContent = new Date().getFullYear(); });
+  </script>
+  <script src="/assets/js/ocean.min.js"></script>
+  <script defer src="/assets/js/portfolio.min.js"></script>
+</body>
+</html>

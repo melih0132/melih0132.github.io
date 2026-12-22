@@ -606,11 +606,7 @@ const PROJECT_COVER_IMAGES = {
   'uber-laravel': '/assets/webp/uber/main.webp',
   'uber-vuejs-dotnet': '/assets/webp/uber-s4/home.webp',
   'la-guilde-des-seigneurs': '/assets/webp/la-guilde-des-seigneurs/homepage-api.webp',
-  'dortan-app': '/assets/webp/dortan-app/mockup.webp',
-  kube: '/assets/webp/kube/main.webp',
-  'evit-shuriken': '/assets/webp/evit-shuriken/main.webp',
-  lpo: '/assets/webp/lpo/power-bi.webp',
-  ranking: '/assets/webp/ranking/main.webp'
+  docker: '/assets/og/docker.png'
 };
 
 class ProjectFilters {
@@ -684,7 +680,8 @@ class ProjectFilters {
         this.projectsMeta.set(project.id, {
           featured: !!project.featured,
           featuredOrder: typeof project.featuredOrder === 'number' ? project.featuredOrder : idx,
-          order: typeof project.order === 'number' ? project.order : idx
+          order: typeof project.order === 'number' ? project.order : idx,
+          githubOnly: !!project.githubOnly
         });
       });
     }
@@ -698,7 +695,8 @@ class ProjectFilters {
         this.projectsMeta.set(projectId, {
           featured: card.getAttribute('data-featured') === 'true',
           featuredOrder: domIdx,
-          order: Number.isFinite(attrOrder) ? attrOrder : domIdx
+          order: Number.isFinite(attrOrder) ? attrOrder : domIdx,
+          githubOnly: card.querySelector('.project-link[target="_blank"]') !== null
         });
       }
 
@@ -1527,6 +1525,12 @@ class ProjectFilters {
         }
         if (metaA.featured && metaB.featured) {
           return metaA.featuredOrder - metaB.featuredOrder;
+        }
+        if (!!metaA.githubOnly !== !!metaB.githubOnly) {
+          return metaA.githubOnly ? 1 : -1;
+        }
+        if (!metaA.githubOnly && !metaB.githubOnly) {
+          return metaB.order - metaA.order;
         }
       }
       return metaA.order - metaB.order;
@@ -4228,6 +4232,18 @@ class ArchDiagram {
           'L’isolation monorepo front/ + api/ (Docker Compose) empêche le crash du client Twig et renvoie une erreur HTTP propre.',
           'Docker Compose monorepo isolation keeps front/ alive and returns clean HTTP 503 responses instead of crashing.'
         )
+      },
+      docker: {
+        nodeIdx: 2,
+        title: t('Crash pod quote-app (K8s)', 'quote-app pod crash (K8s)'),
+        impact: t(
+          'La sonde /health détecte l’instance défaillante et la retire du Service.',
+          'The /health readiness probe detects the failing pod and drains traffic.'
+        ),
+        resilience: t(
+          'Kubernetes redémarre automatiquement le conteneur (RollingUpdate maxUnavailable: 0) et le PVC conserve 100 % des données PostgreSQL.',
+          'Kubernetes self-heals via RollingUpdate (maxUnavailable: 0) while the PersistentVolumeClaim preserves all PostgreSQL data.'
+        )
       }
     };
 
@@ -5291,6 +5307,157 @@ class ArchDiagram {
               detail: t(
                 'Vérification du contrat OpenAPI Nelmio et exécution des suites PHPUnit.',
                 'Validates the Nelmio OpenAPI contract and runs PHPUnit test suites.'
+              )
+            }
+          ]
+        }
+      ];
+      return withMeta({ nodes, edges, scenarios });
+    }
+
+    if (universe === 'docker') {
+      const nodes = [
+        makeNode({
+          eyebrow: 'IMAGES & CI/CD',
+          title: 'Docker & Actions',
+          kind: 'cicd-devops',
+          pos: [-4.55, 0.34, -2.55],
+          tier: 0,
+          col: 0,
+          techs: ['docker', 'github-actions', 'gitlab-ci', 'phpunit', 'phpstan'],
+          items: ['Alpine Dockerfiles', 'GitHub Actions Push', 'GitLab CI · PHPStan'],
+          desc: t(
+            'Construction d’images Alpine/PHP custom et publication automatisée vers Docker Hub via GitHub Actions et GitLab CI.',
+            'Custom Alpine/PHP Dockerfiles with automated Docker Hub build & push through GitHub Actions and GitLab CI.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('COMPOSE PROD', 'PROD COMPOSE'),
+          title: 'Todo Production',
+          kind: 'web-client',
+          pos: [-4.55, 0.34, 2.55],
+          tier: 0,
+          col: 0,
+          techs: ['docker-compose', 'nginx', 'php', 'redis', 'postgresql'],
+          items: ['Nginx Reverse Proxy', 'PHP Custom + Redis 7', 'Postgres 15 · Bridge'],
+          desc: t(
+            'Stack Docker Compose à 4 services isolés (Nginx, PHP, PostgreSQL 15, Redis 7) avec surcharge dev/prod et secrets .env.',
+            'Four-service Docker Compose stack (Nginx, custom PHP, PostgreSQL 15, Redis 7) on an isolated bridge network with .env secrets.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('ORCHESTRATION K8S', 'K8S ORCHESTRATION'),
+          title: 'Kubernetes · Quote',
+          kind: 'server-core',
+          pos: [0.0, 0.62, 0.0],
+          tier: 1,
+          col: 1,
+          isCore: true,
+          techs: ['kubernetes', 'fastify', 'node-js', 'docker'],
+          items: ['Namespace quote-lab', 'RollingUpdate · /health', 'CPU/RAM Quotas · Service'],
+          desc: t(
+            'Manifestes Kubernetes déclaratifs pour quote-app (Fastify) : RollingUpdate sans coupure, sondes /health et limites CPU/RAM.',
+            'Declarative Kubernetes manifests for quote-app (Fastify): zero-downtime RollingUpdate, /health probes, and CPU/RAM quotas.'
+          )
+        }),
+        makeNode({
+          eyebrow: t('PERSISTANCE K8S', 'K8S PERSISTENCE'),
+          title: 'PostgreSQL & PVC',
+          kind: 'database',
+          pos: [4.55, 0.34, -2.55],
+          tier: 2,
+          col: 2,
+          techs: ['postgresql', 'kubernetes'],
+          items: ['PVC postgres-data', 'ConfigMap init.sql', 'Secret DATABASE_URL'],
+          desc: t(
+            'Stockage PostgreSQL 16 persistant via PersistentVolumeClaim, script d’initialisation ConfigMap et secrets injectés.',
+            'Persistent PostgreSQL 16 storage via PersistentVolumeClaim, ConfigMap SQL bootstrapping, and injected Kubernetes Secrets.'
+          )
+        }),
+        makeNode({
+          eyebrow: 'MULTI-SERVICES',
+          title: 'Compose Labs',
+          kind: 'testing-qa',
+          pos: [4.55, 0.34, 2.55],
+          tier: 2,
+          col: 2,
+          techs: ['express-js', 'mongodb', 'mariadb', 'apache', 'sass'],
+          items: ['Node · Express · Mongo', 'PHP · Apache · MariaDB', 'Named Volumes · Sass'],
+          desc: t(
+            'Laboratoires multi-conteneurs reproductibles couvrant bases Alpine, compilation Sass, MongoDB, MariaDB et réseaux dédiés.',
+            'Reproducible multi-container labs covering minimal Alpine builds, Sass compilation, MongoDB, MariaDB, and isolated networks.'
+          )
+        })
+      ];
+      const edges = [
+        { from: 0, to: 2, label: 'Build & Push' },
+        { from: 1, to: 2, label: 'Compose / K8s' },
+        { from: 2, to: 3, label: 'PVC · Secrets' },
+        { from: 2, to: 4, label: 'Local Stacks' }
+      ];
+      const scenarios = [
+        {
+          id: 'k8s-rolling-update',
+          label: t('Déploiement RollingUpdate K8s', 'K8s RollingUpdate deploy'),
+          steps: [
+            {
+              from: 0,
+              to: 2,
+              label: 'Build & load image',
+              detail: t(
+                'Construction de l’image Docker Fastify et mise à jour du Deployment quote-app dans quote-lab.',
+                'Builds the Fastify Docker image and rolls out the updated quote-app Deployment in quote-lab.'
+              )
+            },
+            {
+              from: 2,
+              to: 3,
+              label: 'Mount PVC & ConfigMap',
+              detail: t(
+                'Le nouveau pod monte le PersistentVolumeClaim postgres-data, la ConfigMap init.sql et le Secret DATABASE_URL.',
+                'The new pod mounts the postgres-data PVC, init.sql ConfigMap, and DATABASE_URL Secret.'
+              )
+            },
+            {
+              from: 3,
+              to: 2,
+              label: 'GET /health -> 200 OK',
+              detail: t(
+                'Une fois la sonde readiness /health validée, le Service bascule le trafic sans coupure (maxUnavailable: 0).',
+                'Once the /health readiness probe passes, the Service shifts traffic with zero downtime (maxUnavailable: 0).'
+              )
+            }
+          ]
+        },
+        {
+          id: 'todo-prod-ci',
+          label: t('Pipeline CI/CD Todo Production', 'Todo Production CI/CD'),
+          steps: [
+            {
+              from: 0,
+              to: 1,
+              label: 'GitHub Actions -> Push PHP',
+              detail: t(
+                'Le workflow GitHub Actions valide le code (PHPUnit/PHPStan) et publie l’image docker/php sur Docker Hub.',
+                'GitHub Actions runs PHPUnit/PHPStan checks and publishes the custom docker/php image to Docker Hub.'
+              )
+            },
+            {
+              from: 1,
+              to: 2,
+              label: 'Compose up (4 services)',
+              detail: t(
+                'Docker Compose démarre Nginx, PHP, PostgreSQL 15 et Redis 7 sur le bridge app-network.',
+                'Docker Compose boots Nginx, PHP, PostgreSQL 15, and Redis 7 on the isolated app-network bridge.'
+              )
+            },
+            {
+              from: 2,
+              to: 4,
+              label: 'Named volumes persisted',
+              detail: t(
+                'Les volumes nommés postgres_data et redis_data isolent l’état entre redémarrages des conteneurs.',
+                'Named volumes postgres_data and redis_data isolate state across container restarts.'
               )
             }
           ]

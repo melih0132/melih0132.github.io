@@ -4,7 +4,7 @@
       "id": "smarthome-lite",
       "featured": true,
       "featuredOrder": 0,
-      "order": 17,
+      "order": 15,
       "titles": {
         "fr": "SmartHome Lite",
         "en": "SmartHome Lite"
@@ -56,7 +56,7 @@
       "id": "heva",
       "featured": true,
       "featuredOrder": 1,
-      "order": 13,
+      "order": 11,
       "titles": {
         "fr": "Helvetic Events",
         "en": "Helvetic Events"
@@ -93,33 +93,49 @@
       }
     },
     {
-      "id": "kube",
-      "featured": false,
-      "order": 8,
+      "id": "shared-ia",
+      "featured": true,
+      "featuredOrder": 2,
+      "order": 14,
       "titles": {
-        "fr": "KUBE",
-        "en": "KUBE"
+        "fr": "Shared IA",
+        "en": "Shared IA"
       },
       "technologies": [
-        "Unity",
-        ".NET/C#",
-        "3D Modeling",
-        "Unity Editor",
-        "Visual Studio",
+        "Node.js",
+        "Express.js",
+        "JavaScript",
+        "Socket.io",
+        "React",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS",
+        "shadcn/ui",
+        "Zustand",
+        "Axios",
+        "Zod",
+        "OpenAI",
+        "PostgreSQL",
+        "RESTful API",
+        "JWT",
+        "Swagger",
+        "ESLint",
+        "Nodemon",
+        "VS Code",
         "Git",
         "GitHub"
       ],
       "githubOnly": false,
       "detailPaths": {
-        "en": "/en/projects/kube.html",
-        "fr": "/fr/projets/kube.html"
+        "en": "/en/projects/shared-ia.html",
+        "fr": "/fr/projets/shared-ia.html"
       }
     },
     {
       "id": "uber-laravel",
       "featured": true,
       "featuredOrder": 3,
-      "order": 9,
+      "order": 7,
       "titles": {
         "fr": "Uber Laravel",
         "en": "Uber Laravel"
@@ -161,7 +177,7 @@
       "id": "uber-vuejs-dotnet",
       "featured": true,
       "featuredOrder": 4,
-      "order": 11,
+      "order": 9,
       "titles": {
         "fr": "Uber Vue/.NET",
         "en": "Uber Vue/.NET"
@@ -202,6 +218,98 @@
       }
     },
     {
+      "id": "la-guilde-des-seigneurs",
+      "featured": false,
+      "order": 16,
+      "titles": {
+        "fr": "La Guilde des Seigneurs",
+        "en": "La Guilde des Seigneurs"
+      },
+      "technologies": [
+        "PHP",
+        "Symfony",
+        "MySQL",
+        "Doctrine",
+        "JWT",
+        "Bootstrap",
+        "Twig",
+        "JavaScript",
+        "OpenAPI",
+        "RESTful API",
+        "HttpClient",
+        "PHPUnit",
+        "Composer",
+        "Docker",
+        "Docker Compose",
+        "VS Code",
+        "Git",
+        "GitHub",
+        "MVC"
+      ],
+      "githubOnly": false,
+      "detailPaths": {
+        "en": "/en/projects/la-guilde-des-seigneurs.html",
+        "fr": "/fr/projets/la-guilde-des-seigneurs.html"
+      }
+    },
+    {
+      "id": "docker",
+      "featured": false,
+      "order": 10,
+      "titles": {
+        "fr": "Docker & Kubernetes",
+        "en": "Docker & Kubernetes"
+      },
+      "technologies": [
+        "Docker",
+        "Docker Compose",
+        "Kubernetes",
+        "Node.js",
+        "Express.js",
+        "Fastify",
+        "PHP",
+        "Composer",
+        "Sass",
+        "Apache",
+        "Nginx",
+        "MongoDB",
+        "MariaDB",
+        "PostgreSQL",
+        "Redis",
+        "PHPUnit",
+        "PHPStan",
+        "GitHub Actions",
+        "GitLab CI",
+        "Git",
+        "GitHub"
+      ],
+      "githubOnly": false,
+      "detailPaths": {
+        "en": "/en/projects/docker.html",
+        "fr": "/fr/projets/docker.html"
+      }
+    },
+    {
+      "id": "kube",
+      "featured": false,
+      "order": 6,
+      "titles": {
+        "fr": "KUBE",
+        "en": "KUBE"
+      },
+      "technologies": [
+        "Unity",
+        ".NET/C#",
+        "3D Modeling",
+        "Unity Editor",
+        "Visual Studio",
+        "Git",
+        "GitHub"
+      ],
+      "githubOnly": true,
+      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/dotnet/unity/kube"
+    },
+    {
       "id": "evit-shuriken",
       "featured": false,
       "order": 0,
@@ -217,11 +325,8 @@
         "Git",
         "GitHub"
       ],
-      "githubOnly": false,
-      "detailPaths": {
-        "en": "/en/projects/evit-shuriken.html",
-        "fr": "/fr/projets/evit-shuriken.html"
-      }
+      "githubOnly": true,
+      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/dotnet/without-db/wpf/evit-shuriken"
     },
     {
       "id": "dortan-app",
@@ -244,39 +349,13 @@
         "GitHub",
         "UML"
       ],
-      "githubOnly": false,
-      "detailPaths": {
-        "en": "/en/projects/dortan-app.html",
-        "fr": "/fr/projets/dortan-app.html"
-      }
-    },
-    {
-      "id": "phaser-games",
-      "featured": false,
-      "order": 7,
-      "titles": {
-        "fr": "Phaser Games",
-        "en": "Phaser Games"
-      },
-      "technologies": [
-        "Phaser",
-        "Node.js",
-        "JavaScript",
-        "Express.js",
-        "Socket.io",
-        "HTML/CSS",
-        "Nodemon",
-        "VS Code",
-        "Git",
-        "GitHub"
-      ],
       "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/web/phaser-projects"
+      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/dotnet/with-db/dortan-app"
     },
     {
       "id": "lpo",
       "featured": false,
-      "order": 6,
+      "order": 5,
       "titles": {
         "fr": "LPO",
         "en": "LPO"
@@ -293,16 +372,13 @@
         "Git",
         "GitHub"
       ],
-      "githubOnly": false,
-      "detailPaths": {
-        "en": "/en/projects/lpo.html",
-        "fr": "/fr/projets/lpo.html"
-      }
+      "githubOnly": true,
+      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/showcase/lpo"
     },
     {
       "id": "flutter-apps",
       "featured": false,
-      "order": 10,
+      "order": 8,
       "titles": {
         "fr": "Flutter",
         "en": "Flutter"
@@ -324,48 +400,9 @@
       "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/mobile/flutter"
     },
     {
-      "id": "shared-ia",
-      "featured": true,
-      "featuredOrder": 2,
-      "order": 16,
-      "titles": {
-        "fr": "Shared IA",
-        "en": "Shared IA"
-      },
-      "technologies": [
-        "Node.js",
-        "Express.js",
-        "JavaScript",
-        "Socket.io",
-        "React",
-        "TypeScript",
-        "Vite",
-        "Tailwind CSS",
-        "shadcn/ui",
-        "Zustand",
-        "Axios",
-        "Zod",
-        "OpenAI",
-        "PostgreSQL",
-        "RESTful API",
-        "JWT",
-        "Swagger",
-        "ESLint",
-        "Nodemon",
-        "VS Code",
-        "Git",
-        "GitHub"
-      ],
-      "githubOnly": false,
-      "detailPaths": {
-        "en": "/en/projects/shared-ia.html",
-        "fr": "/fr/projets/shared-ia.html"
-      }
-    },
-    {
       "id": "swift-apps",
       "featured": false,
-      "order": 14,
+      "order": 12,
       "titles": {
         "fr": "Swift",
         "en": "Swift"
@@ -385,7 +422,7 @@
     {
       "id": "kotlin-apps",
       "featured": false,
-      "order": 15,
+      "order": 13,
       "titles": {
         "fr": "Kotlin",
         "en": "Kotlin"
@@ -406,7 +443,7 @@
     {
       "id": "dotnet-core-projects",
       "featured": false,
-      "order": 5,
+      "order": 4,
       "titles": {
         "fr": ".NET Core",
         "en": ".NET Core"
@@ -463,66 +500,9 @@
       "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/python"
     },
     {
-      "id": "ranking",
-      "featured": false,
-      "order": 3,
-      "titles": {
-        "fr": "Ranking",
-        "en": "Ranking"
-      },
-      "technologies": [
-        "Python",
-        "Tkinter",
-        "SQLite",
-        "VS Code",
-        "Git",
-        "GitHub"
-      ],
-      "githubOnly": false,
-      "detailPaths": {
-        "en": "/en/projects/ranking.html",
-        "fr": "/fr/projets/ranking.html"
-      }
-    },
-    {
-      "id": "la-guilde-des-seigneurs",
-      "featured": false,
-      "order": 18,
-      "titles": {
-        "fr": "La Guilde des Seigneurs",
-        "en": "La Guilde des Seigneurs"
-      },
-      "technologies": [
-        "PHP",
-        "Symfony",
-        "MySQL",
-        "Doctrine",
-        "JWT",
-        "Bootstrap",
-        "Twig",
-        "JavaScript",
-        "OpenAPI",
-        "RESTful API",
-        "HttpClient",
-        "PHPUnit",
-        "Composer",
-        "Docker",
-        "Docker Compose",
-        "VS Code",
-        "Git",
-        "GitHub",
-        "MVC"
-      ],
-      "githubOnly": false,
-      "detailPaths": {
-        "en": "/en/projects/la-guilde-des-seigneurs.html",
-        "fr": "/fr/projets/la-guilde-des-seigneurs.html"
-      }
-    },
-    {
       "id": "web-projects",
       "featured": false,
-      "order": 4,
+      "order": 3,
       "titles": {
         "fr": "Web",
         "en": "Web"
@@ -535,46 +515,16 @@
         "MySQL",
         "HTML/CSS",
         "JavaScript",
+        "Node.js",
+        "Express.js",
+        "Socket.io",
+        "Phaser",
         "VS Code",
         "Git",
         "GitHub"
       ],
       "githubOnly": true,
       "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/web"
-    },
-    {
-      "id": "docker",
-      "featured": false,
-      "order": 12,
-      "titles": {
-        "fr": "Docker",
-        "en": "Docker"
-      },
-      "technologies": [
-        "Docker",
-        "Docker Compose",
-        "Kubernetes",
-        "Node.js",
-        "Express.js",
-        "Fastify",
-        "PHP",
-        "Composer",
-        "Sass",
-        "Apache",
-        "Nginx",
-        "MongoDB",
-        "MariaDB",
-        "PostgreSQL",
-        "Redis",
-        "PHPUnit",
-        "PHPStan",
-        "GitHub Actions",
-        "GitLab CI",
-        "Git",
-        "GitHub"
-      ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/docker"
     }
   ]
 }

@@ -140,10 +140,8 @@ html[data-theme="dark"] [data-universe] {
   --muted: #a39d92;
 }
 
-html[data-theme="dark"] [data-universe="evit-shuriken"],
 html[data-theme="dark"] [data-universe="heva"],
 html[data-theme="dark"] [data-universe="shared-ia"],
-html[data-theme="dark"] [data-universe="ranking"],
 html[data-theme="dark"] [data-universe="la-guilde-des-seigneurs"] {
   --koi-beni: #df4b52;
   --koi-orange: #e07b39;
@@ -151,18 +149,12 @@ html[data-theme="dark"] [data-universe="la-guilde-des-seigneurs"] {
   --accent: #df4b52;
 }
 
-html[data-theme="dark"] [data-universe="smarthome-lite"] {
+html[data-theme="dark"] [data-universe="smarthome-lite"],
+html[data-theme="dark"] [data-universe="docker"] {
   --koi-beni: #5b9be6;
   --koi-orange: #d98642;
   --koi-kin: #d4a84b;
   --accent: #5b9be6;
-}
-
-html[data-theme="dark"] [data-universe="lpo"] {
-  --koi-beni: #5ca87c;
-  --koi-orange: #d49552;
-  --koi-kin: #7cb872;
-  --accent: #5ca87c;
 }
 
 html[data-theme="dark"] [data-universe="uber-vuejs-dotnet"] {
@@ -177,20 +169,6 @@ html[data-theme="dark"] [data-universe="uber-laravel"] {
   --koi-orange: #e0824a;
   --koi-kin: #d4a84b;
   --accent: #e66e42;
-}
-
-html[data-theme="dark"] [data-universe="dortan-app"] {
-  --koi-beni: #e0824a;
-  --koi-orange: #e6945c;
-  --koi-kin: #d4a84b;
-  --accent: #e0824a;
-}
-
-html[data-theme="dark"] [data-universe="kube"] {
-  --koi-beni: #d4a84b;
-  --koi-orange: #e0b55c;
-  --koi-kin: #d4a84b;
-  --accent: #d4a84b;
 }
 
 html[data-theme="dark"] .btn--solid:hover {
@@ -3758,34 +3736,6 @@ html.is-soft-nav .header {
   --muted: #4b4943;
 }
 
-[data-universe="evit-shuriken"] {
-  --koi-beni: #b02420;
-  --koi-orange: #8a2018;
-  --koi-kin: #7c4d35;
-  --accent: #b02420;
-}
-
-[data-universe="dortan-app"] {
-  --koi-beni: #9c4a1a;
-  --koi-orange: #b05c22;
-  --koi-kin: #7a5832;
-  --accent: #9c4a1a;
-}
-
-[data-universe="kube"] {
-  --koi-beni: #946212;
-  --koi-orange: #a8741a;
-  --koi-kin: #8a5a12;
-  --accent: #8a5a12;
-}
-
-[data-universe="lpo"] {
-  --koi-beni: #356648;
-  --koi-orange: #8a5832;
-  --koi-kin: #4e6b44;
-  --accent: #356648;
-}
-
 [data-universe="uber-laravel"] {
   --koi-beni: #b34218;
   --koi-orange: #c25e1a;
@@ -3807,7 +3757,8 @@ html.is-soft-nav .header {
   --accent: #b82931;
 }
 
-[data-universe="smarthome-lite"] {
+[data-universe="smarthome-lite"],
+[data-universe="docker"] {
   --koi-beni: #235d9f;
   --koi-orange: #8a5220;
   --koi-kin: #8a5a12;
@@ -3818,13 +3769,6 @@ html.is-soft-nav .header {
   --koi-beni: #b82931;
   --koi-orange: #b05620;
   --koi-kin: #8a5a12;
-  --accent: #b82931;
-}
-
-[data-universe="ranking"] {
-  --koi-beni: #b82931;
-  --koi-orange: #b85c1c;
-  --koi-kin: #8f4818;
   --accent: #b82931;
 }
 
