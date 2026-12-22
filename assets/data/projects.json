@@ -306,8 +306,11 @@
         "Git",
         "GitHub"
       ],
-      "githubOnly": true,
-      "githubUrl": "https://github.com/melih0132/all-my-projects/tree/main/dotnet/unity/kube"
+      "githubOnly": false,
+      "detailPaths": {
+        "en": "/en/projects/kube.html",
+        "fr": "/fr/projets/kube.html"
+      }
     },
     {
       "id": "evit-shuriken",
