@@ -8,9 +8,9 @@ const I18N = {
       filterChipsAriaLabel: 'Active filters (match all)',
       removeFilterChipAriaPrefix: 'Remove filter',
       filterByTagAriaPrefix: 'Filter by',
-      sortFeatured: 'Featured',
-      sortChrono: 'Chronological',
-      sortAriaLabel: 'Sort projects (Featured or Chronological)',
+      sortFeatured: 'Sort: featured',
+      sortChrono: 'Sort: recent',
+      sortAriaLabel: 'Sort projects (Featured or Recent)',
       viewIndex: 'Index',
       viewPlates: 'Plates',
       viewAriaLabel: 'Switch project layout (Index or Plates)',
@@ -142,9 +142,9 @@ const I18N = {
       filterChipsAriaLabel: 'Filtres actifs (intersection)',
       removeFilterChipAriaPrefix: 'Retirer le filtre',
       filterByTagAriaPrefix: 'Filtrer par',
-      sortFeatured: 'Sélection',
-      sortChrono: 'Chronologique',
-      sortAriaLabel: 'Trier les projets (Sélection ou Chronologique)',
+      sortFeatured: 'Tri : sélection',
+      sortChrono: 'Tri : récents',
+      sortAriaLabel: 'Trier les projets (Sélection ou Récents)',
       viewIndex: 'Index',
       viewPlates: 'Planches',
       viewAriaLabel: 'Changer l’affichage des projets (Index ou Planches)',
@@ -888,20 +888,6 @@ class ProjectFilters {
     });
     this.sortBtn = sortBtn;
 
-    const viewBtn = document.createElement('button');
-    viewBtn.type = 'button';
-    viewBtn.className = 'projects-view-btn';
-    viewBtn.setAttribute('data-view-mode', this.viewMode);
-    viewBtn.setAttribute('aria-label', ui.viewAriaLabel || 'Switch project layout');
-    viewBtn.textContent =
-      this.viewMode === 'plates'
-        ? ui.viewIndex || 'Index'
-        : ui.viewPlates || 'Plates';
-    viewBtn.addEventListener('click', () => {
-      this.setViewMode(this.viewMode === 'index' ? 'plates' : 'index', true);
-    });
-    this.viewBtn = viewBtn;
-
     const resultsCount = document.createElement('p');
     resultsCount.className = 'projects-filters-search__count';
     resultsCount.setAttribute('aria-live', 'polite');
@@ -910,7 +896,6 @@ class ProjectFilters {
 
     toolbar.appendChild(wrap);
     toolbar.appendChild(sortBtn);
-    toolbar.appendChild(viewBtn);
     toolbar.appendChild(resultsCount);
 
     const chipsWrap = document.createElement('div');
