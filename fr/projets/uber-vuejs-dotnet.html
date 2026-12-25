@@ -45,7 +45,6 @@
       "Axios",
       "Leaflet",
       "Bootstrap",
-      "Stripe",
       "Vitest",
       ".NET Core",
       "ASP.NET Core",
@@ -103,7 +102,7 @@
         <div class="wrap">
           <h1 class="project-hero__title">Uber Vue/.NET</h1>
           <div class="project-hero__lead">
-            <p>Clone de transport avec géolocalisation, réservation et paiements sur une stack Vue.js et .NET Core.</p>
+            <p>Clone de transport avec géolocalisation, réservation et checkout simulé sur une stack Vue.js et .NET Core.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://github.com/melih0132/uber-clone-dotnet-vue" target="_blank" rel="noreferrer">Voir sur GitHub</a>
@@ -115,8 +114,8 @@
         <section class="project-block">
           <div class="wrap">
             <h2>Aperçu</h2>
-            <p>SPA Vue.js pour la cartographie, la réservation et le tunnel de paiement. API ASP.NET Core (C#, MVC) avec JWT, chiffrement des données sensibles et orientation RGPD. Persistance PostgreSQL via EF Core, documentation Swagger et tests unitaires.</p>
-            <p>Version modernisée du clone Uber Laravel, côté performances et UX.</p>
+            <p>SPA Vue.js pour la cartographie, la réservation et la gestion de compte. API ASP.NET Core (C#, MVC) protégée par JWT : les endpoints de cartes bancaires exigent <code>[Authorize]</code> et un contrôle de propriété par utilisateur, chiffrent les numéros via ASP.NET Core Data Protection, renvoient des numéros masqués et ne stockent aucun cryptogramme (PCI DSS). Le checkout est simulé (prototype académique, sans transaction réelle).</p>
+            <p><strong>Équipe de 5</strong> (BUT Informatique, S4) : mon rôle couvrait le back/front (API, serveur, tests), aux côtés de Mohamed Amir Bekhouche (front/serveur), Nathan Amaral (front/design), Mehdi Fadhloune (backend/base de données) et Enzo BENECH (dev polyvalent).</p>
           </div>
         </section>
 
@@ -138,7 +137,7 @@
                   <text x="16" y="114" fill="var(--muted)" font-size="16">Cartographie</text>
                   <text x="16" y="136" fill="var(--muted)" font-size="16">Géolocalisation</text>
                   <text x="16" y="158" fill="var(--muted)" font-size="16">Réservation</text>
-                  <text x="16" y="180" fill="var(--muted)" font-size="16">Paiement</text>
+                  <text x="16" y="180" fill="var(--muted)" font-size="16">Checkout simulé</text>
                 </g>
                 <g transform="translate(388, 18)" data-arch-node="backend" data-arch-techs="net-core,csharp,jwt,mvc,restful-api" tabindex="0" role="button">
                   <rect width="250" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--accent)" stroke-width="1.5" />
@@ -147,7 +146,7 @@
                   <text x="16" y="90" fill="var(--muted)" font-size="16">Architecture MVC</text>
                   <text x="16" y="112" fill="var(--muted)" font-size="16">REST API</text>
                   <text x="16" y="134" fill="var(--muted)" font-size="16">Auth JWT</text>
-                  <text x="16" y="156" fill="var(--muted)" font-size="16">Chiffrement RGPD</text>
+                  <text x="16" y="156" fill="var(--muted)" font-size="16">Data Protection</text>
                 </g>
                 <g transform="translate(810, 18)" data-arch-node="persistence" data-arch-techs="postgresql,entity-framework-core,swagger,mstest" tabindex="0" role="button">
                   <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
@@ -170,7 +169,7 @@
               </svg>
               <ul class="arch-legend">
                 <li data-arch-legend="client"><strong>Client SPA Vue.js</strong> · Interface réactive gérant la recherche d’itinéraires, le suivi géographique en temps réel et le tunnel de réservation.</li>
-                <li data-arch-legend="backend"><strong>API REST .NET Core</strong> · Contrôleurs MVC découplés, authentification JWT, chiffrement des données sensibles et conformité RGPD.</li>
+                <li data-arch-legend="backend"><strong>API REST .NET Core</strong> · Contrôleurs MVC découplés, authentification JWT (<code>[Authorize]</code> + contrôle de propriété), chiffrement Data Protection des numéros de carte (masqués en sortie, sans stockage de CVV).</li>
                 <li data-arch-legend="persistence"><strong>Persistance PostgreSQL</strong> · Modélisation relationnelle des courses, utilisateurs et évaluations documentée sous Swagger.</li>
               </ul>
             </div>
@@ -182,7 +181,7 @@
             <h2>Fonctionnalités</h2>
             <ul>
               <li><strong>Géolocalisation</strong> · Suivi des positions et mise à jour dynamique de la carte.</li>
-              <li><strong>Paiement sécurisé</strong> · Tunnel de paiement avec chiffrement des données sensibles.</li>
+              <li><strong>Cartes &amp; checkout simulé</strong> · Enregistrement de cartes protégé par JWT et chiffré côté API (sans stockage de CVV) ; le tunnel de paiement reste simulé dans ce prototype académique.</li>
               <li><strong>Trajets et réservations</strong> · Création, suivi et notifications de courses.</li>
               <li><strong>Notation</strong> · Évaluation des trajets par les utilisateurs.</li>
               <li><strong>SPA Vue.js</strong> · Interface réactive desktop et mobile.</li>
@@ -202,7 +201,7 @@
         <section class="project-block">
           <div class="wrap">
             <h2>Tech</h2>
-            <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=vue-js#projects">Vue.js</a> <a class="project-tech__item" href="/fr/?tech=javascript#projects">JavaScript</a> <a class="project-tech__item" href="/fr/?tech=vite#projects">Vite</a> <a class="project-tech__item" href="/fr/?tech=pinia#projects">Pinia</a> <a class="project-tech__item" href="/fr/?tech=axios#projects">Axios</a> <a class="project-tech__item" href="/fr/?tech=leaflet#projects">Leaflet</a> <a class="project-tech__item" href="/fr/?tech=bootstrap#projects">Bootstrap</a> <a class="project-tech__item" href="/fr/?tech=stripe#projects">Stripe</a> <a class="project-tech__item" href="/fr/?tech=vitest#projects">Vitest</a> <a class="project-tech__item" href="/fr/?tech=net-core#projects">.NET Core</a> <a class="project-tech__item" href="/fr/?tech=aspnet-core#projects">ASP.NET Core</a> <a class="project-tech__item" href="/fr/?tech=csharp#projects">C#</a> <a class="project-tech__item" href="/fr/?tech=entity-framework-core#projects">Entity Framework Core</a> <a class="project-tech__item" href="/fr/?tech=node-js#projects">Node.js</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=restful-api#projects">RESTful API</a> <a class="project-tech__item" href="/fr/?tech=jwt#projects">JWT</a> <a class="project-tech__item" href="/fr/?tech=swagger#projects">Swagger</a> <a class="project-tech__item" href="/fr/?tech=mstest#projects">MSTest</a> <a class="project-tech__item" href="/fr/?tech=moq#projects">Moq</a> <a class="project-tech__item" href="/fr/?tech=postman#projects">Postman</a> <a class="project-tech__item" href="/fr/?tech=mvc#projects">MVC</a></p>
+            <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=vue-js#projects">Vue.js</a> <a class="project-tech__item" href="/fr/?tech=javascript#projects">JavaScript</a> <a class="project-tech__item" href="/fr/?tech=vite#projects">Vite</a> <a class="project-tech__item" href="/fr/?tech=pinia#projects">Pinia</a> <a class="project-tech__item" href="/fr/?tech=axios#projects">Axios</a> <a class="project-tech__item" href="/fr/?tech=leaflet#projects">Leaflet</a> <a class="project-tech__item" href="/fr/?tech=bootstrap#projects">Bootstrap</a> <a class="project-tech__item" href="/fr/?tech=vitest#projects">Vitest</a> <a class="project-tech__item" href="/fr/?tech=net-core#projects">.NET Core</a> <a class="project-tech__item" href="/fr/?tech=aspnet-core#projects">ASP.NET Core</a> <a class="project-tech__item" href="/fr/?tech=csharp#projects">C#</a> <a class="project-tech__item" href="/fr/?tech=entity-framework-core#projects">Entity Framework Core</a> <a class="project-tech__item" href="/fr/?tech=node-js#projects">Node.js</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=restful-api#projects">RESTful API</a> <a class="project-tech__item" href="/fr/?tech=jwt#projects">JWT</a> <a class="project-tech__item" href="/fr/?tech=swagger#projects">Swagger</a> <a class="project-tech__item" href="/fr/?tech=mstest#projects">MSTest</a> <a class="project-tech__item" href="/fr/?tech=moq#projects">Moq</a> <a class="project-tech__item" href="/fr/?tech=postman#projects">Postman</a> <a class="project-tech__item" href="/fr/?tech=mvc#projects">MVC</a></p>
           </div>
         </section>
 

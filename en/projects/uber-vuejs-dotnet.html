@@ -45,7 +45,6 @@
       "Axios",
       "Leaflet",
       "Bootstrap",
-      "Stripe",
       "Vitest",
       ".NET Core",
       "ASP.NET Core",
@@ -115,8 +114,8 @@
         <section class="project-block">
           <div class="wrap">
             <h2>Overview</h2>
-            <p>Follow-up to the Laravel Uber project: Vue.js handles maps, booking, and account UI; ASP.NET Core exposes REST endpoints with JWT and GDPR-oriented encryption.</p>
-            <p>PostgreSQL via EF Core stores rides, drivers, and ratings; Swagger documents the API and unit tests cover core flows.</p>
+            <p>Follow-up to the Laravel Uber project: Vue.js handles maps, booking, and account UI; ASP.NET Core exposes REST endpoints with JWT auth. Payment-card routes enforce <code>[Authorize]</code> and per-user ownership checks, encrypt card numbers via ASP.NET Core Data Protection, return masked numbers only, and never store CVV (PCI DSS). Checkout is simulated (academic prototype, no live payment processing).</p>
+            <p><strong>Team of 5</strong> (BUT CS, S4): my role focused on back/front (API, server, tests), alongside Mohamed Amir Bekhouche (front/server), Nathan Amaral (front/design), Mehdi Fadhloune (backend/database), and Enzo BENECH (full-stack).</p>
           </div>
         </section>
 
@@ -138,7 +137,7 @@
                   <text x="16" y="114" fill="var(--muted)" font-size="16">Mapping</text>
                   <text x="16" y="136" fill="var(--muted)" font-size="16">Geolocation</text>
                   <text x="16" y="158" fill="var(--muted)" font-size="16">Booking</text>
-                  <text x="16" y="180" fill="var(--muted)" font-size="16">Payment flow</text>
+                  <text x="16" y="180" fill="var(--muted)" font-size="16">Simulated checkout</text>
                 </g>
                 <g transform="translate(388, 18)" data-arch-node="api" data-arch-techs="net-core,csharp,jwt,mvc,restful-api" tabindex="0" role="button">
                   <rect width="250" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--accent)" stroke-width="1.5" />
@@ -147,7 +146,7 @@
                   <text x="16" y="90" fill="var(--muted)" font-size="16">MVC Architecture</text>
                   <text x="16" y="112" fill="var(--muted)" font-size="16">REST API</text>
                   <text x="16" y="134" fill="var(--muted)" font-size="16">JWT Auth</text>
-                  <text x="16" y="156" fill="var(--muted)" font-size="16">GDPR Encryption</text>
+                  <text x="16" y="156" fill="var(--muted)" font-size="16">Data Protection</text>
                 </g>
                 <g transform="translate(810, 18)" data-arch-node="data" data-arch-techs="postgresql,entity-framework-core,swagger,mstest" tabindex="0" role="button">
                   <rect width="206" height="218" rx="2" fill="var(--surface-elevated)" stroke="var(--line)" stroke-width="1" />
@@ -170,7 +169,7 @@
               </svg>
               <ul class="arch-legend">
                 <li data-arch-legend="spa"><strong>Vue.js SPA Client</strong> · Reactive frontend handling route search, real-time geolocation tracking and booking workflows.</li>
-                <li data-arch-legend="api"><strong>.NET Core REST API</strong> · Decoupled MVC controllers, JWT authentication, sensitive data encryption and GDPR compliance.</li>
+                <li data-arch-legend="api"><strong>.NET Core REST API</strong> · Decoupled MVC controllers, JWT authentication (<code>[Authorize]</code> + ownership checks), ASP.NET Core Data Protection for card numbers (masked in responses, no CVV stored).</li>
                 <li data-arch-legend="data"><strong>PostgreSQL Persistence</strong> · Relational modeling for rides, users and ratings with full Swagger/OpenAPI documentation.</li>
               </ul>
             </div>
@@ -182,7 +181,7 @@
             <h2>Features</h2>
             <ul>
               <li><strong>Geolocation</strong> · Live driver/passenger positions and map updates.</li>
-              <li><strong>Payments</strong> · Encrypted payment path with security-focused handling of sensitive fields.</li>
+              <li><strong>Cards &amp; simulated checkout</strong> · JWT-protected card storage with server-side encryption and no CVV retention; checkout is simulated for demonstration purposes.</li>
               <li><strong>Bookings</strong> · Create, edit, and track trips with notifications.</li>
               <li><strong>Ratings</strong> · Post-ride reviews for service quality.</li>
               <li><strong>Vue SPA</strong> · Client UI for maps, filters, and account management.</li>
@@ -202,7 +201,7 @@
         <section class="project-block">
           <div class="wrap">
             <h2>Stack</h2>
-            <p class="project-tech"><a class="project-tech__item" href="/en/?tech=vue-js#projects">Vue.js</a> <a class="project-tech__item" href="/en/?tech=javascript#projects">JavaScript</a> <a class="project-tech__item" href="/en/?tech=vite#projects">Vite</a> <a class="project-tech__item" href="/en/?tech=pinia#projects">Pinia</a> <a class="project-tech__item" href="/en/?tech=axios#projects">Axios</a> <a class="project-tech__item" href="/en/?tech=leaflet#projects">Leaflet</a> <a class="project-tech__item" href="/en/?tech=bootstrap#projects">Bootstrap</a> <a class="project-tech__item" href="/en/?tech=stripe#projects">Stripe</a> <a class="project-tech__item" href="/en/?tech=vitest#projects">Vitest</a> <a class="project-tech__item" href="/en/?tech=net-core#projects">.NET Core</a> <a class="project-tech__item" href="/en/?tech=aspnet-core#projects">ASP.NET Core</a> <a class="project-tech__item" href="/en/?tech=csharp#projects">C#</a> <a class="project-tech__item" href="/en/?tech=entity-framework-core#projects">Entity Framework Core</a> <a class="project-tech__item" href="/en/?tech=node-js#projects">Node.js</a> <a class="project-tech__item" href="/en/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/en/?tech=restful-api#projects">RESTful API</a> <a class="project-tech__item" href="/en/?tech=jwt#projects">JWT</a> <a class="project-tech__item" href="/en/?tech=swagger#projects">Swagger</a> <a class="project-tech__item" href="/en/?tech=mstest#projects">MSTest</a> <a class="project-tech__item" href="/en/?tech=moq#projects">Moq</a> <a class="project-tech__item" href="/en/?tech=postman#projects">Postman</a> <a class="project-tech__item" href="/en/?tech=mvc#projects">MVC</a></p>
+            <p class="project-tech"><a class="project-tech__item" href="/en/?tech=vue-js#projects">Vue.js</a> <a class="project-tech__item" href="/en/?tech=javascript#projects">JavaScript</a> <a class="project-tech__item" href="/en/?tech=vite#projects">Vite</a> <a class="project-tech__item" href="/en/?tech=pinia#projects">Pinia</a> <a class="project-tech__item" href="/en/?tech=axios#projects">Axios</a> <a class="project-tech__item" href="/en/?tech=leaflet#projects">Leaflet</a> <a class="project-tech__item" href="/en/?tech=bootstrap#projects">Bootstrap</a> <a class="project-tech__item" href="/en/?tech=vitest#projects">Vitest</a> <a class="project-tech__item" href="/en/?tech=net-core#projects">.NET Core</a> <a class="project-tech__item" href="/en/?tech=aspnet-core#projects">ASP.NET Core</a> <a class="project-tech__item" href="/en/?tech=csharp#projects">C#</a> <a class="project-tech__item" href="/en/?tech=entity-framework-core#projects">Entity Framework Core</a> <a class="project-tech__item" href="/en/?tech=node-js#projects">Node.js</a> <a class="project-tech__item" href="/en/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/en/?tech=restful-api#projects">RESTful API</a> <a class="project-tech__item" href="/en/?tech=jwt#projects">JWT</a> <a class="project-tech__item" href="/en/?tech=swagger#projects">Swagger</a> <a class="project-tech__item" href="/en/?tech=mstest#projects">MSTest</a> <a class="project-tech__item" href="/en/?tech=moq#projects">Moq</a> <a class="project-tech__item" href="/en/?tech=postman#projects">Postman</a> <a class="project-tech__item" href="/en/?tech=mvc#projects">MVC</a></p>
           </div>
         </section>
 

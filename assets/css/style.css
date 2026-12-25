@@ -1842,6 +1842,23 @@ html.ocean-power-save .project-card {
   font-size: 0.75rem;
 }
 
+.about-timeline__note {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  margin-top: 0.2rem;
+}
+
+.about-timeline__note a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.about-timeline__note a:hover {
+  text-decoration: underline;
+}
+
 .about-timeline__link {
   display: inline-block;
   color: var(--accent);
@@ -1869,7 +1886,8 @@ html.ocean-power-save .project-card {
 
   .about-timeline__date,
   .about-timeline__role,
-  .about-timeline__org {
+  .about-timeline__org,
+  .about-timeline__note {
     grid-column: 1;
   }
 }
