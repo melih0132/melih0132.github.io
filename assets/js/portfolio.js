@@ -2676,7 +2676,7 @@ class OceanQuietZones {
   constructor(signal) {
     const engine = window.__oceanEngine;
     if (!engine || typeof engine.setQuietZones !== 'function') return;
-    const selector = '.header, .hero__title, .hero__foot, .hero__lead, .hero__links, .section__head, .projects-toolbar, .projects-ledger-head, .project-card, .project-hero, .footer, .arch-ascii-box, .contact-panel';
+    const selector = '.header, .hero__lead, .hero__links, .section__head, .projects-toolbar, .projects-ledger-head, .project-card, .project-hero, .footer, .arch-ascii-box, .contact-panel';
     let frame = 0;
     const sync = () => {
       frame = 0;
@@ -2689,7 +2689,7 @@ class OceanQuietZones {
         const rect = el.getBoundingClientRect();
         if (rect.width < 8 || rect.height < 8) return;
         if (rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth) return;
-        const pad = el.matches('.hero__title') ? 16 : 8;
+        const pad = 8;
         zones.push({
           x: rect.left - pad,
           y: rect.top - pad,

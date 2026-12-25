@@ -4683,11 +4683,11 @@ pre,
 
 /* Monumental Minimalist Hero */
 .hero {
-  min-height: clamp(22rem, 58svh, 38rem);
+  min-height: calc(100svh - var(--header-h));
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: clamp(2.5rem, 6vh, 4.5rem) var(--pad) clamp(2rem, 5vh, 3.5rem);
+  padding: clamp(3rem, 8vh, 6rem) var(--pad) clamp(2rem, 6vh, 4rem);
 }
 
 .hero__shell {
@@ -4721,8 +4721,6 @@ pre,
   line-height: 0.91;
   letter-spacing: -0.048em;
   color: var(--koi-shiro);
-  width: fit-content;
-  max-width: 100%;
   margin: 0;
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
@@ -5816,11 +5814,6 @@ label[for] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .project-gallery--wide {
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.75rem, 3vw, 2.5rem);
-  }
-
   .project-gallery figure:first-child:nth-last-child(odd) {
     grid-column: 1 / -1;
   }
@@ -5926,10 +5919,8 @@ label[for] {
 
 @media (max-width: 48em) {
   .hero {
-    min-height: auto;
-    justify-content: flex-start;
-    padding-top: clamp(3.5rem, 11svh, 5rem);
-    padding-bottom: 2rem;
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
   }
 
   .hero__title {
