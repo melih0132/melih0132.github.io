@@ -256,7 +256,7 @@ html.is-theme-switching .section--scrim {
   display: none;
 }
 
-@media (max-width: 48em) {
+@media (max-width: 64em) {
   .header__theme-btn--mobile {
     display: inline-flex;
     margin-left: auto;
@@ -923,42 +923,62 @@ textarea {
 
 /* Projects */
 .projects-toolbar {
-  margin-bottom: var(--space-l);
+  margin-bottom: var(--space-m);
 }
 
 .projects-filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
 .projects-filters-toolbar {
-  display: grid;
-  grid-template-columns: auto minmax(0, 18rem) auto auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem 0.75rem;
+  gap: 0.6rem 0.75rem;
+}
+
+.projects-filters-toolbar .filter-btn,
+.projects-filters-toolbar .projects-sort-btn {
+  flex: 0 0 auto;
+}
+
+.projects-filters-toolbar .projects-filters-search {
+  flex: 1 1 17rem;
+  max-width: 24rem;
+}
+
+.projects-filters-toolbar .projects-filters-search__count {
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
 }
 
 @media (max-width: 48em) {
   .projects-filters-toolbar {
-    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.55rem 0.6rem;
   }
 
-  .projects-sort-btn,
-.projects-view-btn {
-    width: 100%;
-    min-width: 0;
+  .projects-filters-toolbar .projects-filters-search {
+    flex: 1 1 100%;
+    max-width: none;
+    order: 1;
   }
 
-  .projects-filters-search {
-    grid-column: 1 / -1;
+  .projects-filters-toolbar .filter-btn {
     order: 2;
   }
 
-  .projects-filters-search__count {
-    grid-column: 1 / -1;
+  .projects-filters-toolbar .projects-sort-btn {
     order: 3;
-    line-height: 1.4;
+  }
+
+  .projects-filters-toolbar .projects-filters-search__count {
+    order: 4;
+    margin-left: auto;
+    font-size: 0.74rem;
+    line-height: 1.2;
   }
 }
 
@@ -4432,39 +4452,41 @@ html.ocean-feed-mode .ocean {
   }
 
   .arch-3d__nav {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 0.45rem;
-  }
-
-  .arch-3d__nav::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.55rem 0.65rem;
   }
 
   .arch-3d__nav-pill {
     flex-shrink: 0;
+    font-size: 0.68rem;
+    padding: 0.24rem 0.52rem;
   }
 
   .arch-3d__scenarios {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .arch-3d__scenarios::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.5rem;
+    padding: 0.55rem 0.65rem;
   }
 
   .arch-3d__scenario-btn {
     flex-shrink: 0;
+    font-size: 0.68rem;
+    padding: 0.28rem 0.58rem;
+  }
+
+  .arch-3d__micro-ctrl {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+    width: 100%;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--line);
   }
 
   .arch-3d__node-label {
-    max-width: 9rem;
-    padding: 0.24rem 0.48rem;
+    max-width: 7.5rem;
+    padding: 0.18rem 0.38rem;
     white-space: normal;
     text-align: center;
   }
@@ -4474,13 +4496,13 @@ html.ocean-feed-mode .ocean {
   }
 
   .arch-3d__node-title {
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
+    font-size: 0.64rem;
+    letter-spacing: 0.03em;
   }
 
   .arch-3d__flow-label {
     opacity: 0;
-    font-size: 0.68rem;
+    font-size: 0.62rem;
   }
 
   .arch-3d__flow-label.is-hot {
@@ -5964,6 +5986,17 @@ label[for] {
     line-height: 0.98;
   }
 
+  .hero__links {
+    width: 100%;
+    gap: 0.65rem 1rem;
+  }
+
+  .hero__cta--primary,
+  .hero__cta--secondary {
+    flex: 1 1 calc(50% - 0.5rem);
+    justify-content: center;
+  }
+
   .project-hero {
     min-height: 44svh;
     padding-top: 2.5rem;
@@ -5989,23 +6022,6 @@ label[for] {
 }
 
 @media (max-width: 40em) {
-  .projects-filters-toolbar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .projects-filters-search,
-  .projects-filters-search__count {
-    grid-column: 1 / -1;
-  }
-
-  .filter-btn,
-  .projects-sort-btn,
-  .projects-view-btn {
-    width: 100%;
-    min-width: 0;
-    padding-inline: 0.45rem;
-  }
-
   .projects-filters-search__input {
     font-size: 16px;
     padding-left: 0.75rem;
