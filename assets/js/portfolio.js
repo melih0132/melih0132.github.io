@@ -3,7 +3,7 @@ const LOCALE = document.documentElement.lang.startsWith('fr') ? 'fr' : 'en';
 const I18N = {
   en: {
     projectFilterUi: {
-      searchPlaceholder: 'Search by technology…',
+      searchPlaceholder: 'Filter by tech…',
       searchAriaLabel: 'Filter projects by technology',
       filterChipsAriaLabel: 'Active filters (match all)',
       removeFilterChipAriaPrefix: 'Remove filter',
@@ -137,7 +137,7 @@ const I18N = {
   },
   fr: {
     projectFilterUi: {
-      searchPlaceholder: 'Rechercher une technologie…',
+      searchPlaceholder: 'Filtrer par techno…',
       searchAriaLabel: 'Filtrer les projets par technologie',
       filterChipsAriaLabel: 'Filtres actifs (intersection)',
       removeFilterChipAriaPrefix: 'Retirer le filtre',
@@ -870,6 +870,18 @@ class ProjectFilters {
     list.hidden = true;
     input.setAttribute('aria-controls', listId);
 
+    const searchIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    searchIcon.setAttribute('class', 'projects-filters-search__icon');
+    searchIcon.setAttribute('viewBox', '0 0 24 24');
+    searchIcon.setAttribute('fill', 'none');
+    searchIcon.setAttribute('stroke', 'currentColor');
+    searchIcon.setAttribute('stroke-width', '1.8');
+    searchIcon.setAttribute('stroke-linecap', 'round');
+    searchIcon.setAttribute('stroke-linejoin', 'round');
+    searchIcon.setAttribute('aria-hidden', 'true');
+    searchIcon.innerHTML = '<circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line>';
+
+    inner.appendChild(searchIcon);
     inner.appendChild(input);
     inner.appendChild(clearBtn);
     inner.appendChild(list);
