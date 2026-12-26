@@ -5034,6 +5034,7 @@ label[for] {
   gap: 1.15rem;
   margin-bottom: clamp(2rem, 4.5vw, 3rem);
   padding-bottom: 1rem;
+  background: transparent;
   border-bottom: 1px solid var(--line);
 }
 

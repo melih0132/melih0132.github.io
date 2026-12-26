@@ -2683,7 +2683,7 @@ class OceanQuietZones {
   constructor(signal) {
     const engine = window.__oceanEngine;
     if (!engine || typeof engine.setQuietZones !== 'function') return;
-    const selector = '.header, .hero__lead, .hero__links, .section__head, .projects-toolbar, .projects-ledger-head, .project-card, .project-hero, .footer, .arch-ascii-box, .contact-panel';
+    const selector = '.header, .hero__lead, .hero__links, .projects-toolbar, .projects-ledger-head, .project-card, .project-hero, .footer, .arch-ascii-box, .contact-panel';
     let frame = 0;
     const sync = () => {
       frame = 0;
