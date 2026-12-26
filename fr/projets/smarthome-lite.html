@@ -38,21 +38,14 @@
       "url": "https://melih0132.github.io/fr/"
     },
     "programmingLanguage": [
-      "Python",
       "FastAPI",
-      "Flask",
-      "PostgreSQL",
-      "TimescaleDB",
-      "JWT",
-      "scikit-learn",
-      "Pytest",
-      "Next",
-      "TypeScript",
+      "Next.js",
       "Kotlin",
       "Jetpack Compose",
-      "Raspberry Pi",
-      "Z-Wave",
-      "Docker"
+      "PostgreSQL",
+      "TimescaleDB",
+      "scikit-learn",
+      "Z-Wave"
     ],
     "codeRepository": "https://github.com/melih0132/smarthome-lite"
   }
@@ -108,7 +101,7 @@
         <section class="project-block">
           <div class="wrap">
             <h2>Aperçu</h2>
-            <p>Système distribué : API centrale FastAPI (JWT, Pydantic, moteur de règles), dashboard Next.js et app Android Kotlin/Compose. Un nœud Raspberry Pi (Flask + Z-Wave JS UI) pilote les capteurs et actionneurs ; PostgreSQL/TimescaleDB stocke les séries temporelles. Les pipelines ML (classification, régression, clustering) sont entraînés sur des <strong>données synthétiques générées par le dépôt</strong>.</p>
+            <p>Système distribué : API centrale FastAPI (JWT, Pydantic, moteur de règles), dashboard Next.js et app Android Kotlin/Compose. Un nœud Raspberry Pi (Flask + Z-Wave JS UI) pilote les capteurs et actionneurs ; PostgreSQL/TimescaleDB stocke les séries temporelles. Les pipelines ML scikit-learn sont entraînés sur des <strong>données synthétiques générées par le dépôt</strong> (split 80/20) : <code>DecisionTreeClassifier</code> pour les scénarios (<strong>88,5 % d’accuracy</strong>) et <code>RandomForestRegressor</code> pour le smart dimming (<strong>MAE 4,73 %</strong>, <strong>R² = 0,84</strong>).</p>
             <p><strong>Équipe de 4</strong> (projet académique) : mon rôle portait sur le backend, le serveur, le Raspberry Pi et l’intégration API/serveur/mobile, aux côtés de Mehdi Fadhloune (mobile Android), Nathan Amaral (design) et Armand Artino RAZAFINDRAIBE (connexions Raspberry Pi / lampes et matériel IoT).</p>
           </div>
         </section>
@@ -190,7 +183,7 @@
               <ul class="arch-legend">
                 <li data-arch-legend="presentation"><strong>Couche présentation &amp; Edge IoT</strong> · Dashboard Next.js et application Android (Jetpack Compose) consomment l’API sécurisée ; le Raspberry Pi pilote le réseau Z-Wave local via Flask.</li>
                 <li data-arch-legend="orchestration"><strong>Orchestration FastAPI</strong> · Authentification JWT, validation Pydantic, évaluation temps réel des règles IF-THEN et déclenchement du smart dimming.</li>
-                <li data-arch-legend="persistence"><strong>Persistance &amp; ML</strong> · Séries temporelles de capteurs sous TimescaleDB/PostgreSQL et pipelines ML (classification, régression, clustering) entraînés sur données synthétiques générées dans le dépôt.</li>
+                <li data-arch-legend="persistence"><strong>Persistance &amp; ML</strong> · Séries temporelles de capteurs sous TimescaleDB/PostgreSQL et pipelines scikit-learn sur données synthétiques : <code>DecisionTreeClassifier</code> (88,5 % d’accuracy) et <code>RandomForestRegressor</code> (MAE 4,73 %, R² = 0,84).</li>
               </ul>
             </div>
           </div>
@@ -203,7 +196,7 @@
               <li><strong>Appareils et tableau de bord</strong> · ON/OFF et luminosité des lampes, prises, vue centralisée web et mobile.</li>
               <li><strong>Présence Z-Wave</strong> · Remontée MultiSensor 7 vers le backend et historique pour règles et analyse.</li>
               <li><strong>Moteur IF-THEN</strong> · CRUD de règles, évaluation automatique et scénarios prédéfinis.</li>
-              <li><strong>Smart dimming et ML</strong> · Classification de scénarios, régression d’intensité et clustering des habitudes entraînés sur données synthétiques générées par le dépôt.</li>
+              <li><strong>Smart dimming et ML</strong> · Classification de scénarios (<code>Day</code>, <code>Night</code>, <code>Away</code>, <code>Evening</code>) par <code>DecisionTreeClassifier</code> (features : heure, jour, présence, état lampe ; <strong>88,5 % d’accuracy</strong>) et prédiction d’intensité par <code>RandomForestRegressor</code> (heure, jour, lux ambiant, présence, scénario ; <strong>MAE 4,73 %</strong>, <strong>RMSE 7,88 %</strong>, <strong>R² = 0,84</strong>), évalués en split 80/20 sur données synthétiques générées par le dépôt.</li>
               <li><strong>Supervision</strong> · Graphiques de présence et de luminosité sur Next et Android.</li>
             </ul>
           </div>
@@ -226,7 +219,7 @@
         <section class="project-block">
           <div class="wrap">
             <h2>Tech</h2>
-            <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=python#projects">Python</a> <a class="project-tech__item" href="/fr/?tech=fastapi#projects">FastAPI</a> <a class="project-tech__item" href="/fr/?tech=flask#projects">Flask</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=timescaledb#projects">TimescaleDB</a> <a class="project-tech__item" href="/fr/?tech=jwt#projects">JWT</a> <a class="project-tech__item" href="/fr/?tech=scikit-learn#projects">scikit-learn</a> <a class="project-tech__item" href="/fr/?tech=pytest#projects">Pytest</a> <a class="project-tech__item" href="/fr/?tech=next#projects">Next.js</a> <a class="project-tech__item" href="/fr/?tech=typescript#projects">TypeScript</a> <a class="project-tech__item" href="/fr/?tech=kotlin#projects">Kotlin</a> <a class="project-tech__item" href="/fr/?tech=jetpack-compose#projects">Jetpack Compose</a> <a class="project-tech__item" href="/fr/?tech=raspberry-pi#projects">Raspberry Pi</a> <a class="project-tech__item" href="/fr/?tech=z-wave#projects">Z-Wave</a> <a class="project-tech__item" href="/fr/?tech=docker#projects">Docker</a></p>
+            <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=fastapi#projects">FastAPI</a> <a class="project-tech__item" href="/fr/?tech=next#projects">Next.js</a> <a class="project-tech__item" href="/fr/?tech=kotlin#projects">Kotlin</a> <a class="project-tech__item" href="/fr/?tech=jetpack-compose#projects">Jetpack Compose</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=timescaledb#projects">TimescaleDB</a> <a class="project-tech__item" href="/fr/?tech=scikit-learn#projects">scikit-learn</a> <a class="project-tech__item" href="/fr/?tech=z-wave#projects">Z-Wave</a></p>
           </div>
         </section>
 

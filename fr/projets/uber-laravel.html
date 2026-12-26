@@ -40,25 +40,11 @@
     "programmingLanguage": [
       "PHP",
       "Laravel",
-      "Blade",
       "Livewire",
       "PostgreSQL",
-      "SQL",
-      "Bootstrap",
-      "Vite",
-      "Axios",
-      "Node.js",
       "Stripe",
-      "Firebase",
       "PHPUnit",
-      "Composer",
-      "Power BI",
-      "Visual Paradigm",
-      "PowerAMC",
-      "Microsoft Azure",
-      "Agile",
-      "MVC",
-      "UML"
+      "Power BI"
     ],
     "codeRepository": "https://github.com/melih0132/uber-complete-system-laravel"
   }
@@ -102,7 +88,7 @@
         <div class="wrap">
           <h1 class="project-hero__title">Uber Laravel</h1>
           <div class="project-hero__lead">
-            <p>Plateforme type Uber en Laravel : utilisateurs, trajets, paiements et conformité RGPD.</p>
+            <p>Plateforme type Uber en Laravel : utilisateurs, trajets, paiements Stripe, protection des données et BI.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://github.com/melih0132/uber-complete-system-laravel" target="_blank" rel="noreferrer">Voir sur GitHub</a>
@@ -114,7 +100,7 @@
         <section class="project-block">
           <div class="wrap">
             <h2>Aperçu</h2>
-            <p>Application PHP/Laravel + PostgreSQL couvrant passagers, chauffeurs, types de véhicules, réservations et paiements (Stripe). Modélisation MPD, cas d’usage, chiffrement des numéros de carte sans conservation du cryptogramme (conformité PCI DSS), orientation RGPD et analyses Power BI.</p>
+            <p>Application PHP/Laravel + PostgreSQL couvrant passagers, chauffeurs, types de véhicules, réservations et paiements (Stripe). Modélisation MPD, cas d’usage, chiffrement des données sensibles en base (sans conservation du CVV), gestion du consentement aux cookies et analyses Power BI.</p>
             <p><strong>Équipe de 5</strong> (BUT Informatique, S3) : mon rôle était développeur polyvalent (backend/serveur), avec Mohamed Amir Bekhouche (front/serveur), Nathan Amaral (front/design), Nazar Mashovets (dev polyvalent) et Feyza Tinastepe (base de données + BI).</p>
           </div>
         </section>
@@ -147,7 +133,7 @@
                   <text x="16" y="114" fill="var(--muted)" font-size="16">Paiements Stripe</text>
                   <text x="16" y="136" fill="var(--muted)" font-size="16">Webhooks sécurisés</text>
                   <text x="16" y="158" fill="var(--muted)" font-size="16">Notifications</text>
-                  <text x="16" y="180" fill="var(--muted)" font-size="16">Conformité RGPD</text>
+                  <text x="16" y="180" fill="var(--muted)" font-size="16">Consentement cookies</text>
                 </g>
                 <g transform="translate(388, 34)" data-arch-node="orchestration" data-arch-techs="php,laravel,mvc,phpunit" tabindex="0" role="button">
                   <rect width="250" height="426" rx="2" fill="var(--surface-elevated)" stroke="var(--accent)" stroke-width="1.5" />
@@ -164,7 +150,7 @@
                   <text x="16" y="58" fill="var(--koi-shiro)" font-size="18" font-weight="600">PostgreSQL</text>
                   <text x="16" y="90" fill="var(--muted)" font-size="16">Modèle MPD</text>
                   <text x="16" y="112" fill="var(--muted)" font-size="16">Relationnel SQL</text>
-                  <text x="16" y="134" fill="var(--muted)" font-size="16">Chiffrement RGPD</text>
+                  <text x="16" y="134" fill="var(--muted)" font-size="16">Données chiffrées</text>
                   <text x="16" y="156" fill="var(--muted)" font-size="16">Microsoft Azure</text>
                 </g>
                 <g transform="translate(810, 258)" data-arch-node="persistence" data-arch-techs="power-bi,sql" tabindex="0" role="button">
@@ -195,7 +181,7 @@
               </svg>
               <ul class="arch-legend">
                 <li data-arch-legend="presentation"><strong>Présentation &amp; Services tiers</strong> · Interface Blade/Livewire (courses, Uber Eats, filtres d'établissements) complétée par Stripe pour les paiements sécurisés et Firebase pour les notifications.</li>
-                <li data-arch-legend="orchestration"><strong>Cœur MVC Laravel</strong> · Authentification par rôles (passagers/chauffeurs), gestion des trajets, réservations et notations, chiffrement RGPD et tests PHPUnit.</li>
+                <li data-arch-legend="orchestration"><strong>Cœur MVC Laravel</strong> · Authentification par rôles (passagers/chauffeurs), gestion des trajets, réservations et notations, chiffrement des champs sensibles, consentement cookies et tests PHPUnit.</li>
                 <li data-arch-legend="persistence"><strong>Persistance &amp; Business Intelligence</strong> · Base PostgreSQL modélisée (MPD) hébergée sur Azure alimentant les tableaux de bord Power BI et le suivi des performances.</li>
               </ul>
             </div>
@@ -210,7 +196,7 @@
               <li><strong>Trajets et réservations</strong> · Suivi des courses et gestion des réservations.</li>
               <li><strong>Paiements</strong> · Intégration Stripe et flux sécurisés.</li>
               <li><strong>Notation</strong> · Évaluations entre usagers du service.</li>
-              <li><strong>RGPD &amp; PCI DSS</strong> · Chiffrement des numéros de carte en base et absence totale de stockage du cryptogramme (CVV).</li>
+              <li><strong>Protection des données</strong> · Chiffrement des champs sensibles en base, absence de stockage du cryptogramme (CVV) et gestion du consentement aux cookies.</li>
             </ul>
           </div>
         </section>
@@ -219,7 +205,7 @@
           <div class="wrap"><h2>Galerie</h2></div>
           <div class="project-gallery">
             <figure><img src="/assets/webp/uber/main.webp" alt="Capture d'écran de la gestion des utilisateurs et des trajets" loading="lazy" width="1918" height="1035" /><figcaption>Interface de gestion des utilisateurs et des trajets</figcaption></figure>
-            <figure><img src="/assets/webp/uber/stripe.webp" alt="Capture d'écran de la sécurité et conformité RGPD" loading="lazy" width="1918" height="1030" /><figcaption>Intégration Stripe pour les paiements sécurisés</figcaption></figure>
+            <figure><img src="/assets/webp/uber/stripe.webp" alt="Capture d'écran de l'intégration Stripe et de la sécurité des paiements" loading="lazy" width="1918" height="1030" /><figcaption>Intégration Stripe pour les paiements sécurisés</figcaption></figure>
             <figure><img src="/assets/webp/uber/uber-eats.webp" alt="Capture d'écran d'Uber Eats" loading="lazy" width="1918" height="1032" /><figcaption>Interface Uber Eats pour la livraison de repas</figcaption></figure>
             <figure><img src="/assets/webp/uber/etablissements.webp" alt="Capture d'écran du filtrage d'établissements" loading="lazy" width="1918" height="1032" /><figcaption>Gestion et filtrage des établissements</figcaption></figure>
             <figure><img src="/assets/webp/uber/perf.webp" alt="Capture d'écran de l'analyse des performances" loading="lazy" width="1920" height="886" /><figcaption>Analyse des performances et optimisation</figcaption></figure>
@@ -231,7 +217,7 @@
         <section class="project-block">
           <div class="wrap">
             <h2>Tech</h2>
-            <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=php#projects">PHP</a> <a class="project-tech__item" href="/fr/?tech=laravel#projects">Laravel</a> <a class="project-tech__item" href="/fr/?tech=blade#projects">Blade</a> <a class="project-tech__item" href="/fr/?tech=livewire#projects">Livewire</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=sql#projects">SQL</a> <a class="project-tech__item" href="/fr/?tech=bootstrap#projects">Bootstrap</a> <a class="project-tech__item" href="/fr/?tech=vite#projects">Vite</a> <a class="project-tech__item" href="/fr/?tech=axios#projects">Axios</a> <a class="project-tech__item" href="/fr/?tech=node-js#projects">Node.js</a> <a class="project-tech__item" href="/fr/?tech=stripe#projects">Stripe</a> <a class="project-tech__item" href="/fr/?tech=firebase#projects">Firebase</a> <a class="project-tech__item" href="/fr/?tech=phpunit#projects">PHPUnit</a> <a class="project-tech__item" href="/fr/?tech=composer#projects">Composer</a> <a class="project-tech__item" href="/fr/?tech=power-bi#projects">Power BI</a> <a class="project-tech__item" href="/fr/?tech=visual-paradigm#projects">Visual Paradigm</a> <a class="project-tech__item" href="/fr/?tech=poweramc#projects">PowerAMC</a> <a class="project-tech__item" href="/fr/?tech=microsoft-azure#projects">Microsoft Azure</a> <a class="project-tech__item" href="/fr/?tech=agile#projects">Agile</a> <a class="project-tech__item" href="/fr/?tech=mvc#projects">MVC</a> <a class="project-tech__item" href="/fr/?tech=uml#projects">UML</a></p>
+            <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=php#projects">PHP</a> <a class="project-tech__item" href="/fr/?tech=laravel#projects">Laravel</a> <a class="project-tech__item" href="/fr/?tech=livewire#projects">Livewire</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=stripe#projects">Stripe</a> <a class="project-tech__item" href="/fr/?tech=phpunit#projects">PHPUnit</a> <a class="project-tech__item" href="/fr/?tech=power-bi#projects">Power BI</a></p>
           </div>
         </section>
 

@@ -10,21 +10,14 @@
         "en": "SmartHome Lite"
       },
       "technologies": [
-        "Python",
         "FastAPI",
-        "Flask",
-        "PostgreSQL",
-        "TimescaleDB",
-        "JWT",
-        "scikit-learn",
-        "Pytest",
         "Next",
-        "TypeScript",
         "Kotlin",
         "Jetpack Compose",
-        "Raspberry Pi",
-        "Z-Wave",
-        "Docker"
+        "PostgreSQL",
+        "TimescaleDB",
+        "scikit-learn",
+        "Z-Wave"
       ],
       "githubOnly": false,
       "detailPaths": {
@@ -42,25 +35,14 @@
         "en": "Helvetic Events"
       },
       "technologies": [
-        "Python",
         "FastAPI",
         "React",
         "TypeScript",
-        "Node.js",
-        "OpenAI",
-        "Next",
-        "PostgreSQL",
-        "SQLAlchemy",
-        "Alembic",
-        "Pytest",
         "Tailwind CSS",
-        "RESTful API",
-        "OpenAPI",
-        "Swagger",
-        "Postman",
-        "Figma",
         "Framer",
-        "Docker"
+        "PostgreSQL",
+        "OpenAI",
+        "Pytest"
       ],
       "githubOnly": false,
       "detailPaths": {
@@ -80,21 +62,12 @@
       "technologies": [
         "Node.js",
         "Express.js",
-        "JavaScript",
         "Socket.io",
         "React",
         "TypeScript",
-        "Vite",
-        "Tailwind CSS",
-        "shadcn/ui",
-        "Zustand",
-        "Axios",
-        "Zod",
         "OpenAI",
         "PostgreSQL",
-        "RESTful API",
-        "JWT",
-        "Swagger"
+        "JWT"
       ],
       "githubOnly": false,
       "detailPaths": {
@@ -114,21 +87,11 @@
       "technologies": [
         "PHP",
         "Laravel",
-        "Blade",
         "Livewire",
         "PostgreSQL",
-        "SQL",
-        "Bootstrap",
-        "HTML/CSS",
-        "Vite",
-        "Axios",
-        "Node.js",
         "Stripe",
-        "Firebase",
         "PHPUnit",
-        "Composer",
-        "Power BI",
-        "Microsoft Azure"
+        "Power BI"
       ],
       "githubOnly": false,
       "detailPaths": {
@@ -147,24 +110,13 @@
       },
       "technologies": [
         "Vue.js",
-        "JavaScript",
-        "Vite",
-        "Pinia",
-        "Axios",
-        "Leaflet",
-        "Bootstrap",
-        "Vitest",
-        ".NET Core",
         "ASP.NET Core",
         "C#",
         "Entity Framework Core",
-        "Node.js",
         "PostgreSQL",
         "RESTful API",
         "JWT",
-        "Swagger",
-        "MSTest",
-        "Moq"
+        "MSTest"
       ],
       "githubOnly": false,
       "detailPaths": {
@@ -183,20 +135,11 @@
       "technologies": [
         "PHP",
         "Symfony",
-        "MySQL",
         "Doctrine",
+        "MySQL",
         "JWT",
-        "Bootstrap",
-        "HTML/CSS",
-        "Twig",
-        "JavaScript",
-        "OpenAPI",
-        "RESTful API",
-        "HttpClient",
         "PHPUnit",
-        "Composer",
-        "Docker",
-        "Docker Compose"
+        "Docker"
       ],
       "githubOnly": false,
       "detailPaths": {
@@ -216,22 +159,11 @@
         "Docker",
         "Docker Compose",
         "Kubernetes",
-        "Node.js",
-        "Express.js",
-        "Fastify",
-        "PHP",
-        "Composer",
-        "Sass",
-        "Apache",
         "Nginx",
-        "MongoDB",
-        "MariaDB",
+        "Node.js",
         "PostgreSQL",
         "Redis",
-        "PHPUnit",
-        "PHPStan",
-        "GitHub Actions",
-        "GitLab CI"
+        "GitHub Actions"
       ],
       "githubOnly": false,
       "detailPaths": {

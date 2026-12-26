@@ -129,7 +129,7 @@ const I18N = {
       shot: 'Shot ↗'
     },
     aboutSkills: {
-      hint: 'Hover a technology · click to filter projects',
+      hint: 'Select a technology to filter projects',
       hintTouch: 'Tap a technology to filter projects',
       filterCta: 'Filter →',
       more: (n) => `+${n}`
@@ -263,8 +263,8 @@ const I18N = {
       shot: 'Capture ↗'
     },
     aboutSkills: {
-      hint: 'Survolez une technologie · cliquez pour filtrer les projets',
-      hintTouch: 'Touchez une technologie pour filtrer les projets',
+      hint: 'Sélectionnez une techno pour filtrer',
+      hintTouch: 'Touchez une techno pour filtrer',
       filterCta: 'Filtrer →',
       more: (n) => `+${n}`
     }
@@ -1261,7 +1261,7 @@ class ProjectFilters {
       chip.type = 'button';
       chip.className = 'projects-filters-chip projects-filters-chip--express';
       chip.setAttribute('data-filter-key', '__express__');
-      const label = currentLocale() === 'fr' ? 'Parcours express · 3 projets' : 'Express tour · 3 projects';
+      const label = currentLocale() === 'fr' ? 'Sélection · 3 projets phares' : 'Selection · 3 featured projects';
       chip.setAttribute('aria-label', `${prefix} ${label}`);
       const text = document.createElement('span');
       text.className = 'projects-filters-chip__text';
@@ -2051,7 +2051,7 @@ class AboutSkills {
     const ui = uiStrings().aboutSkills || {};
     const isTouch = typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches;
     if (this.textEl) {
-      this.textEl.textContent = (isTouch ? ui.hintTouch : ui.hint) || 'Hover a technology · click to filter projects';
+      this.textEl.textContent = (isTouch ? ui.hintTouch : ui.hint) || 'Select a technology to filter projects';
       this.textEl.removeAttribute('title');
     }
     if (this.ctaEl) this.ctaEl.textContent = '';
@@ -4323,7 +4323,7 @@ class ArchDiagram {
           tier: 1,
           col: 1,
           isCore: true,
-          techs: ['fastapi', 'python', 'jwt', 'pydantic', 'socket-io'],
+          techs: ['fastapi', 'python', 'jwt', 'pydantic'],
           items: ['JWT · bcrypt', 'Pydantic', 'IF-THEN Engine', 'Smart Dimming'],
           desc: t(
             'Orchestrateur central FastAPI gérant l’authentification JWT, les règles domotiques et la variation lumineuse intelligente.',
@@ -4352,10 +4352,10 @@ class ArchDiagram {
           tier: 2,
           col: 2,
           techs: ['python', 'scikit-learn', 'pandas', 'numpy'],
-          items: ['Classification', 'Intensity Regression', 'Habit Clustering'],
+          items: ['DecisionTree (88.5% acc.)', 'RandomForest (MAE 4.73%)', 'Synthetic Dataset'],
           desc: t(
-            'Pipelines scikit-learn entraînés sur l’historique TimescaleDB pour adapter automatiquement l’éclairage.',
-            'scikit-learn classification, regression and habit-clustering pipelines fed by TimescaleDB telemetry.'
+            'Pipelines scikit-learn sur données synthétiques (heure, jour, lux, présence) : DecisionTreeClassifier (88,5 % acc.) et RandomForestRegressor (MAE 4,73 %, R² = 0,84).',
+            'scikit-learn pipelines on synthetic data (hour, day, lux, presence): DecisionTreeClassifier (88.5% acc.) and RandomForestRegressor (MAE 4.73%, R² = 0.84).'
           )
         }),
         makeNode({
@@ -4365,7 +4365,7 @@ class ArchDiagram {
           pos: [0.65, 0.3, 3.85],
           tier: 3,
           col: 1,
-          techs: ['docker', 'docker-compose', 'pytest', 'github'],
+          techs: ['docker', 'docker-compose', 'pytest'],
           items: ['Docker Compose', 'Pytest Suites', 'GitHub Workflow'],
           desc: t(
             'Déploiement multi-services orchestré par Docker Compose et couverture automatisée des pipelines avec Pytest.',
@@ -4470,8 +4470,8 @@ class ArchDiagram {
               to: 3,
               label: t('Intensité prédite (65%)', 'Predicted intensity (65%)'),
               detail: t(
-                'Le modèle de régression/clustering renvoie la luminosité optimale (65%) à FastAPI.',
-                'The regression & clustering model returns the optimal dimming level (65%) to FastAPI.'
+                'RandomForestRegressor (MAE 4,73 %, R² = 0,84) renvoie la luminosité cible (65 %) à FastAPI.',
+                'RandomForestRegressor (MAE 4.73%, R² = 0.84) returns the target dimming level (65%) to FastAPI.'
               )
             },
             {
@@ -4569,7 +4569,7 @@ class ArchDiagram {
           pos: [1.35, 0.3, 3.65],
           tier: 3,
           col: 1,
-          techs: ['docker', 'pytest', 'github'],
+          techs: ['docker', 'pytest'],
           items: ['Docker Builds', 'Pytest Gates', 'GitHub CI/CD'],
           desc: t(
             'Pipeline CI/CD automatisé : exécution des tests Pytest, conteneurisation Docker et déploiement continu.',
@@ -4583,7 +4583,7 @@ class ArchDiagram {
           pos: [-2.65, 0.32, -3.95],
           tier: 3,
           col: 0,
-          techs: ['react', 'next', 'github'],
+          techs: ['react', 'typescript'],
           items: ['Continuous Deploy', 'Edge CDN', 'heva-events.netlify.app'],
           desc: t(
             'Déploiement continu du frontend sur Netlify avec prévisualisations automatiques et distribution CDN.',
@@ -4728,10 +4728,10 @@ class ArchDiagram {
           col: 1,
           isCore: true,
           techs: ['php', 'laravel', 'mvc'],
-          items: ['Auth & Roles', 'Eloquent ORM', 'Trips & Ratings', 'GDPR Encryption'],
+          items: ['Auth & Roles', 'Eloquent ORM', 'Trips & Ratings', 'Field Encryption'],
           desc: t(
-            'Cœur MVC Laravel gérant passagers, chauffeurs, courses, avis et chiffrement RGPD des données sensibles.',
-            'Laravel MVC core orchestrating passengers, drivers, reservations, ratings and GDPR field encryption.'
+            'Cœur MVC Laravel gérant passagers, chauffeurs, courses, avis, chiffrement des champs sensibles et consentement cookies.',
+            'Laravel MVC core orchestrating passengers, drivers, reservations, ratings, sensitive-field encryption and cookie consent.'
           )
         }),
         makeNode({
@@ -4769,7 +4769,7 @@ class ArchDiagram {
           pos: [0.0, 0.3, 3.45],
           tier: 3,
           col: 1,
-          techs: ['phpunit', 'github', 'microsoft-azure', 'composer'],
+          techs: ['phpunit', 'microsoft-azure'],
           items: ['PHPUnit Suites', 'Composer Build', 'GitHub -> Azure CD'],
           desc: t(
             'Chaîne CI/CD GitHub exécutant les tests unitaires PHPUnit et la livraison continue vers Microsoft Azure.',
@@ -4820,10 +4820,10 @@ class ArchDiagram {
             {
               from: 2,
               to: 3,
-              label: 'Eloquent INSERT (RGPD)',
+              label: 'Eloquent INSERT',
               detail: t(
-                'Laravel chiffre les champs sensibles (RGPD) et persiste la course sur PostgreSQL Azure.',
-                'Laravel encrypts sensitive GDPR fields and persists the ride into Azure PostgreSQL.'
+                'Laravel chiffre les champs sensibles et persiste la course sur PostgreSQL Azure.',
+                'Laravel encrypts sensitive fields and persists the ride into Azure PostgreSQL.'
               )
             },
             {
@@ -4846,8 +4846,8 @@ class ArchDiagram {
               to: 2,
               label: 'Composer + PHPUnit',
               detail: t(
-                'La CI exécute les tests unitaires PHPUnit (auth, rôles, paiements, RGPD).',
-                'CI runs PHPUnit test suites verifying auth, roles, payments and GDPR encryption.'
+                'La CI exécute les tests unitaires PHPUnit (auth, rôles, paiements, chiffrement).',
+                'CI runs PHPUnit test suites verifying auth, roles, payments and field encryption.'
               )
             },
             {
@@ -4931,7 +4931,7 @@ class ArchDiagram {
           pos: [0.0, 0.3, -3.3],
           tier: 3,
           col: 1,
-          techs: ['swagger', 'zod', 'eslint', 'github'],
+          techs: ['swagger', 'zod'],
           items: ['Swagger OpenAPI', 'Zod Schemas', 'ESLint Checks'],
           desc: t(
             'Documentation interactive Swagger, validation stricte Zod et contrôle qualité ESLint sur le dépôt.',
@@ -5040,10 +5040,10 @@ class ArchDiagram {
           col: 1,
           isCore: true,
           techs: ['net-core', 'aspnet-core', 'csharp', 'jwt', 'mvc', 'restful-api'],
-          items: ['MVC Controllers', 'REST API · JWT', 'GDPR Encryption'],
+          items: ['MVC Controllers', 'REST API · JWT', 'Data Protection'],
           desc: t(
-            'API REST ASP.NET Core découplée avec authentification JWT, chiffrement des champs sensibles et conformité RGPD.',
-            'Decoupled ASP.NET Core REST API with JWT authentication, sensitive-field encryption and GDPR compliance.'
+            'API REST ASP.NET Core découplée avec authentification JWT et chiffrement des champs sensibles via Data Protection.',
+            'Decoupled ASP.NET Core REST API with JWT authentication and sensitive-field encryption via Data Protection.'
           )
         }),
         makeNode({
@@ -5119,8 +5119,8 @@ class ArchDiagram {
               to: 3,
               label: 'EF Core SaveChanges',
               detail: t(
-                'Entity Framework Core enregistre la course et les données chiffrées RGPD dans PostgreSQL.',
-                'Entity Framework Core persists the ride and GDPR-encrypted fields in PostgreSQL.'
+                'Entity Framework Core enregistre la course et les champs chiffrés dans PostgreSQL.',
+                'Entity Framework Core persists the ride and encrypted fields in PostgreSQL.'
               )
             }
           ]
@@ -5205,7 +5205,7 @@ class ArchDiagram {
           pos: [-2.05, 0.32, 2.85],
           tier: 3,
           col: 0,
-          techs: ['docker', 'docker-compose', 'github'],
+          techs: ['docker', 'docker-compose'],
           items: ['front/ + api/ + MySQL', 'Isolated Networks', 'Reproducible Stack'],
           desc: t(
             'Orchestration Docker Compose du monorepo EIP isolant front/, api/ et la base MySQL.',
