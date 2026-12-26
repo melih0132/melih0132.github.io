@@ -892,7 +892,7 @@ class ProjectFilters {
     sortBtn.className = 'projects-sort-btn';
     sortBtn.setAttribute('data-sort-mode', this.sortMode);
     sortBtn.setAttribute('aria-label', ui.sortAriaLabel || 'Sort projects');
-    sortBtn.textContent = this.sortMode === 'featured' ? (ui.sortFeatured || 'Featured') : (ui.sortChrono || 'Chronological');
+    this.renderSortBtnContent(sortBtn, ui);
     sortBtn.addEventListener('click', () => {
       this.sortMode = this.sortMode === 'featured' ? 'chrono' : 'featured';
       this.applySortOrder(true);
@@ -1506,15 +1506,25 @@ class ProjectFilters {
     });
   }
 
+  renderSortBtnContent(btn, ui) {
+    const label =
+      this.sortMode === 'featured'
+        ? ui.sortFeatured || 'Featured'
+        : ui.sortChrono || 'Chronological';
+    const iconSvg =
+      this.sortMode === 'featured'
+        ? '<svg class="projects-sort-btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5"/></svg>'
+        : '<svg class="projects-sort-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6v12"/><path d="m4 10 4-4 4 4"/><path d="M16 18V6"/><path d="m12 14 4 4 4-4"/></svg>';
+    btn.innerHTML = `${iconSvg}<span class="projects-sort-btn__label"></span>`;
+    btn.querySelector('.projects-sort-btn__label').textContent = label;
+  }
+
   applySortOrder(animate = false) {
     if (!this.projectList) return;
     const ui = uiStrings().projectFilterUi || {};
     if (this.sortBtn) {
       this.sortBtn.setAttribute('data-sort-mode', this.sortMode);
-      this.sortBtn.textContent =
-        this.sortMode === 'featured'
-          ? ui.sortFeatured || 'Featured'
-          : ui.sortChrono || 'Chronological';
+      this.renderSortBtnContent(this.sortBtn, ui);
     }
     const cards = Array.from(this.projectCards);
     cards.sort((a, b) => {
