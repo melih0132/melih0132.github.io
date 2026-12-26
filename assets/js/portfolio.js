@@ -8557,8 +8557,8 @@ class ColophonModal {
     const phase = document.documentElement.dataset.daylight || 'midday';
     const isFr = currentLocale() === 'fr';
     const map = isFr
-      ? { morning: 'Matin · craie fraîche', midday: 'Midi · washi naturel', golden: 'Fin d’après-midi · doré', evening: 'Soir · ivoire doux' }
-      : { morning: 'Morning · cool chalk', midday: 'Midday · natural washi', golden: 'Late afternoon · warm gold', evening: 'Evening · soft ivory' };
+      ? { morning: 'Matin · craie fraîche', midday: 'Midi · washi naturel', golden: 'Fin d’après-midi · doré', evening: 'Nuit · ivoire doux' }
+      : { morning: 'Morning · cool chalk', midday: 'Midday · natural washi', golden: 'Late afternoon · warm gold', evening: 'Night · soft ivory' };
     let time = '';
     try {
       time = new Intl.DateTimeFormat(isFr ? 'fr-FR' : 'en-GB', {
