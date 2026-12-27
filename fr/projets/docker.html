@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="Parcours DevOps & conteneurisation : Docker Compose multi-services, Kubernetes (quote-app) et pipeline CI/CD (todo-production)." />
+  <meta name="description" content="Préparer des applications pour que toute l’équipe puisse les installer et les lancer de la même façon." />
   <link rel="canonical" href="https://melih0132.github.io/fr/projets/docker.html" />
   <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/docker.html" />
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/docker.html" />
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Melih CETINKAYA" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:title" content="Docker & Kubernetes | Melih CETINKAYA" />
-  <meta property="og:description" content="Parcours DevOps & conteneurisation : Docker Compose multi-services, Kubernetes (quote-app) et pipeline CI/CD (todo-production)." />
+  <meta property="og:description" content="Préparer des applications pour que toute l’équipe puisse les installer et les lancer de la même façon." />
   <meta property="og:url" content="https://melih0132.github.io/fr/projets/docker.html" />
   <meta property="og:image" content="https://melih0132.github.io/assets/og/docker.png" />
   <meta property="og:image:width" content="1200" />
@@ -87,9 +87,14 @@
     <main id="main">
       <section class="project-hero">
         <div class="wrap">
-          <h1 class="project-hero__title">Docker &amp; Kubernetes</h1>
+          <p class="case-index"><span>06 / 08</span> Mise en ligne</p>
+          <h1 class="project-hero__title"><span>Docker</span> <em>&amp; Kubernetes</em></h1>
+          <a class="case-cover" href="#architecture">
+            <span class="case-diagram" aria-hidden="true"><span>CI/CD</span><span>Docker Compose</span><span>Kubernetes</span><span>PostgreSQL</span></span>
+            <span class="case-caption">Architecture de déploiement <span aria-hidden="true">↓</span></span>
+          </a>
           <div class="project-hero__lead">
-            <p>Architecture conteneurisée en quatre étapes : images sur mesure, stacks Docker Compose multi-services, cluster Kubernetes (<code>quote-app</code>) et pipeline CI/CD (<code>todo-production</code>).</p>
+            <p>Préparer des applications pour que toute l’équipe puisse les installer et les lancer de la même façon.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://github.com/melih0132/all-my-projects/tree/main/docker" target="_blank" rel="noreferrer">Voir sur GitHub</a>
@@ -100,15 +105,26 @@
       <div class="project-body">
         <section class="project-block">
           <div class="wrap">
-            <h2>Aperçu</h2>
-            <p>Suite progressive d’infrastructures reproductibles regroupées sous <code>docker/</code> : bases Alpine &amp; compilation Sass, compositions multi-services (Node.js/MongoDB, PHP/Apache/MariaDB), orchestration Kubernetes avec déploiement <code>quote-app</code> (Fastify + PostgreSQL 16) et stack orientée production <code>todo-production</code> (Nginx, image PHP custom, PostgreSQL 15, Redis 7).</p>
-            <p>Chaque étape isole réseaux, volumes persistants, variables d’environnement et automatisation CI/CD (GitHub Actions pour le build &amp; push Docker Hub, GitLab CI, PHPUnit et PHPStan).</p>
+            <h2>En pratique</h2>
+            <p>Une application qui marche sur un ordinateur peut échouer sur un autre si un réglage manque. Ces quatre exercices décrivent ce dont chaque application a besoin et automatisent sa préparation, du premier lancement aux vérifications avant publication.</p>
           </div>
         </section>
 
-        <section class="project-block" data-arch-section>
+        <section class="project-block">
+          <div class="wrap">
+            <h2>Fonctionnalités</h2>
+            <ul>
+              <li><strong>Installation</strong> · Démarrer ensemble une application et sa base de données.</li>
+              <li><strong>Continuité</strong> · Conserver les données au redémarrage des services.</li>
+              <li><strong>Vérification</strong> · Lancer les tests automatiquement à chaque modification du code.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="architecture" class="project-block" data-arch-section>
           <div class="wrap">
             <h2>Architecture</h2>
+            <p>Ce schéma montre comment les applications communiquent avec les bases de données et comment les nouvelles versions sont préparées.</p>
             <div class="arch-diagram">
               <svg class="arch-svg" viewBox="0 0 1026 446" role="img" aria-label="Schéma d’architecture Docker Compose, Kubernetes et CI/CD">
                 <defs>
@@ -191,26 +207,25 @@
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Composants &amp; Réalisations</h2>
-            <ul>
+            <h2>Outils</h2>
+            <details class="case-notes">
+              <summary>Choix techniques et crédits</summary>
+              <p>Suite progressive d’infrastructures reproductibles regroupées sous <code>docker/</code> : bases Alpine &amp; compilation Sass, compositions multi-services (Node.js/MongoDB, PHP/Apache/MariaDB), orchestration Kubernetes avec déploiement <code>quote-app</code> (Fastify + PostgreSQL 16) et stack orientée production <code>todo-production</code> (Nginx, image PHP custom, PostgreSQL 15, Redis 7).</p>
+            <p>Chaque étape isole réseaux, volumes persistants, variables d’environnement et automatisation CI/CD (GitHub Actions pour le build &amp; push Docker Hub, GitLab CI, PHPUnit et PHPStan).</p>
+              <ul>
               <li><strong>Kubernetes (<code>k8s/quote-app</code>)</strong> · Application Node.js/Fastify + Handlebars + PostgreSQL 16, déploiement sans coupure (<code>RollingUpdate</code>), sondes HTTP <code>/health</code>, <code>PVC</code>, <code>ConfigMap</code> et <code>Secret</code>.</li>
               <li><strong>Production Compose (<code>projects/todo-production</code>)</strong> · Reverse proxy Nginx, image PHP dédiée, PostgreSQL 15, cache Redis 7, <code>docker-compose.override.yml</code> et workflow GitHub Actions de build/push.</li>
               <li><strong>Stacks multi-services (<code>compose/</code>)</strong> · Compositions Node.js/MongoDB, PHP/Apache/MariaDB et orchestrations multi-conteneurs reproductibles.</li>
               <li><strong>Qualité &amp; CI (<code>projects/todo-app</code>)</strong> · Workflows PHP/Nginx conteneurisés, intégration GitLab CI, tests PHPUnit et analyse statique PHPStan.</li>
             </ul>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap">
-            <h2>Tech</h2>
+            </details>
             <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=docker#projects">Docker</a> <a class="project-tech__item" href="/fr/?tech=docker-compose#projects">Docker Compose</a> <a class="project-tech__item" href="/fr/?tech=kubernetes#projects">Kubernetes</a> <a class="project-tech__item" href="/fr/?tech=nginx#projects">Nginx</a> <a class="project-tech__item" href="/fr/?tech=node-js#projects">Node.js</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=redis#projects">Redis</a> <a class="project-tech__item" href="/fr/?tech=github-actions#projects">GitHub Actions</a></p>
           </div>
         </section>
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Actions</h2>
+            <h2>Pour aller plus loin</h2>
             <div class="project-actions">
               <a class="btn btn--solid" href="https://github.com/melih0132/all-my-projects/tree/main/docker" target="_blank" rel="noreferrer">Voir sur GitHub</a>
               <a class="btn" href="/fr/#projects">Retour aux projets</a>

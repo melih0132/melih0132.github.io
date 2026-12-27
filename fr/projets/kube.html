@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="Jeu de plateforme 3D développé avec Unity et C#." />
+  <meta name="description" content="Guider un personnage à travers des parcours en 3D dont les obstacles deviennent progressivement plus difficiles." />
   <link rel="canonical" href="https://melih0132.github.io/fr/projets/kube.html" />
   <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/kube.html" />
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/kube.html" />
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Melih CETINKAYA" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:title" content="KUBE | Melih CETINKAYA" />
-  <meta property="og:description" content="Jeu de plateforme 3D développé avec Unity et C#." />
+  <meta property="og:description" content="Guider un personnage à travers des parcours en 3D dont les obstacles deviennent progressivement plus difficiles." />
   <meta property="og:url" content="https://melih0132.github.io/fr/projets/kube.html" />
   <meta property="og:image" content="https://melih0132.github.io/assets/og/kube.png" />
   <meta property="og:image:width" content="1200" />
@@ -82,9 +82,14 @@
     <main id="main">
       <section class="project-hero">
         <div class="wrap">
-          <h1 class="project-hero__title">KUBE</h1>
+          <p class="case-index"><span>07 / 08</span> Jeu de plateforme</p>
+          <h1 class="project-hero__title"><span>KUBE</span></h1>
+          <a class="case-cover" href="#galerie">
+            <img src="/assets/webp/kube/main.webp" alt="Gameplay KUBE" fetchpriority="high" width="1920" height="1200" />
+            <span class="case-caption">Gameplay en 3D avec navigation et obstacles <span aria-hidden="true">↓</span></span>
+          </a>
           <div class="project-hero__lead">
-            <p>Jeu de plateforme 3D Unity : parcours à obstacles avec difficulté croissante.</p>
+            <p>Guider un personnage à travers des parcours en 3D dont les obstacles deviennent progressivement plus difficiles.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://github.com/melih0132/all-my-projects/tree/main/dotnet/unity/kube" target="_blank" rel="noreferrer">Voir sur GitHub</a>
@@ -95,12 +100,12 @@
       <div class="project-body">
         <section class="project-block">
           <div class="wrap">
-            <h2>Aperçu</h2>
-            <p>Projet Unity/.NET C# : navigation 3D entre niveaux, collisions, animation de décès et menu principal. Graphismes et sons gérés dans l’éditeur Unity.</p>
+            <h2>En pratique</h2>
+            <p>Le joueur doit ajuster ses déplacements pour franchir chaque obstacle. Le jeu détecte les collisions, anime le personnage en cas d’échec et permet de passer au niveau suivant.</p>
           </div>
         </section>
 
-        <section class="project-block">
+        <section id="galerie" class="project-block">
           <div class="wrap"><h2>Galerie</h2></div>
           <div class="project-gallery">
             <figure><img src="/assets/webp/kube/menu.webp" alt="Menu du jeu KUBE" loading="lazy" width="1914" height="1200" /><figcaption>Menu principal du jeu</figcaption></figure>
@@ -111,14 +116,18 @@
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Tech</h2>
+            <h2>Outils</h2>
+            <details class="case-notes">
+              <summary>Choix techniques et crédits</summary>
+              <p>Projet Unity/.NET C# : navigation 3D entre niveaux, collisions, animation de décès et menu principal. Graphismes et sons gérés dans l’éditeur Unity.</p>
+            </details>
             <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=unity#projects">Unity</a> <a class="project-tech__item" href="/fr/?tech=net-csharp#projects">.NET/C#</a> <a class="project-tech__item" href="/fr/?tech=3d-modeling#projects">3D Modeling</a></p>
           </div>
         </section>
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Actions</h2>
+            <h2>Pour aller plus loin</h2>
             <div class="project-actions">
               <a class="btn btn--solid" href="https://github.com/melih0132/all-my-projects/tree/main/dotnet/unity/kube" target="_blank" rel="noreferrer">Voir sur GitHub</a>
               <a class="btn" href="/fr/#projects">Retour aux projets</a>

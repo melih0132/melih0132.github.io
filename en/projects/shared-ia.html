@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="Collaborative AI chat for up to four users with real-time validation." />
+  <meta name="description" content="Write a question for an AI assistant together and agree on it before sending." />
   <link rel="canonical" href="https://melih0132.github.io/en/projects/shared-ia.html" />
   <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/shared-ia.html" />
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/shared-ia.html" />
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Melih CETINKAYA" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Shared IA | Melih CETINKAYA" />
-  <meta property="og:description" content="Collaborative AI chat for up to four users with real-time validation." />
+  <meta property="og:description" content="Write a question for an AI assistant together and agree on it before sending." />
   <meta property="og:url" content="https://melih0132.github.io/en/projects/shared-ia.html" />
   <meta property="og:image" content="https://melih0132.github.io/assets/og/shared-ia.png" />
   <meta property="og:image:width" content="1200" />
@@ -87,9 +87,14 @@
     <main id="main">
       <section class="project-hero">
         <div class="wrap">
-          <h1 class="project-hero__title">Shared IA</h1>
+          <p class="case-index"><span>03 / 08</span> Team collaboration</p>
+          <h1 class="project-hero__title"><span>Shared</span> <em>IA</em></h1>
+          <a class="case-cover" href="#gallery">
+            <img src="/assets/webp/shared-ia/frontend.webp" alt="Shared IA frontend interface" fetchpriority="high" width="1918" height="1032" />
+            <span class="case-caption">Platform frontend interface <span aria-hidden="true">↓</span></span>
+          </a>
           <div class="project-hero__lead">
-            <p>Collaborative AI chat: rooms of up to four users must agree before a prompt hits OpenAI.</p>
+            <p>Write a question for an AI assistant together and agree on it before sending.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://github.com/melih0132/shared-ia" target="_blank" rel="noreferrer">View on GitHub</a>
@@ -100,15 +105,36 @@
       <div class="project-body">
         <section class="project-block">
           <div class="wrap">
-            <h2>Overview</h2>
-            <p>Node.js/Express API with Socket.io, JWT, PostgreSQL, and Swagger; React/Vite SPA with Zustand, Zod, Tailwind, and shadcn/ui.</p>
-            <p>Pending messages wait for peer validation; competing proposals resolve by vote before the OpenAI call streams back to the room.</p>
+            <h2>In practice</h2>
+            <p>Up to four people can draft a question in a shared chat. When two versions compete, the group votes. Once everyone agrees, the group sees the same answer arrive in real time.</p>
+          </div>
+        </section>
+
+        <section class="project-block">
+          <div class="wrap">
+            <h2>Features</h2>
+            <ul>
+              <li><strong>Invitations</strong> · Bring participants into a private conversation.</li>
+              <li><strong>Decisions</strong> · Edit a draft, reject it or vote on competing suggestions.</li>
+              <li><strong>Answer</strong> · Read the reply together as it appears.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="gallery" class="project-block">
+          <div class="wrap"><h2>Gallery</h2></div>
+          <div class="project-gallery">
+            <figure><img src="/assets/webp/shared-ia/frontend.webp" alt="Shared IA frontend interface" loading="lazy" width="1918" height="1032" /><figcaption>Platform frontend interface</figcaption></figure>
+            <figure><img src="/assets/webp/shared-ia/backend.webp" alt="Shared IA Node Express backend" loading="lazy" width="1898" height="1032" /><figcaption>Node.js / Express backend</figcaption></figure>
+            <figure><img src="/assets/webp/shared-ia/frontend2.webp" alt="Shared IA user interface" loading="lazy" width="1916" height="1031" /><figcaption>User interface for interaction with AI services</figcaption></figure>
+            <figure><img src="/assets/webp/shared-ia/backend2.webp" alt="Backend API documentation" loading="lazy" width="1901" height="1032" /><figcaption>Interactive API documentation with Swagger</figcaption></figure>
           </div>
         </section>
 
         <section class="project-block" data-arch-section>
           <div class="wrap">
             <h2>Architecture</h2>
+            <p>The server shares votes with the group and waits for agreement before sending the question to the AI.</p>
             <div class="arch-diagram">
               <svg class="arch-svg" viewBox="0 0 1026 446" role="img" aria-label="Shared IA real-time collaborative architecture diagram">
                 <defs>
@@ -177,37 +203,26 @@
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Features</h2>
-            <ul>
+            <h2>Tools</h2>
+            <details class="case-notes">
+              <summary>Technical choices and credits</summary>
+              <p>Node.js/Express API with Socket.io, JWT, PostgreSQL, and Swagger; React/Vite SPA with Zustand, Zod, Tailwind, and shadcn/ui.</p>
+            <p>Pending messages wait for peer validation; competing proposals resolve by vote before the OpenAI call streams back to the room.</p>
+              <ul>
               <li><strong>Collective validation</strong> · Peers must approve a pending message before the AI call.</li>
               <li><strong>Conflict votes</strong> · Simultaneous proposals resolved by room vote.</li>
               <li><strong>Realtime sync</strong> · Socket.io for presence, typing, and state.</li>
               <li><strong>Rooms and JWT</strong> · Invitations, auth, and OpenAI streaming under one room model.</li>
               <li><strong>React SPA</strong> · Vite, Hook Form/Zod, Zustand, shadcn/ui.</li>
             </ul>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap"><h2>Gallery</h2></div>
-          <div class="project-gallery">
-            <figure><img src="/assets/webp/shared-ia/frontend.webp" alt="Shared IA frontend interface" loading="lazy" width="1918" height="1032" /><figcaption>Platform frontend interface</figcaption></figure>
-            <figure><img src="/assets/webp/shared-ia/backend.webp" alt="Shared IA Node Express backend" loading="lazy" width="1898" height="1032" /><figcaption>Node.js / Express backend</figcaption></figure>
-            <figure><img src="/assets/webp/shared-ia/frontend2.webp" alt="Shared IA user interface" loading="lazy" width="1916" height="1031" /><figcaption>User interface for interaction with AI services</figcaption></figure>
-            <figure><img src="/assets/webp/shared-ia/backend2.webp" alt="Backend API documentation" loading="lazy" width="1901" height="1032" /><figcaption>Interactive API documentation with Swagger</figcaption></figure>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap">
-            <h2>Stack</h2>
+            </details>
             <p class="project-tech"><a class="project-tech__item" href="/en/?tech=node-js#projects">Node.js</a> <a class="project-tech__item" href="/en/?tech=express-js#projects">Express.js</a> <a class="project-tech__item" href="/en/?tech=socket-io#projects">Socket.io</a> <a class="project-tech__item" href="/en/?tech=react#projects">React</a> <a class="project-tech__item" href="/en/?tech=typescript#projects">TypeScript</a> <a class="project-tech__item" href="/en/?tech=openai#projects">OpenAI</a> <a class="project-tech__item" href="/en/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/en/?tech=jwt#projects">JWT</a></p>
           </div>
         </section>
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Actions</h2>
+            <h2>Explore further</h2>
             <div class="project-actions">
               <a class="btn btn--solid" href="https://github.com/melih0132/shared-ia" target="_blank" rel="noreferrer">View on GitHub</a>
               <a class="btn" href="/en/#projects">Back to projects</a>

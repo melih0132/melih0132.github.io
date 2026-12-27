@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="Domotique distribuée avec FastAPI, Next.js, Kotlin et Z-Wave." />
+  <meta name="description" content="Piloter les lampes et les prises depuis un téléphone ou un ordinateur, et adapter l’éclairage à la présence dans une pièce." />
   <link rel="canonical" href="https://melih0132.github.io/fr/projets/smarthome-lite.html" />
   <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/smarthome-lite.html" />
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/smarthome-lite.html" />
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Melih CETINKAYA" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:title" content="SmartHome Lite | Melih CETINKAYA" />
-  <meta property="og:description" content="Domotique distribuée avec FastAPI, Next.js, Kotlin et Z-Wave." />
+  <meta property="og:description" content="Piloter les lampes et les prises depuis un téléphone ou un ordinateur, et adapter l’éclairage à la présence dans une pièce." />
   <meta property="og:url" content="https://melih0132.github.io/fr/projets/smarthome-lite.html" />
   <meta property="og:image" content="https://melih0132.github.io/assets/og/smarthome-lite.png" />
   <meta property="og:image:width" content="1200" />
@@ -87,9 +87,14 @@
     <main id="main">
       <section class="project-hero">
         <div class="wrap">
-          <h1 class="project-hero__title">SmartHome Lite</h1>
+          <p class="case-index"><span>01 / 08</span> Maison connectée</p>
+          <h1 class="project-hero__title"><span>SmartHome</span> <em>Lite</em></h1>
+          <a class="case-cover" href="#galerie">
+            <img src="/assets/webp/smarthome/dashboard.webp" alt="Tableau de bord web SmartHome Lite" fetchpriority="high" width="1919" height="949" />
+            <span class="case-caption">Tableau de bord web <span aria-hidden="true">↓</span></span>
+          </a>
           <div class="project-hero__lead">
-            <p>Contrôle web et mobile des lampes et prises, automatisation IF-THEN et smart dimming sur un réseau Z-Wave local.</p>
+            <p>Piloter les lampes et les prises depuis un téléphone ou un ordinateur, et adapter l’éclairage à la présence dans une pièce.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://github.com/melih0132/smarthome-lite" target="_blank" rel="noreferrer">Voir sur GitHub</a>
@@ -100,15 +105,40 @@
       <div class="project-body">
         <section class="project-block">
           <div class="wrap">
-            <h2>Aperçu</h2>
-            <p>Système distribué : API centrale FastAPI (JWT, Pydantic, moteur de règles), dashboard Next.js et app Android Kotlin/Compose. Un nœud Raspberry Pi (Flask + Z-Wave JS UI) pilote les capteurs et actionneurs ; PostgreSQL/TimescaleDB stocke les séries temporelles. Les pipelines ML scikit-learn sont entraînés sur des <strong>données synthétiques générées par le dépôt</strong> (split 80/20) : <code>DecisionTreeClassifier</code> pour les scénarios (<strong>88,5 % d’accuracy</strong>) et <code>RandomForestRegressor</code> pour le smart dimming (<strong>MAE 4,73 %</strong>, <strong>R² = 0,84</strong>).</p>
-            <p><strong>Équipe de 4</strong> (projet académique) : mon rôle portait sur le backend, le serveur, le Raspberry Pi et l’intégration API/serveur/mobile, aux côtés de Mehdi Fadhloune (mobile Android), Nathan Amaral (design) et Armand Artino RAZAFINDRAIBE (connexions Raspberry Pi / lampes et matériel IoT).</p>
+            <h2>En pratique</h2>
+            <p>À la tombée du jour, une lampe peut s’allumer quand quelqu’un entre dans la pièce. L’utilisateur choisit les règles et peut reprendre la main à tout moment. Dans notre équipe de quatre, j’ai relié l’application mobile au serveur et au boîtier qui commande les appareils.</p>
+          </div>
+        </section>
+
+        <section class="project-block">
+          <div class="wrap">
+            <h2>Fonctionnalités</h2>
+            <ul>
+              <li><strong>Commandes</strong> · Allumer une lampe ou régler sa luminosité à distance.</li>
+              <li><strong>Automatisation</strong> · Choisir ce qui se passe quand le capteur détecte une présence.</li>
+              <li><strong>Éclairage</strong> · Estimer la luminosité adaptée à la pièce. Nous avons testé cette fonction sur des données simulées.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="galerie" class="project-block">
+          <div class="wrap"><h2>Galerie</h2></div>
+          <div class="project-gallery">
+            <figure><img src="/assets/webp/smarthome/dashboard.webp" alt="Tableau de bord web SmartHome Lite" loading="lazy" width="1919" height="949" /><figcaption>Tableau de bord web</figcaption></figure>
+            <figure><img src="/assets/webp/smarthome/admin.webp" alt="Administration web SmartHome Lite" loading="lazy" width="1915" height="945" /><figcaption>Administration</figcaption></figure>
+            <figure><img src="/assets/webp/smarthome/monitoring.webp" alt="Supervision SmartHome Lite" loading="lazy" width="1902" height="945" /><figcaption>Supervision</figcaption></figure>
+            <figure><img src="/assets/webp/smarthome/smart-dimming.webp" alt="Smart dimming SmartHome Lite" loading="lazy" width="1919" height="946" /><figcaption>Smart dimming</figcaption></figure>
+            <figure><img src="/assets/webp/smarthome/control-panel-z-wave.webp" alt="Panneau de contrôle Z-Wave SmartHome Lite" loading="lazy" width="1371" height="471" /><figcaption>Panneau de contrôle Z-Wave</figcaption></figure>
+            <figure><img src="/assets/webp/smarthome/api.webp" alt="API SmartHome Lite" loading="lazy" width="1905" height="945" /><figcaption>API</figcaption></figure>
+            <figure><img src="/assets/webp/smarthome/ia.webp" alt="Intelligence artificielle SmartHome Lite" loading="lazy" width="1900" height="945" /><figcaption>Intelligence artificielle</figcaption></figure>
+            <figure><img src="/assets/webp/smarthome/branch-git.webp" alt="Branches Git du dépôt SmartHome Lite" loading="lazy" width="1424" height="858" /><figcaption>Dépôt Git (branches)</figcaption></figure>
           </div>
         </section>
 
         <section class="project-block" data-arch-section>
           <div class="wrap">
             <h2>Architecture</h2>
+            <p>Une commande part du téléphone ou du navigateur, passe par le serveur puis rejoint le boîtier qui pilote les appareils.</p>
             <div class="arch-diagram">
               <svg class="arch-svg" viewBox="0 0 1026 494" role="img" aria-label="Schéma d’architecture distribuée SmartHome Lite">
                 <defs>
@@ -191,41 +221,26 @@
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Fonctionnalités</h2>
-            <ul>
+            <h2>Outils</h2>
+            <details class="case-notes">
+              <summary>Choix techniques et crédits</summary>
+              <p>Système distribué : API centrale FastAPI (JWT, Pydantic, moteur de règles), dashboard Next.js et app Android Kotlin/Compose. Un nœud Raspberry Pi (Flask + Z-Wave JS UI) pilote les capteurs et actionneurs ; PostgreSQL/TimescaleDB stocke les séries temporelles. Les pipelines ML scikit-learn sont entraînés sur des <strong>données synthétiques générées par le dépôt</strong> (split 80/20) : <code>DecisionTreeClassifier</code> pour les scénarios (<strong>88,5 % d’accuracy</strong>) et <code>RandomForestRegressor</code> pour le smart dimming (<strong>MAE 4,73 %</strong>, <strong>R² = 0,84</strong>).</p>
+            <p><strong>Équipe de 4</strong> (projet académique) : mon rôle portait sur le backend, le serveur, le Raspberry Pi et l’intégration API/serveur/mobile, aux côtés de Mehdi Fadhloune (mobile Android), Nathan Amaral (design) et Armand Artino RAZAFINDRAIBE (connexions Raspberry Pi / lampes et matériel IoT).</p>
+              <ul>
               <li><strong>Appareils et tableau de bord</strong> · ON/OFF et luminosité des lampes, prises, vue centralisée web et mobile.</li>
               <li><strong>Présence Z-Wave</strong> · Remontée MultiSensor 7 vers le backend et historique pour règles et analyse.</li>
               <li><strong>Moteur IF-THEN</strong> · CRUD de règles, évaluation automatique et scénarios prédéfinis.</li>
               <li><strong>Smart dimming et ML</strong> · Classification de scénarios (<code>Day</code>, <code>Night</code>, <code>Away</code>, <code>Evening</code>) par <code>DecisionTreeClassifier</code> (features : heure, jour, présence, état lampe ; <strong>88,5 % d’accuracy</strong>) et prédiction d’intensité par <code>RandomForestRegressor</code> (heure, jour, lux ambiant, présence, scénario ; <strong>MAE 4,73 %</strong>, <strong>RMSE 7,88 %</strong>, <strong>R² = 0,84</strong>), évalués en split 80/20 sur données synthétiques générées par le dépôt.</li>
               <li><strong>Supervision</strong> · Graphiques de présence et de luminosité sur Next et Android.</li>
             </ul>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap"><h2>Galerie</h2></div>
-          <div class="project-gallery">
-            <figure><img src="/assets/webp/smarthome/dashboard.webp" alt="Tableau de bord web SmartHome Lite" loading="lazy" width="1919" height="949" /><figcaption>Tableau de bord web</figcaption></figure>
-            <figure><img src="/assets/webp/smarthome/admin.webp" alt="Administration web SmartHome Lite" loading="lazy" width="1915" height="945" /><figcaption>Administration</figcaption></figure>
-            <figure><img src="/assets/webp/smarthome/monitoring.webp" alt="Supervision SmartHome Lite" loading="lazy" width="1902" height="945" /><figcaption>Supervision</figcaption></figure>
-            <figure><img src="/assets/webp/smarthome/smart-dimming.webp" alt="Smart dimming SmartHome Lite" loading="lazy" width="1919" height="946" /><figcaption>Smart dimming</figcaption></figure>
-            <figure><img src="/assets/webp/smarthome/control-panel-z-wave.webp" alt="Panneau de contrôle Z-Wave SmartHome Lite" loading="lazy" width="1371" height="471" /><figcaption>Panneau de contrôle Z-Wave</figcaption></figure>
-            <figure><img src="/assets/webp/smarthome/api.webp" alt="API SmartHome Lite" loading="lazy" width="1905" height="945" /><figcaption>API</figcaption></figure>
-            <figure><img src="/assets/webp/smarthome/ia.webp" alt="Intelligence artificielle SmartHome Lite" loading="lazy" width="1900" height="945" /><figcaption>Intelligence artificielle</figcaption></figure>
-            <figure><img src="/assets/webp/smarthome/branch-git.webp" alt="Branches Git du dépôt SmartHome Lite" loading="lazy" width="1424" height="858" /><figcaption>Dépôt Git (branches)</figcaption></figure>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap">
-            <h2>Tech</h2>
+            </details>
             <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=fastapi#projects">FastAPI</a> <a class="project-tech__item" href="/fr/?tech=next#projects">Next.js</a> <a class="project-tech__item" href="/fr/?tech=kotlin#projects">Kotlin</a> <a class="project-tech__item" href="/fr/?tech=jetpack-compose#projects">Jetpack Compose</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=timescaledb#projects">TimescaleDB</a> <a class="project-tech__item" href="/fr/?tech=scikit-learn#projects">scikit-learn</a> <a class="project-tech__item" href="/fr/?tech=z-wave#projects">Z-Wave</a></p>
           </div>
         </section>
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Actions</h2>
+            <h2>Pour aller plus loin</h2>
             <div class="project-actions">
               <a class="btn btn--solid" href="https://github.com/melih0132/smarthome-lite" target="_blank" rel="noreferrer">Voir sur GitHub</a>
               <a class="btn" href="/fr/#projects">Retour aux projets</a>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="Gestion de données de comptage d'oiseaux avec PostgreSQL, Excel et Power BI." />
+  <meta name="description" content="Comparer les comptages d’oiseaux d’une saison à l’autre à partir de données simulées." />
   <link rel="canonical" href="https://melih0132.github.io/fr/projets/lpo.html" />
   <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/lpo.html" />
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/lpo.html" />
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Melih CETINKAYA" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:title" content="LPO | Melih CETINKAYA" />
-  <meta property="og:description" content="Gestion de données de comptage d'oiseaux avec PostgreSQL, Excel et Power BI." />
+  <meta property="og:description" content="Comparer les comptages d’oiseaux d’une saison à l’autre à partir de données simulées." />
   <meta property="og:url" content="https://melih0132.github.io/fr/projets/lpo.html" />
   <meta property="og:image" content="https://melih0132.github.io/assets/og/lpo.png" />
   <meta property="og:image:width" content="1200" />
@@ -83,9 +83,14 @@
     <main id="main">
       <section class="project-hero">
         <div class="wrap">
-          <h1 class="project-hero__title">LPO</h1>
+          <p class="case-index"><span>08 / 08</span> Environnement</p>
+          <h1 class="project-hero__title"><span>LPO</span></h1>
+          <a class="case-cover" href="#galerie">
+            <img src="/assets/webp/lpo/power-bi.webp" alt="Tableau de bord Power BI" fetchpriority="high" width="1918" height="1145" />
+            <span class="case-caption">Tableau de bord interactif Power BI <span aria-hidden="true">↓</span></span>
+          </a>
           <div class="project-hero__lead">
-            <p>Base PostgreSQL de comptages d’oiseaux pour la LPO, exploitée via Excel et Power BI.</p>
+            <p>Comparer les comptages d’oiseaux d’une saison à l’autre à partir de données simulées.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://github.com/melih0132/all-my-projects/tree/main/data/lpo" target="_blank" rel="noreferrer">Voir sur GitHub</a>
@@ -96,8 +101,8 @@
       <div class="project-body">
         <section class="project-block">
           <div class="wrap">
-            <h2>Aperçu</h2>
-            <p>Modélisation MCD puis MLD (Visual Paradigm / PowerAMC), tables PostgreSQL avec clés et contraintes, peuplement de jeux de comptage simulés. Requêtes SQL pour l’extraction ; analyses dans Excel et tableaux de bord Power BI (tendances, biodiversité, comparaisons saisonnières).</p>
+            <h2>En pratique</h2>
+            <p>Quelles espèces observe-t-on le plus selon la saison ? Pour explorer cette question, le projet rassemble les relevés dans une base commune et les présente sous forme de graphiques. Les chiffres servent à tester la méthode et ne constituent pas une étude de terrain.</p>
           </div>
         </section>
 
@@ -105,16 +110,14 @@
           <div class="wrap">
             <h2>Fonctionnalités</h2>
             <ul>
-              <li><strong>MCD / MLD</strong> · Entités comptages, observateurs, espèces, sites et relations.</li>
-              <li><strong>PostgreSQL</strong> · Schéma avec intégrité référentielle et données de test.</li>
-              <li><strong>Excel</strong> · Stats par espèce, géographie et tendances temporelles.</li>
-              <li><strong>Power BI</strong> · Tableaux de bord interactifs sur les populations.</li>
-              <li><strong>Requêtes SQL</strong> · Extraction et agrégation pour l’analyse.</li>
+              <li><strong>Relevés</strong> · Organiser les comptages par espèce pour pouvoir les comparer.</li>
+              <li><strong>Analyse</strong> · Sélectionner les observations utiles dans un tableur.</li>
+              <li><strong>Visualisation</strong> · Comparer les saisons dans un tableau de bord interactif.</li>
             </ul>
           </div>
         </section>
 
-        <section class="project-block">
+        <section id="galerie" class="project-block">
           <div class="wrap"><h2>Galerie</h2></div>
           <div class="project-gallery">
             <figure><img src="/assets/webp/lpo/mcd.webp" alt="Modèle Conceptuel de Données (MCD) du projet LPO" loading="lazy" width="1312" height="812" /><figcaption>Modèle Conceptuel de Données (MCD)</figcaption></figure>
@@ -128,14 +131,25 @@
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Tech</h2>
+            <h2>Outils</h2>
+            <details class="case-notes">
+              <summary>Choix techniques et crédits</summary>
+              <p>Modélisation MCD puis MLD (Visual Paradigm / PowerAMC), tables PostgreSQL avec clés et contraintes, peuplement de jeux de comptage simulés. Requêtes SQL pour l’extraction ; analyses dans Excel et tableaux de bord Power BI (tendances, biodiversité, comparaisons saisonnières).</p>
+              <ul>
+              <li><strong>MCD / MLD</strong> · Entités comptages, observateurs, espèces, sites et relations.</li>
+              <li><strong>PostgreSQL</strong> · Schéma avec intégrité référentielle et données de test.</li>
+              <li><strong>Excel</strong> · Stats par espèce, géographie et tendances temporelles.</li>
+              <li><strong>Power BI</strong> · Tableaux de bord interactifs sur les populations.</li>
+              <li><strong>Requêtes SQL</strong> · Extraction et agrégation pour l’analyse.</li>
+            </ul>
+            </details>
             <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=sql#projects">SQL</a> <a class="project-tech__item" href="/fr/?tech=excel#projects">Excel</a> <a class="project-tech__item" href="/fr/?tech=power-bi#projects">Power BI</a></p>
           </div>
         </section>
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Actions</h2>
+            <h2>Pour aller plus loin</h2>
             <div class="project-actions">
               <a class="btn btn--solid" href="https://github.com/melih0132/all-my-projects/tree/main/data/lpo" target="_blank" rel="noreferrer">Voir sur GitHub</a>
               <a class="btn" href="/fr/#projects">Retour aux projets</a>

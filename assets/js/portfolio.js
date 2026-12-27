@@ -3,21 +3,18 @@ const LOCALE = document.documentElement.lang.startsWith('fr') ? 'fr' : 'en';
 const I18N = {
   en: {
     projectFilterUi: {
-      searchPlaceholder: 'Filter by tech…',
+      searchPlaceholder: 'Filter by tool…',
       searchAriaLabel: 'Filter projects by technology',
       filterChipsAriaLabel: 'Active filters (match all)',
       removeFilterChipAriaPrefix: 'Remove filter',
       filterByTagAriaPrefix: 'Filter by',
-      sortFeatured: 'Sort: featured',
-      sortChrono: 'Sort: recent',
+      sortFeatured: 'Featured',
+      sortChrono: 'Recent',
       sortAriaLabel: 'Sort projects (Featured or Recent)',
-      viewIndex: 'Index',
-      viewPlates: 'Plates',
-      viewAriaLabel: 'Switch project layout (Index or Plates)',
       resultsCount: (n) => `${n} project${n === 1 ? '' : 's'}`,
       clearSearch: 'Clear search',
       clearFilters: 'Clear active filters',
-      indexTitle: (n) => `Available stack · ${n} technologies`,
+      indexTitle: (n) => `${n} tools and languages`,
       notFound: (q) => `“${q}” is not in the showcase list`,
       notFoundGithub: 'Browse labs & coursework on GitHub ↗',
       closestHint: 'Try one of the available technologies:'
@@ -137,21 +134,18 @@ const I18N = {
   },
   fr: {
     projectFilterUi: {
-      searchPlaceholder: 'Filtrer par techno…',
+      searchPlaceholder: 'Filtrer par outil…',
       searchAriaLabel: 'Filtrer les projets par technologie',
       filterChipsAriaLabel: 'Filtres actifs (intersection)',
       removeFilterChipAriaPrefix: 'Retirer le filtre',
       filterByTagAriaPrefix: 'Filtrer par',
-      sortFeatured: 'Tri : sélection',
-      sortChrono: 'Tri : récents',
+      sortFeatured: 'Sélection',
+      sortChrono: 'Récents',
       sortAriaLabel: 'Trier les projets (Sélection ou Récents)',
-      viewIndex: 'Index',
-      viewPlates: 'Planches',
-      viewAriaLabel: 'Changer l’affichage des projets (Index ou Planches)',
       resultsCount: (n) => `${n} projet${n === 1 ? '' : 's'}`,
       clearSearch: 'Effacer la saisie',
       clearFilters: 'Effacer les filtres actifs',
-      indexTitle: (n) => `Stack disponible · ${n} technologies`,
+      indexTitle: (n) => `${n} outils et langages`,
       notFound: (q) => `« ${q} » ne figure pas dans les projets vitrines`,
       notFoundGithub: 'Voir les labs & TP sur GitHub ↗',
       closestHint: 'Technologies disponibles :'
@@ -263,8 +257,8 @@ const I18N = {
       shot: 'Capture ↗'
     },
     aboutSkills: {
-      hint: 'Sélectionnez une techno pour filtrer',
-      hintTouch: 'Touchez une techno pour filtrer',
+      hint: 'Choisissez un outil pour voir les projets associés',
+      hintTouch: 'Touchez un outil pour voir les projets associés',
       filterCta: 'Filtrer →',
       more: (n) => `+${n}`
     }
@@ -324,6 +318,76 @@ function getEffectiveColorScheme() {
 function applyTheme(nextTheme, { animate = true, origin = null } = {}) {
   const theme = nextTheme === 'dark' ? 'dark' : 'light';
   const prevPalette = window.__oceanCurrentPalette || readOceanPaletteFromCss();
+  const commit = () => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {}
+
+    const metaColor = document.querySelector('meta[name="theme-color"]');
+    if (metaColor) metaColor.setAttribute('content', theme === 'dark' ? '#111316' : '#f5f0e6');
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    if (metaScheme) metaScheme.setAttribute('content', theme);
+
+    syncThemeToggleButtons();
+
+    const targetPalette = readOceanPaletteFromCss();
+    if (window.__oceanEngine) {
+      if (origin && typeof window.__oceanEngine.ripple === 'function') {
+        window.__oceanEngine.ripple(origin.x, origin.y);
+      }
+      syncOceanAtmosphere({
+        animate,
+        duration: 500,
+        preserveFishCount: true,
+        fromPalette: prevPalette,
+        toPalette: targetPalette
+      });
+    }
+
+    const threePal = readThreeScenesPalette();
+    if (window.__arch3DInstances) {
+      window.__arch3DInstances.forEach((inst) => inst.setPalette?.(threePal));
+    }
+  };
+
+  const canThemeVt =
+    animate &&
+    origin &&
+    !systemReducedMotion() &&
+    typeof document.startViewTransition === 'function' &&
+    !document.documentElement.classList.contains('is-project-dive') &&
+    !document.documentElement.classList.contains('is-vt');
+
+  if (canThemeVt) {
+    const root = document.documentElement;
+    const x = typeof origin.x === 'number' ? origin.x : window.innerWidth / 2;
+    const y = typeof origin.y === 'number' ? origin.y : 0;
+    const maxR = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+    root.style.setProperty('--theme-x', `${x}px`);
+    root.style.setProperty('--theme-y', `${y}px`);
+    root.style.setProperty('--theme-r', `${Math.ceil(maxR)}px`);
+    root.classList.add('is-theme-vt');
+    try {
+      const vt = document.startViewTransition(() => commit());
+      vt.finished.finally(() => {
+        root.classList.remove('is-theme-vt');
+        root.style.removeProperty('--theme-x');
+        root.style.removeProperty('--theme-y');
+        root.style.removeProperty('--theme-r');
+      });
+      return;
+    } catch {
+      root.classList.remove('is-theme-vt');
+      root.style.removeProperty('--theme-x');
+      root.style.removeProperty('--theme-y');
+      root.style.removeProperty('--theme-r');
+    }
+  }
+
   if (animate && !systemReducedMotion()) {
     document.documentElement.classList.add('is-theme-switching');
     window.clearTimeout(window.__themeSwitchTimer);
@@ -331,36 +395,7 @@ function applyTheme(nextTheme, { animate = true, origin = null } = {}) {
       document.documentElement.classList.remove('is-theme-switching');
     }, 420);
   }
-  document.documentElement.dataset.theme = theme;
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch {}
-
-  const metaColor = document.querySelector('meta[name="theme-color"]');
-  if (metaColor) metaColor.setAttribute('content', theme === 'dark' ? '#111316' : '#f5f0e6');
-  const metaScheme = document.querySelector('meta[name="color-scheme"]');
-  if (metaScheme) metaScheme.setAttribute('content', theme);
-
-  syncThemeToggleButtons();
-
-  const targetPalette = readOceanPaletteFromCss();
-  if (window.__oceanEngine) {
-    if (origin && typeof window.__oceanEngine.ripple === 'function') {
-      window.__oceanEngine.ripple(origin.x, origin.y);
-    }
-    syncOceanAtmosphere({
-      animate,
-      duration: 500,
-      preserveFishCount: true,
-      fromPalette: prevPalette,
-      toPalette: targetPalette
-    });
-  }
-
-  const threePal = readThreeScenesPalette();
-  if (window.__arch3DInstances) {
-    window.__arch3DInstances.forEach((inst) => inst.setPalette?.(threePal));
-  }
+  commit();
 }
 
 function toggleTheme(origin = null) {
@@ -395,7 +430,12 @@ function ensureHeaderThemeToggle(signal) {
     btn.addEventListener(
       'click',
       (e) => {
-        toggleTheme({ x: e.clientX, y: e.clientY });
+        const isKeyboard = !e.clientX && !e.clientY;
+        const rect = btn.getBoundingClientRect();
+        const origin = isKeyboard
+          ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+          : { x: e.clientX, y: e.clientY };
+        toggleTheme(origin);
       },
       { signal }
     );
@@ -601,17 +641,6 @@ async function getProjectsCatalog() {
   return window.__projectsCatalogPromise;
 }
 
-const PROJECT_COVER_IMAGES = {
-  'smarthome-lite': '/assets/webp/smarthome/dashboard.webp',
-  heva: '/assets/webp/heva/home.webp',
-  'shared-ia': '/assets/webp/shared-ia/frontend.webp',
-  'uber-laravel': '/assets/webp/uber/main.webp',
-  'uber-vuejs-dotnet': '/assets/webp/uber-s4/home.webp',
-  docker: '/assets/og/docker.png',
-  kube: '/assets/webp/kube/main.webp',
-  lpo: '/assets/webp/lpo/power-bi.webp'
-};
-
 class ProjectFilters {
   constructor() {
     this.projectList = document.querySelector('.projects-list');
@@ -623,7 +652,6 @@ class ProjectFilters {
     this.projectTechs = new Map(); // Stocker les technologies de chaque projet
     this.projectsMeta = new Map();
     this.sortMode = 'featured'; // 'featured' | 'chrono'
-    this.viewMode = 'index'; // 'index' | 'plates'
     this.destroyed = false;
     this.loadToken = 0;
     this._flipAnims = [];
@@ -655,7 +683,7 @@ class ProjectFilters {
       return;
     }
     
-    this.init();
+    this.ready = this.init();
   }
 
   async init() {
@@ -1510,12 +1538,7 @@ class ProjectFilters {
       this.sortMode === 'featured'
         ? ui.sortFeatured || 'Featured'
         : ui.sortChrono || 'Chronological';
-    const iconSvg =
-      this.sortMode === 'featured'
-        ? '<svg class="projects-sort-btn__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5"/></svg>'
-        : '<svg class="projects-sort-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6v12"/><path d="m4 10 4-4 4 4"/><path d="M16 18V6"/><path d="m12 14 4 4 4-4"/></svg>';
-    btn.innerHTML = `${iconSvg}<span class="projects-sort-btn__label"></span>`;
-    btn.querySelector('.projects-sort-btn__label').textContent = label;
+    btn.textContent = label;
   }
 
   applySortOrder(animate = false) {
@@ -1553,7 +1576,7 @@ class ProjectFilters {
           return metaB.order - metaA.order;
         }
       }
-      return metaA.order - metaB.order;
+      return metaB.order - metaA.order;
     });
     const current = Array.from(this.projectList.children);
     const orderChanged = cards.some((card, idx) => card !== current[idx]);
@@ -1571,87 +1594,11 @@ class ProjectFilters {
     }
   }
 
-  ensurePlatesDom() {
-    this.projectCards.forEach((card) => {
-      if (card.querySelector('.project-card__plate')) return;
-      const id = card.getAttribute('data-project-id') || '';
-      const coverSrc = PROJECT_COVER_IMAGES[id] || '';
-      const linkEl = card.querySelector('.project-link');
-      const href = linkEl ? linkEl.getAttribute('href') : '';
-      const isExternal = linkEl?.getAttribute('target') === '_blank';
-      const titleText =
-        card.querySelector('.project-title')?.dataset.title ||
-        card.querySelector('.project-title')?.textContent?.trim() ||
-        id;
-
-      const plate = document.createElement(href ? 'a' : 'div');
-      plate.className = coverSrc ? 'project-card__plate' : 'project-card__plate project-card__plate--repo';
-      if (href) {
-        plate.setAttribute('href', href);
-        if (isExternal) {
-          plate.setAttribute('target', '_blank');
-          plate.setAttribute('rel', 'noreferrer');
-        }
-        plate.setAttribute('aria-label', titleText);
-      }
-
-      if (coverSrc) {
-        const img = document.createElement('img');
-        img.src = coverSrc;
-        img.alt = titleText;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        plate.appendChild(img);
-      } else {
-        const tag = document.createElement('span');
-        tag.className = 'project-card__plate-tag';
-        tag.textContent = 'GitHub · Repository';
-        const arrow = document.createElement('span');
-        arrow.className = 'project-card__plate-arrow';
-        arrow.setAttribute('aria-hidden', 'true');
-        arrow.textContent = '↗';
-        plate.append(tag, arrow);
-      }
-
-      card.insertBefore(plate, card.firstChild);
-    });
-  }
-
-  setViewMode(mode, animate = true) {
-    if (!this.projectList) return;
-    const next = mode === 'plates' ? 'plates' : 'index';
-    if (next === this.viewMode) return;
-    this.viewMode = next;
-    if (next === 'plates') this.ensurePlatesDom();
-
-    const ui = uiStrings().projectFilterUi || {};
-    if (this.viewBtn) {
-      this.viewBtn.setAttribute('data-view-mode', next);
-      this.viewBtn.classList.toggle('is-active', next === 'plates');
-      this.viewBtn.textContent =
-        next === 'plates' ? ui.viewIndex || 'Index' : ui.viewPlates || 'Plates';
-    }
-
-    const ledgerHead = document.querySelector('.projects-ledger-head');
-    const commit = () => {
-      this.projectList.classList.toggle('projects-list--plates', next === 'plates');
-      if (ledgerHead) ledgerHead.classList.toggle('is-hidden', next === 'plates');
-      window.__syncOceanQuietZones?.();
-    };
-
-    if (animate && !systemReducedMotion()) {
-      this.runGridTransition(commit);
-    } else {
-      commit();
-    }
-  }
-
   syncBentoState() {
     if (!this.projectList) return;
     const useBento =
       this.activeFilters.size === 0 &&
       !this.expressMode &&
-      this.viewMode === 'index' &&
       this.sortMode === 'featured';
     this.projectList.classList.toggle('projects-list--bento', useBento);
   }
@@ -2866,14 +2813,10 @@ class ScrollReveal {
     this.observer = null;
     this.timers = new Set();
     const selectors = [
-      '.section__head',
       '.project-card',
-      '.about-col',
       '.about-timeline__item',
       '.skills-group',
-      '.project-block',
-      '.contact-panel',
-      '.contact-aside'
+      '.project-block'
     ];
     const nodes = Array.from(document.querySelectorAll(selectors.join(', ')));
     const galleryPlates = Array.from(document.querySelectorAll('.project-gallery figure'));
@@ -2903,8 +2846,8 @@ class ScrollReveal {
     };
 
     const compact = window.matchMedia('(max-width: 40em)').matches;
-    const stepMs = compact ? 85 : 115;
-    const maxSteps = compact ? 4 : 6;
+    const stepMs = compact ? 55 : 80;
+    const maxSteps = 3;
 
     this.observer = new IntersectionObserver(
       (entries) => {
@@ -3927,8 +3870,6 @@ class GallerySpotlight {
 
 class ProjectToc {
   constructor(signal) {
-    this.root = null;
-    this.observer = null;
     const body = document.querySelector('.project-body');
     if (!body) return;
     const headings = Array.from(
@@ -3993,6 +3934,7 @@ class ProjectToc {
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'project-toc__toggle';
+    toggle.setAttribute('aria-label', ui.toggle);
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', list.id);
 
@@ -4028,12 +3970,18 @@ class ProjectToc {
     caretWrap.append(caretText, chevron);
     toggle.append(currentWrap, caretWrap);
 
-    nav.append(toggle, list);
+    const back = document.createElement('a');
+    back.className = 'project-toc__back';
+    back.href = '/' + currentLocale() + '/#projects';
+    back.textContent = currentLocale() === 'fr' ? '← Projets' : '← Projects';
+    nav.append(back, toggle, list);
 
     body.insertBefore(nav, body.firstChild);
-    this.root = nav;
 
     const setOpen = (open) => {
+      if (open && nav.getBoundingClientRect().bottom + list.children.length * 48 > innerHeight) {
+        smoothScrollToTarget(body, { instant: true });
+      }
       nav.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
     };
@@ -4068,15 +4016,14 @@ class ProjectToc {
       { signal }
     );
 
-    window.addEventListener(
-      'resize',
-      () => {
-        if (nav.classList.contains('is-open') && window.innerWidth > 672) setOpen(false);
-      },
-      { passive: true, signal }
-    );
+    nav.addEventListener('focusout', e => {
+      if (e.relatedTarget && !nav.contains(e.relatedTarget)) setOpen(false);
+    }, { signal });
 
+    let activeId;
     const setCurrent = (id) => {
+      if (id === activeId) return;
+      activeId = id;
       let activeIdx = -1;
       links.forEach((item, idx) => {
         const active = item.id === id;
@@ -4104,28 +4051,37 @@ class ProjectToc {
       );
     });
 
-    if (links[0]?.id) {
-      setCurrent(links[0].id);
-    }
-
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (!visible.length) return;
-        const id = visible[0].target.id;
-        if (id) setCurrent(id);
-      },
-      { rootMargin: '-28% 0px -52% 0px', threshold: [0, 0.2, 0.5, 1] }
-    );
-    links.forEach(({ el }) => this.observer.observe(el));
+    // Measure against the sticky bar. A tall gallery can fill the entire
+    // viewport without ever reaching a useful intersection ratio.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = nav.getBoundingClientRect().bottom + Math.min(80, innerHeight * 0.12);
+      const last = links[links.length - 1];
+      let active = links[0];
+      for (const item of links) {
+        if (item.el.getBoundingClientRect().top > line) break;
+        active = item;
+      }
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) active = last;
+      setCurrent(active.id);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true, signal });
+    window.addEventListener('resize', () => {
+      if (!toggle.getClientRects().length) setOpen(false);
+      schedule();
+    }, { passive: true, signal });
+    const resize = new ResizeObserver(schedule);
+    resize.observe(body);
+    update();
 
     signal.addEventListener('abort', () => {
-      if (this.observer) this.observer.disconnect();
-      this.observer = null;
-      this.root?.remove();
-      this.root = null;
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      nav.remove();
     });
   }
 }
@@ -6807,25 +6763,6 @@ function bootPage(options = {}) {
   }
   new SiteChrome(signal);
   new OceanQuietZones(signal);
-  document.querySelectorAll('.project-card .project-title').forEach((title) => {
-    if (title.dataset.titleReady) return;
-    const text = title.textContent.trim();
-    if (!text) return;
-    title.textContent = '';
-    title.dataset.title = text;
-    title.dataset.titleReady = '1';
-    const mask = document.createElement('span');
-    mask.className = 'project-title__mask';
-    const base = document.createElement('span');
-    base.className = 'project-title__line project-title__line--base';
-    base.textContent = text;
-    const hover = document.createElement('span');
-    hover.className = 'project-title__line project-title__line--hover';
-    hover.setAttribute('aria-hidden', 'true');
-    hover.textContent = text;
-    mask.append(base, hover);
-    title.append(mask);
-  });
   syncCopyrightYears();
   ensureFooterRoseMark();
   ensureHeaderThemeToggle(signal);
@@ -7242,6 +7179,7 @@ class SoftNav {
     this.pending = false;
     this.queuedPop = null;
     this.currentDocKey = this.getDocKey(location);
+    this.listOrigin = history.state?.listOrigin || null;
     this.scrollMemory = new Map();
     this.docScrollMemory = new Map();
 
@@ -7461,7 +7399,7 @@ class SoftNav {
         this.saveCurrentScroll();
         this.navCounter += 1;
         this.currentNavId = this.navCounter;
-        history.pushState({ soft: true, navId: this.currentNavId }, '', nextHref);
+        history.pushState({ soft: true, navId: this.currentNavId, listOrigin: this.listOrigin }, '', nextHref);
       }
       this.scrollToHash(hash, 'smooth');
       return;
@@ -7469,10 +7407,11 @@ class SoftNav {
 
     e.preventDefault();
     const goingToProject = this.isProjectPath(url.pathname);
+    const fromHeader = !!a.closest('.header');
     const titleEl = a.closest('.project-card')?.querySelector('.project-title');
     const cardTitle = titleEl?.dataset.title || titleEl?.textContent?.trim();
     const label = goingToProject ? cardTitle || a.textContent?.trim() || '' : '';
-    this.load(url.href, true, { x: e.clientX, y: e.clientY }, label);
+    this.load(url.href, true, { x: e.clientX, y: e.clientY, titleEl, fromHeader }, label);
   }
 
   isSoftUrl(url) {
@@ -7495,7 +7434,34 @@ class SoftNav {
     let skeletonTimer = 0;
     let shownSkeleton = false;
     const ink = window.__sumiInk;
+    const source = origin?.titleEl;
+    const target = new URL(href, location.href);
+    const from = new URL(this.currentDocKey, location.origin);
+    if (this.isProjectPath(target.pathname)) {
+      this.listOrigin = push ? null : history.state?.listOrigin || null;
+    }
+    const returning = this.isProjectPath(from.pathname) &&
+      normalizePathname(target.pathname) === '/' + from.pathname.split('/')[1] + '/' &&
+      (target.hash === '#projects' || (!push && this.listOrigin?.path === from.pathname)) &&
+      (!push || !target.search);
+    if (source && push) {
+      this.listOrigin = {
+        path: target.pathname, search: location.search, y: window.scrollY,
+        width: innerWidth, height: innerHeight,
+        express: !!window.__projectFilters?.expressMode
+      };
+    }
+    const saved = returning && this.listOrigin?.path === from.pathname ? this.listOrigin : null;
+    if (saved && push) {
+      target.search = saved.search;
+      href = target.href;
+    }
+    const reverse = returning && !systemReducedMotion() && typeof document.startViewTransition === 'function';
+    const shareProject = source?.getClientRects().length && !systemReducedMotion() &&
+      typeof document.startViewTransition === 'function';
+    const fromHeader = !!origin?.fromHeader;
     const useInkWave =
+      !fromHeader && !returning && !shareProject &&
       !!ink?.supported &&
       !systemReducedMotion() &&
       !document.documentElement.classList.contains('ocean-power-save');
@@ -7506,13 +7472,13 @@ class SoftNav {
         const goingToProject = this.isProjectPath(targetUrl.pathname);
         inkBloomPromise = ink.bloomIn(origin, window.__oceanCurrentPalette || readOceanPaletteFromCss(), {
           label: goingToProject ? label : '',
-          showLogo: !goingToProject
+          showLogo: false
         });
       } else {
         skeletonTimer = window.setTimeout(() => {
           shownSkeleton = true;
           this.showSkeleton(targetUrl.pathname);
-        }, 180);
+        }, shareProject || returning ? 550 : 180);
       }
 
       let fetchPath = targetUrl.pathname;
@@ -7567,7 +7533,8 @@ class SoftNav {
         if (push) {
           this.navCounter += 1;
           this.currentNavId = this.navCounter;
-          history.pushState({ soft: true, navId: this.currentNavId }, '', href);
+          if (!this.isProjectPath(targetUrl.pathname)) this.listOrigin = null;
+          history.pushState({ soft: true, navId: this.currentNavId, listOrigin: this.listOrigin }, '', href);
         } else if (popNavId != null) {
           this.currentNavId = popNavId;
         }
@@ -7580,6 +7547,7 @@ class SoftNav {
           fromFish
         });
 
+        if (returning) return;
         if (!push && typeof restoreScrollY === 'number') {
           const applyRestored = () => {
             const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -7607,9 +7575,39 @@ class SoftNav {
             this.scrollToHash(targetUrl.hash, 'auto');
           });
         } else {
-          window.scrollTo(0, 0);
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
           window.__smoothScroll?.sync();
         }
+      };
+
+      let restoredTitle;
+      const restoreList = async () => {
+        // Wait for sorting and filtering before measuring the destination.
+        const filters = window.__projectFilters;
+        await filters?.ready;
+        if (saved?.express) filters?.activateExpressTour();
+        const row = Array.from(document.querySelectorAll('.project-card .project-link'))
+          .find(a => a.pathname === from.pathname)?.closest('.project-card');
+        restoredTitle = row?.querySelector('.project-title');
+        if (!restoredTitle?.getClientRects().length) {
+          this.scrollToHash('#projects', 'auto');
+          return;
+        }
+        document.querySelectorAll('.project-card').forEach(el => el.classList.add('is-in', 'is-revealed'));
+        const sameSize = saved?.width === innerWidth && saved.height === innerHeight;
+        const y = sameSize ? saved.y : window.scrollY + restoredTitle.getBoundingClientRect().top - innerHeight * 0.4;
+        window.scrollTo({ top: y, behavior: 'instant' });
+        window.__smoothScroll?.sync();
+        if (row && !systemReducedMotion()) {
+          row.classList.add('is-return-highlight');
+          window.setTimeout(() => row.classList.remove('is-return-highlight'), 1000);
+        }
+        if (!reverse) return;
+        restoredTitle.classList.add('dive-title');
+        const rect = restoredTitle.getBoundingClientRect();
+        const root = document.documentElement;
+        root.style.setProperty('--dive-x', (100 * (rect.left + rect.width / 2) / innerWidth) + '%');
+        root.style.setProperty('--dive-y', (100 * (rect.top + rect.height / 2) / innerHeight) + '%');
       };
 
       if (useInkWave && inkBloomPromise) {
@@ -7624,22 +7622,63 @@ class SoftNav {
           typeof document.startViewTransition === 'function';
 
         if (canViewTransition) {
-          document.documentElement.classList.add('is-vt');
+          const root = document.documentElement;
+          const dive = shareProject && nextSite.querySelector('.project-hero__title');
+          const mode = dive || reverse ? 'is-project-dive' : 'is-vt';
+          if (reverse) {
+            root.classList.add('is-project-return');
+            const title = document.querySelector('.project-hero__title');
+            const accent = title?.querySelector('em');
+            if (title?.getBoundingClientRect().bottom < 0) root.classList.add('return-from-body');
+            if (accent && accent.offsetTop > accent.previousElementSibling.offsetTop + 10) {
+              root.classList.add('dive-wrap');
+            }
+          }
+          if (dive) {
+            const rect = source.getBoundingClientRect();
+            const keyboard = !origin.x && !origin.y;
+            const x = keyboard ? rect.left + rect.width / 2 : origin.x;
+            const y = keyboard ? rect.top + rect.height / 2 : origin.y;
+            root.style.setProperty('--dive-x', (100 * x / innerWidth) + '%');
+            root.style.setProperty('--dive-y', (100 * y / innerHeight) + '%');
+            source.classList.add('dive-title');
+          }
+          root.classList.add(mode);
+          const cleanup = () => {
+            root.classList.remove(mode);
+            if (!dive && !reverse) return;
+            root.classList.remove('dive-wrap', 'is-project-return', 'return-from-body');
+            (restoredTitle || source)?.classList.remove('dive-title');
+            root.style.removeProperty('--dive-x');
+            root.style.removeProperty('--dive-y');
+          };
           try {
             const vt = document.startViewTransition(() => {
               commitSwap();
+              if (reverse) return restoreList();
+              if (!dive) return;
+              // The transition owns the opening frame, including the cover.
+              document.querySelectorAll('.project-hero .wrap > *').forEach(el => {
+                el.style.animation = 'none';
+              });
+              const accent = document.querySelector('.project-hero__title em');
+              if (accent && accent.offsetTop > accent.previousElementSibling.offsetTop + 10) {
+                root.classList.add('dive-wrap');
+              }
             });
-            await vt.updateCallbackDone.catch(() => {});
-            vt.finished.finally(() => {
-              document.documentElement.classList.remove('is-vt');
-            });
+            await vt.finished;
           } catch {
-            document.documentElement.classList.remove('is-vt');
-            commitSwap();
+            if (curSite.isConnected) {
+              commitSwap();
+              if (returning) await restoreList();
+            }
+          } finally {
+            cleanup();
           }
         } else {
           commitSwap();
-          if (!systemReducedMotion()) {
+          if (returning) await restoreList();
+          if (!returning && !systemReducedMotion()) {
             const nextMain = document.querySelector('.site main');
             if (nextMain) {
               nextMain.classList.add('is-page-enter');
@@ -7953,6 +7992,137 @@ class SmoothScroll {
   }
 }
 
+// A travelling wake settles into the section rule. Its phase belongs to
+// the viewport, so reversing the scroll retraces the same stroke.
+class SectionWake {
+  constructor(head, index) {
+    this.head = head;
+    this.reverse = index === 1;
+    const ns = 'http://www.w3.org/2000/svg';
+    const water = document.createElementNS(ns, 'svg');
+    water.setAttribute('class', 'section-water');
+    water.setAttribute('aria-hidden', 'true');
+    this.lines = Array.from({ length: 7 }, () => {
+      const path = document.createElementNS(ns, 'path');
+      water.append(path);
+      return path;
+    });
+    const title = head.querySelector('.section__title');
+    const reflection = document.createElement('span');
+    reflection.className = 'section-reflection';
+    reflection.setAttribute('aria-hidden', 'true');
+    this.strips = Array.from({ length: 10 }, (_, i) => {
+      const strip = document.createElement('span');
+      strip.dataset.reflection = title.textContent;
+      strip.style.clipPath = `inset(${i * 10}% 0 ${91 - i * 10}%)`;
+      strip.style.opacity = (1 - i / 10) ** 2;
+      reflection.append(strip);
+      return strip;
+    });
+    title.append(reflection);
+    head.append(water);
+  }
+
+  draw(vh, velocity) {
+    const { bottom, width, height: headingHeight } = this.head.getBoundingClientRect();
+    if (bottom < -80 || bottom > vh + 100) return;
+    const t = Math.min(1, Math.max(0, (1.08 - bottom / vh) / 0.78));
+    const strength = Math.sin(Math.PI * t) ** 2;
+    const crest = this.reverse ? 1 - t : t;
+    const height = Math.min(76, width * 0.102) * strength * (1 + Math.abs(velocity) * 0.3);
+    const key = [width, headingHeight, t.toFixed(4), height.toFixed(1)].join('/');
+    if (key === this.key) return;
+    this.key = key;
+    this.lines.forEach((line, i) => {
+      let d = '';
+      for (let j = 0; j <= 100; j++) {
+        const x = j / 100;
+        const offset = (x - crest) * (this.reverse ? -1 : 1);
+        const envelope = Math.exp(-13 * offset ** 2) * Math.sin(Math.PI * x);
+        const wave = Math.cos(11 * offset + i * 0.29) - 0.45;
+        // Keep the high part of the crest clear of the type on the left.
+        const displacement = -height * envelope * (wave + i * 0.12) * Math.min(1, x * 1.65);
+        const limit = headingHeight * 0.46;
+        const y = displacement > 0 ? limit * Math.tanh(displacement / limit) : displacement;
+        d += (j ? 'L' : 'M') + (width * x).toFixed(1) + ' ' + y.toFixed(1);
+      }
+      line.setAttribute('d', d);
+      line.style.opacity = i ? strength * (0.32 - i * 0.03) : 1;
+    });
+    this.head.style.setProperty('--reflection', (strength * 0.34).toFixed(3));
+    this.strips.forEach((strip, i) => {
+      const shift = Math.sin(t * 15 + i * 1.7) * (1 + i * 1.4) * strength;
+      strip.style.transform = `translateX(${shift}px)`;
+    });
+  }
+}
+
+// Draw between the live edges so the current follows filtering and resizing.
+class ProjectCurrent {
+  constructor(list, head, signal) {
+    this.list = list;
+    this.head = head;
+    this.section = head.closest('section');
+    this.canvas = document.createElement('canvas');
+    this.canvas.className = 'project-current';
+    this.canvas.setAttribute('aria-hidden', 'true');
+    this.ctx = this.canvas.getContext('2d');
+    this.section.prepend(this.canvas);
+    signal?.addEventListener('abort', () => this.canvas.remove(), { once: true });
+  }
+
+  draw(vh, boundary) {
+    if (!this.ctx) return;
+    const progress = (0.98 - boundary / vh) / 0.87;
+    const canvas = this.canvas;
+    if (progress <= 0 || progress >= 1 || document.documentElement.classList.contains('ocean-power-save')) {
+      canvas.hidden = true;
+      this.key = null;
+      return;
+    }
+    const from = this.list.getBoundingClientRect();
+    const height = this.head.getBoundingClientRect().bottom - from.bottom;
+    const key = [from.width, height, progress, document.documentElement.dataset.theme].join('/');
+    if (key === this.key) return;
+    this.key = key;
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const pixels = Math.round(this.section.clientWidth * ratio);
+    canvas.hidden = false;
+    if (canvas.width !== pixels || canvas.height !== Math.ceil(380 * ratio)) {
+      canvas.width = pixels;
+      canvas.height = Math.ceil(380 * ratio);
+    }
+    canvas.style.top = (from.bottom - boundary) + 'px';
+    const ctx = this.ctx;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, pixels / ratio, 380);
+    const palette = getComputedStyle(this.section);
+    const ink = palette.getPropertyValue('--ink');
+    const red = palette.getPropertyValue('--koi-beni');
+    const strength = Math.sin(Math.PI * progress);
+    const step = from.width < 600 ? 6 : 8;
+    ctx.font = step + 'px monospace';
+    ctx.textAlign = 'center';
+    const marks = '·-+≋:·×';
+    const count = Math.floor(from.width / step);
+    for (let i = 0; i < count; i++) {
+      const u = (i + 0.5) / count;
+      const phase = Math.max(0, Math.min(1, progress * 1.8 - (1 - u) * 0.8));
+      const bend = phase * phase * (3 - 2 * phase);
+      const x = from.left + u * from.width;
+      const spread = Math.sin(Math.PI * bend);
+      for (let lane = -2; lane <= 2; lane++) {
+        const ripple = Math.sin(u * 13 + progress * 6 + lane * 0.52);
+        const y = height * bend + spread * (height * 0.11 * ripple + lane * step * 1.4);
+        if (y < 2 || y > height - 2) continue;
+        ctx.fillStyle = lane === 0 ? red : ink;
+        ctx.globalAlpha = strength * (0.68 - Math.abs(lane) * 0.21);
+        ctx.fillText(marks[(i * 3 + lane + 2) % marks.length], x, y);
+      }
+    }
+  }
+}
+
 class ScrollDynamics {
   constructor(signal) {
     this.signal = signal;
@@ -7995,7 +8165,18 @@ class ScrollDynamics {
       this.parallaxNodes.push({ el: fig, mode: 'viewport', amp, current: 0 });
     });
 
+    this.passages = Array.from(document.querySelectorAll('main > .hero, main > .section'), section => ({
+      section, layer: section.querySelector(':scope > .wrap, .hero__shell')
+    })).filter(item => item.layer);
+    if (this.passages.length && typeof ResizeObserver === 'function') {
+      const resize = new ResizeObserver(() => this.onScroll());
+      this.passages.forEach(({ section }) => resize.observe(section));
+      this.signal.addEventListener('abort', () => resize.disconnect(), { once: true });
+    }
+    this.wakes = Array.from(document.querySelectorAll('.section__head'), (head, i) => new SectionWake(head, i));
     this.velocityList = document.querySelector('.projects-list');
+    const about = document.querySelector('#about .section__head');
+    if (this.velocityList && about) this.current = new ProjectCurrent(this.velocityList, about, this.signal);
   }
 
   onScroll() {
@@ -8005,10 +8186,38 @@ class ScrollDynamics {
     }
   }
 
+  updatePassages(vh) {
+    // Measure the stable parents, never the moving layers. Both banks of a
+    // boundary share one phase, even when filtering changes the page height.
+    const bounds = this.passages.map(({ section }) => section.getBoundingClientRect());
+    this.passages.forEach((item, index) => {
+      const { top, bottom } = bounds[index];
+      const swell = x => x > 0 && x < 1 ? Math.sin(Math.PI * x) ** 2 * x : 0;
+      const arriving = index ? swell(top / vh) : 0;
+      const leaving = index < bounds.length - 1 ? swell(1 - bottom / vh) : 0;
+      const depth = Math.max(arriving, leaving);
+      const key = depth < 0.001 ? '' : arriving.toFixed(4) + '/' + leaving.toFixed(4);
+      if (item.key === key) return;
+      item.key = key;
+      const { layer, section } = item;
+      layer.style.transformOrigin = depth ? `center ${100 * leaving / (arriving + leaving)}%` : '';
+      const drift = Math.min(74, vh * 0.09) * (leaving - arriving);
+      const scale = section.id === 'projects' ? 1 - depth * 0.11 : 1;
+      layer.style.transform = key ? `translateY(${drift}px) scale(${scale})` : '';
+      layer.style.opacity = key ? 1 - depth * 0.14 : '';
+      layer.style.setProperty('--current', (arriving - leaving).toFixed(4));
+      section.style.setProperty('--paper', 1 - depth * 1.15);
+      if (section.id === 'about') section.style.setProperty('--arrival', arriving.toFixed(4));
+    });
+    if (this.current) this.current.draw(vh, this.current.section.getBoundingClientRect().top);
+  }
+
   updateParallax(alpha = 1) {
     const y = window.scrollY;
     const vh = window.innerHeight || 800;
     let moving = false;
+    this.updatePassages(vh);
+    for (const wake of this.wakes) wake.draw(vh, this.smoothVel);
 
     for (let i = 0; i < this.parallaxNodes.length; i += 1) {
       const item = this.parallaxNodes[i];

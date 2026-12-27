@@ -10,6 +10,7 @@
         "en": "SmartHome Lite"
       },
       "technologies": [
+        "Python",
         "FastAPI",
         "Next",
         "Kotlin",
@@ -35,6 +36,7 @@
         "en": "Helvetic Events"
       },
       "technologies": [
+        "Python",
         "FastAPI",
         "React",
         "TypeScript",

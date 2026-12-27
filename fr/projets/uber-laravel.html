@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="Application type Uber avec Laravel, PostgreSQL et analyse Power BI." />
+  <meta name="description" content="Réserver une course, payer et évaluer le trajet dans une application destinée aux passagers et aux chauffeurs." />
   <link rel="canonical" href="https://melih0132.github.io/fr/projets/uber-laravel.html" />
   <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/uber-laravel.html" />
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/uber-laravel.html" />
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Melih CETINKAYA" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:title" content="Uber Laravel | Melih CETINKAYA" />
-  <meta property="og:description" content="Application type Uber avec Laravel, PostgreSQL et analyse Power BI." />
+  <meta property="og:description" content="Réserver une course, payer et évaluer le trajet dans une application destinée aux passagers et aux chauffeurs." />
   <meta property="og:url" content="https://melih0132.github.io/fr/projets/uber-laravel.html" />
   <meta property="og:image" content="https://melih0132.github.io/assets/og/uber-laravel.png" />
   <meta property="og:image:width" content="1200" />
@@ -86,9 +86,14 @@
     <main id="main">
       <section class="project-hero">
         <div class="wrap">
-          <h1 class="project-hero__title">Uber Laravel</h1>
+          <p class="case-index"><span>04 / 08</span> Transport et paiement</p>
+          <h1 class="project-hero__title"><span>Uber</span> <em>Laravel</em></h1>
+          <a class="case-cover" href="#galerie">
+            <img src="/assets/webp/uber/main.webp" alt="Capture d'écran de la gestion des utilisateurs et des trajets" fetchpriority="high" width="1918" height="1035" />
+            <span class="case-caption">Interface de gestion des utilisateurs et des trajets <span aria-hidden="true">↓</span></span>
+          </a>
           <div class="project-hero__lead">
-            <p>Plateforme type Uber en Laravel : utilisateurs, trajets, paiements Stripe, protection des données et BI.</p>
+            <p>Réserver une course, payer et évaluer le trajet dans une application destinée aux passagers et aux chauffeurs.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://github.com/melih0132/uber-complete-system-laravel" target="_blank" rel="noreferrer">Voir sur GitHub</a>
@@ -99,15 +104,39 @@
       <div class="project-body">
         <section class="project-block">
           <div class="wrap">
-            <h2>Aperçu</h2>
-            <p>Application PHP/Laravel + PostgreSQL couvrant passagers, chauffeurs, types de véhicules, réservations et paiements (Stripe). Modélisation MPD, cas d’usage, chiffrement des données sensibles en base (sans conservation du CVV), gestion du consentement aux cookies et analyses Power BI.</p>
-            <p><strong>Équipe de 5</strong> (BUT Informatique, S3) : mon rôle était développeur polyvalent (backend/serveur), avec Mohamed Amir Bekhouche (front/serveur), Nathan Amaral (front/design), Nazar Mashovets (dev polyvalent) et Feyza Tinastepe (base de données + BI).</p>
+            <h2>En pratique</h2>
+            <p>Ce premier projet de transport portait sur la gestion des réservations et des paiements. Dans une équipe de cinq, j’ai travaillé sur le serveur qui traite les demandes de l’application. Le projet comprend aussi une analyse des trajets.</p>
+          </div>
+        </section>
+
+        <section class="project-block">
+          <div class="wrap">
+            <h2>Fonctionnalités</h2>
+            <ul>
+              <li><strong>Réservation</strong> · Suivre les courses depuis un compte passager ou chauffeur.</li>
+              <li><strong>Paiement</strong> · Régler la course avec Stripe sans conserver le cryptogramme de la carte.</li>
+              <li><strong>Avis</strong> · Évaluer le trajet une fois la course terminée.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="galerie" class="project-block">
+          <div class="wrap"><h2>Galerie</h2></div>
+          <div class="project-gallery">
+            <figure><img src="/assets/webp/uber/main.webp" alt="Capture d'écran de la gestion des utilisateurs et des trajets" loading="lazy" width="1918" height="1035" /><figcaption>Interface de gestion des utilisateurs et des trajets</figcaption></figure>
+            <figure><img src="/assets/webp/uber/stripe.webp" alt="Capture d'écran de l'intégration Stripe et de la sécurité des paiements" loading="lazy" width="1918" height="1030" /><figcaption>Intégration Stripe pour les paiements sécurisés</figcaption></figure>
+            <figure><img src="/assets/webp/uber/uber-eats.webp" alt="Capture d'écran d'Uber Eats" loading="lazy" width="1918" height="1032" /><figcaption>Interface Uber Eats pour la livraison de repas</figcaption></figure>
+            <figure><img src="/assets/webp/uber/etablissements.webp" alt="Capture d'écran du filtrage d'établissements" loading="lazy" width="1918" height="1032" /><figcaption>Gestion et filtrage des établissements</figcaption></figure>
+            <figure><img src="/assets/webp/uber/perf.webp" alt="Capture d'écran de l'analyse des performances" loading="lazy" width="1920" height="886" /><figcaption>Analyse des performances et optimisation</figcaption></figure>
+            <figure><img src="/assets/webp/uber/mpd.webp" alt="Modèle Physique de Données (MPD) du projet Uber" loading="lazy" width="4513" height="1836" /><figcaption>Modèle Physique de Données (MPD)</figcaption></figure>
+            <figure><img src="/assets/webp/uber/use-case.webp" alt="Diagramme de cas d'utilisation du projet Uber" loading="lazy" width="1978" height="976" /><figcaption>Diagramme de cas d'utilisation</figcaption></figure>
           </div>
         </section>
 
         <section class="project-block" data-arch-section>
           <div class="wrap">
             <h2>Architecture</h2>
+            <p>Les comptes, les réservations et les paiements sont reliés pour que chaque course puisse être suivie.</p>
             <div class="arch-diagram">
               <svg class="arch-svg" viewBox="0 0 1026 494" role="img" aria-label="Schéma d'architecture applicative Uber Laravel">
                 <defs>
@@ -190,40 +219,26 @@
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Fonctionnalités</h2>
-            <ul>
+            <h2>Outils</h2>
+            <details class="case-notes">
+              <summary>Choix techniques et crédits</summary>
+              <p>Application PHP/Laravel + PostgreSQL couvrant passagers, chauffeurs, types de véhicules, réservations et paiements (Stripe). Modélisation MPD, cas d’usage, chiffrement des données sensibles en base (sans conservation du CVV), gestion du consentement aux cookies et analyses Power BI.</p>
+            <p><strong>Équipe de 5</strong> (BUT Informatique, S3) : mon rôle était développeur polyvalent (backend/serveur), avec Mohamed Amir Bekhouche (front/serveur), Nathan Amaral (front/design), Nazar Mashovets (dev polyvalent) et Feyza Tinastepe (base de données + BI).</p>
+              <ul>
               <li><strong>Utilisateurs</strong> · Auth Laravel pour passagers et chauffeurs, profils.</li>
               <li><strong>Trajets et réservations</strong> · Suivi des courses et gestion des réservations.</li>
               <li><strong>Paiements</strong> · Intégration Stripe et flux sécurisés.</li>
               <li><strong>Notation</strong> · Évaluations entre usagers du service.</li>
               <li><strong>Protection des données</strong> · Chiffrement des champs sensibles en base, absence de stockage du cryptogramme (CVV) et gestion du consentement aux cookies.</li>
             </ul>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap"><h2>Galerie</h2></div>
-          <div class="project-gallery">
-            <figure><img src="/assets/webp/uber/main.webp" alt="Capture d'écran de la gestion des utilisateurs et des trajets" loading="lazy" width="1918" height="1035" /><figcaption>Interface de gestion des utilisateurs et des trajets</figcaption></figure>
-            <figure><img src="/assets/webp/uber/stripe.webp" alt="Capture d'écran de l'intégration Stripe et de la sécurité des paiements" loading="lazy" width="1918" height="1030" /><figcaption>Intégration Stripe pour les paiements sécurisés</figcaption></figure>
-            <figure><img src="/assets/webp/uber/uber-eats.webp" alt="Capture d'écran d'Uber Eats" loading="lazy" width="1918" height="1032" /><figcaption>Interface Uber Eats pour la livraison de repas</figcaption></figure>
-            <figure><img src="/assets/webp/uber/etablissements.webp" alt="Capture d'écran du filtrage d'établissements" loading="lazy" width="1918" height="1032" /><figcaption>Gestion et filtrage des établissements</figcaption></figure>
-            <figure><img src="/assets/webp/uber/perf.webp" alt="Capture d'écran de l'analyse des performances" loading="lazy" width="1920" height="886" /><figcaption>Analyse des performances et optimisation</figcaption></figure>
-            <figure><img src="/assets/webp/uber/mpd.webp" alt="Modèle Physique de Données (MPD) du projet Uber" loading="lazy" width="4513" height="1836" /><figcaption>Modèle Physique de Données (MPD)</figcaption></figure>
-            <figure><img src="/assets/webp/uber/use-case.webp" alt="Diagramme de cas d'utilisation du projet Uber" loading="lazy" width="1978" height="976" /><figcaption>Diagramme de cas d'utilisation</figcaption></figure>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap">
-            <h2>Tech</h2>
+            </details>
             <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=php#projects">PHP</a> <a class="project-tech__item" href="/fr/?tech=laravel#projects">Laravel</a> <a class="project-tech__item" href="/fr/?tech=livewire#projects">Livewire</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=stripe#projects">Stripe</a> <a class="project-tech__item" href="/fr/?tech=phpunit#projects">PHPUnit</a> <a class="project-tech__item" href="/fr/?tech=power-bi#projects">Power BI</a></p>
           </div>
         </section>
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Actions</h2>
+            <h2>Pour aller plus loin</h2>
             <div class="project-actions">
               <a class="btn btn--solid" href="https://github.com/melih0132/uber-complete-system-laravel" target="_blank" rel="noreferrer">Voir sur GitHub</a>
               <a class="btn" href="/fr/#projects">Retour aux projets</a>

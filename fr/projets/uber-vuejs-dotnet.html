@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="Application de transport avec frontend Vue.js et backend .NET Core." />
+  <meta name="description" content="Choisir un trajet sur une carte et suivre sa réservation sur mobile ou ordinateur, avec un paiement simulé." />
   <link rel="canonical" href="https://melih0132.github.io/fr/projets/uber-vuejs-dotnet.html" />
   <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/uber-vuejs-dotnet.html" />
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/uber-vuejs-dotnet.html" />
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Melih CETINKAYA" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:title" content="Uber Vue/.NET | Melih CETINKAYA" />
-  <meta property="og:description" content="Application de transport avec frontend Vue.js et backend .NET Core." />
+  <meta property="og:description" content="Choisir un trajet sur une carte et suivre sa réservation sur mobile ou ordinateur, avec un paiement simulé." />
   <meta property="og:url" content="https://melih0132.github.io/fr/projets/uber-vuejs-dotnet.html" />
   <meta property="og:image" content="https://melih0132.github.io/assets/og/uber-vuejs-dotnet.png" />
   <meta property="og:image:width" content="1200" />
@@ -87,9 +87,14 @@
     <main id="main">
       <section class="project-hero">
         <div class="wrap">
-          <h1 class="project-hero__title">Uber Vue/.NET</h1>
+          <p class="case-index"><span>05 / 08</span> Mobilité et cartographie</p>
+          <h1 class="project-hero__title"><span>Uber</span> <em>Vue/.NET</em></h1>
+          <a class="case-cover" href="#galerie">
+            <img src="/assets/webp/uber-s4/home.webp" alt="Page d'accueil du clone Uber" fetchpriority="high" width="1900" height="1028" />
+            <span class="case-caption">Page d'accueil avec interface moderne <span aria-hidden="true">↓</span></span>
+          </a>
           <div class="project-hero__lead">
-            <p>Clone de transport avec géolocalisation, réservation et checkout simulé sur une stack Vue.js et .NET Core.</p>
+            <p>Choisir un trajet sur une carte et suivre sa réservation sur mobile ou ordinateur, avec un paiement simulé.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://github.com/melih0132/uber-clone-dotnet-vue" target="_blank" rel="noreferrer">Voir sur GitHub</a>
@@ -100,15 +105,35 @@
       <div class="project-body">
         <section class="project-block">
           <div class="wrap">
-            <h2>Aperçu</h2>
-            <p>SPA Vue.js pour la cartographie, la réservation et la gestion de compte. API ASP.NET Core (C#, MVC) protégée par JWT : les endpoints de cartes bancaires exigent <code>[Authorize]</code> et un contrôle de propriété par utilisateur, chiffrent les numéros via ASP.NET Core Data Protection, renvoient des numéros masqués et ne stockent aucun cryptogramme (CVV). Le checkout est simulé (prototype académique, sans transaction réelle).</p>
-            <p><strong>Équipe de 5</strong> (BUT Informatique, S4) : mon rôle couvrait le back/front (API, serveur, tests), aux côtés de Mohamed Amir Bekhouche (front/serveur), Nathan Amaral (front/design), Mehdi Fadhloune (backend/base de données) et Enzo BENECH (dev polyvalent).</p>
+            <h2>En pratique</h2>
+            <p>Cette seconde application de transport met la carte au centre du parcours. Elle permet de suivre le déplacement du véhicule et les changements de réservation. Dans une équipe de cinq, j’ai travaillé sur l’interface, le serveur et les tests.</p>
+          </div>
+        </section>
+
+        <section class="project-block">
+          <div class="wrap">
+            <h2>Fonctionnalités</h2>
+            <ul>
+              <li><strong>Carte</strong> · Voir les positions évoluer pendant le trajet.</li>
+              <li><strong>Suivi</strong> · Recevoir les mises à jour de la réservation.</li>
+              <li><strong>Paiement simulé</strong> · Tester les étapes de paiement sans débiter de carte.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="galerie" class="project-block">
+          <div class="wrap"><h2>Galerie</h2></div>
+          <div class="project-gallery">
+            <figure><img src="/assets/webp/uber-s4/home.webp" alt="Page d'accueil du clone Uber" loading="lazy" width="1900" height="1028" /><figcaption>Page d'accueil avec interface moderne</figcaption></figure>
+            <figure><img src="/assets/webp/uber-s4/myaccount.webp" alt="Page mon compte du clone Uber" loading="lazy" width="1918" height="912" /><figcaption>Gestion du compte utilisateur</figcaption></figure>
+            <figure><img src="/assets/webp/uber-s4/filters.webp" alt="Filtres et options de recherche du clone Uber" loading="lazy" width="1897" height="1032" /><figcaption>Filtres et options de recherche avancés</figcaption></figure>
           </div>
         </section>
 
         <section class="project-block" data-arch-section>
           <div class="wrap">
             <h2>Architecture</h2>
+            <p>La carte affiche le trajet. Le serveur vérifie les droits du passager avant de lui transmettre ses informations.</p>
             <div class="arch-diagram">
               <svg class="arch-svg" viewBox="0 0 1026 254" role="img" aria-label="Schéma d’architecture Uber Vue.js et .NET Core">
                 <defs>
@@ -165,36 +190,26 @@
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Fonctionnalités</h2>
-            <ul>
+            <h2>Outils</h2>
+            <details class="case-notes">
+              <summary>Choix techniques et crédits</summary>
+              <p>SPA Vue.js pour la cartographie, la réservation et la gestion de compte. API ASP.NET Core (C#, MVC) protégée par JWT : les endpoints de cartes bancaires exigent <code>[Authorize]</code> et un contrôle de propriété par utilisateur, chiffrent les numéros via ASP.NET Core Data Protection, renvoient des numéros masqués et ne stockent aucun cryptogramme (CVV). Le checkout est simulé (prototype académique, sans transaction réelle).</p>
+            <p><strong>Équipe de 5</strong> (BUT Informatique, S4) : mon rôle couvrait le back/front (API, serveur, tests), aux côtés de Mohamed Amir Bekhouche (front/serveur), Nathan Amaral (front/design), Mehdi Fadhloune (backend/base de données) et Enzo BENECH (dev polyvalent).</p>
+              <ul>
               <li><strong>Géolocalisation</strong> · Suivi des positions et mise à jour dynamique de la carte.</li>
               <li><strong>Cartes &amp; checkout simulé</strong> · Enregistrement de cartes protégé par JWT et chiffré côté API (sans stockage de CVV) ; le tunnel de paiement reste simulé dans ce prototype académique.</li>
               <li><strong>Trajets et réservations</strong> · Création, suivi et notifications de courses.</li>
               <li><strong>Notation</strong> · Évaluation des trajets par les utilisateurs.</li>
               <li><strong>SPA Vue.js</strong> · Interface réactive desktop et mobile.</li>
             </ul>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap"><h2>Galerie</h2></div>
-          <div class="project-gallery">
-            <figure><img src="/assets/webp/uber-s4/home.webp" alt="Page d'accueil du clone Uber" loading="lazy" width="1900" height="1028" /><figcaption>Page d'accueil avec interface moderne</figcaption></figure>
-            <figure><img src="/assets/webp/uber-s4/myaccount.webp" alt="Page mon compte du clone Uber" loading="lazy" width="1918" height="912" /><figcaption>Gestion du compte utilisateur</figcaption></figure>
-            <figure><img src="/assets/webp/uber-s4/filters.webp" alt="Filtres et options de recherche du clone Uber" loading="lazy" width="1897" height="1032" /><figcaption>Filtres et options de recherche avancés</figcaption></figure>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap">
-            <h2>Tech</h2>
+            </details>
             <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=vue-js#projects">Vue.js</a> <a class="project-tech__item" href="/fr/?tech=aspnet-core#projects">ASP.NET Core</a> <a class="project-tech__item" href="/fr/?tech=csharp#projects">C#</a> <a class="project-tech__item" href="/fr/?tech=entity-framework-core#projects">Entity Framework Core</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=restful-api#projects">RESTful API</a> <a class="project-tech__item" href="/fr/?tech=jwt#projects">JWT</a> <a class="project-tech__item" href="/fr/?tech=mstest#projects">MSTest</a></p>
           </div>
         </section>
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Actions</h2>
+            <h2>Pour aller plus loin</h2>
             <div class="project-actions">
               <a class="btn btn--solid" href="https://github.com/melih0132/uber-clone-dotnet-vue" target="_blank" rel="noreferrer">Voir sur GitHub</a>
               <a class="btn" href="/fr/#projects">Retour aux projets</a>

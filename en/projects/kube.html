@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="3D platformer game developed with Unity and C#." />
+  <meta name="description" content="Guide a character through 3D obstacle courses that get harder with each level." />
   <link rel="canonical" href="https://melih0132.github.io/en/projects/kube.html" />
   <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/kube.html" />
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/kube.html" />
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Melih CETINKAYA" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="KUBE | Melih CETINKAYA" />
-  <meta property="og:description" content="3D platformer game developed with Unity and C#." />
+  <meta property="og:description" content="Guide a character through 3D obstacle courses that get harder with each level." />
   <meta property="og:url" content="https://melih0132.github.io/en/projects/kube.html" />
   <meta property="og:image" content="https://melih0132.github.io/assets/og/kube.png" />
   <meta property="og:image:width" content="1200" />
@@ -82,9 +82,14 @@
     <main id="main">
       <section class="project-hero">
         <div class="wrap">
-          <h1 class="project-hero__title">KUBE</h1>
+          <p class="case-index"><span>07 / 08</span> Platform game</p>
+          <h1 class="project-hero__title"><span>KUBE</span></h1>
+          <a class="case-cover" href="#gallery">
+            <img src="/assets/webp/kube/main.webp" alt="KUBE gameplay" fetchpriority="high" width="1920" height="1200" />
+            <span class="case-caption">3D gameplay with navigation and obstacles <span aria-hidden="true">↓</span></span>
+          </a>
           <div class="project-hero__lead">
-            <p>Unity 3D obstacle course with escalating level hazards.</p>
+            <p>Guide a character through 3D obstacle courses that get harder with each level.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://github.com/melih0132/all-my-projects/tree/main/dotnet/unity/kube" target="_blank" rel="noreferrer">View on GitHub</a>
@@ -95,13 +100,12 @@
       <div class="project-body">
         <section class="project-block">
           <div class="wrap">
-            <h2>Overview</h2>
-            <p>C# Unity game where the player runs a 3D course, clearing obstacles that get harder across levels.</p>
-            <p>Scenes cover menu, gameplay, and death states; 3D assets and sound cues sit in the Unity Editor project under Visual Studio.</p>
+            <h2>In practice</h2>
+            <p>Players adjust their movements to clear each obstacle. The game detects collisions, animates the character after a failed attempt and lets players move between levels.</p>
           </div>
         </section>
 
-        <section class="project-block">
+        <section id="gallery" class="project-block">
           <div class="wrap"><h2>Gallery</h2></div>
           <div class="project-gallery">
             <figure><img src="/assets/webp/kube/menu.webp" alt="KUBE game menu" loading="lazy" width="1914" height="1200" /><figcaption>Main game menu</figcaption></figure>
@@ -112,14 +116,19 @@
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Stack</h2>
+            <h2>Tools</h2>
+            <details class="case-notes">
+              <summary>Technical choices and credits</summary>
+              <p>C# Unity game where the player runs a 3D course, clearing obstacles that get harder across levels.</p>
+            <p>Scenes cover menu, gameplay, and death states; 3D assets and sound cues sit in the Unity Editor project under Visual Studio.</p>
+            </details>
             <p class="project-tech"><a class="project-tech__item" href="/en/?tech=unity#projects">Unity</a> <a class="project-tech__item" href="/en/?tech=net-csharp#projects">.NET/C#</a> <a class="project-tech__item" href="/en/?tech=3d-modeling#projects">3D Modeling</a></p>
           </div>
         </section>
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Actions</h2>
+            <h2>Explore further</h2>
             <div class="project-actions">
               <a class="btn btn--solid" href="https://github.com/melih0132/all-my-projects/tree/main/dotnet/unity/kube" target="_blank" rel="noreferrer">View on GitHub</a>
               <a class="btn" href="/en/#projects">Back to projects</a>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="Plateforme de gestion d'événements avec FastAPI, React et intégration OpenAI." />
+  <meta name="description" content="Aider les clients à préciser leur demande et permettre à l’agence de suivre chaque événement au même endroit." />
   <link rel="canonical" href="https://melih0132.github.io/fr/projets/heva.html" />
   <link rel="alternate" hreflang="en" href="https://melih0132.github.io/en/projects/heva.html" />
   <link rel="alternate" hreflang="fr" href="https://melih0132.github.io/fr/projets/heva.html" />
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Melih CETINKAYA" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:title" content="Helvetic Events | Melih CETINKAYA" />
-  <meta property="og:description" content="Plateforme de gestion d'événements avec FastAPI, React et intégration OpenAI." />
+  <meta property="og:description" content="Aider les clients à préciser leur demande et permettre à l’agence de suivre chaque événement au même endroit." />
   <meta property="og:url" content="https://melih0132.github.io/fr/projets/heva.html" />
   <meta property="og:image" content="https://melih0132.github.io/assets/og/heva.png" />
   <meta property="og:image:width" content="1200" />
@@ -87,9 +87,14 @@
     <main id="main">
       <section class="project-hero">
         <div class="wrap">
-          <h1 class="project-hero__title">Helvetic Events</h1>
+          <p class="case-index"><span>02 / 08</span> Stage en agence événementielle</p>
+          <h1 class="project-hero__title"><span>Helvetic</span> <em>Events</em></h1>
+          <a class="case-cover" href="#galerie">
+            <img src="/assets/webp/heva/home.webp" alt="Page d'accueil Helvetic Events" fetchpriority="high" width="1897" height="1032" />
+            <span class="case-caption">Page d'accueil de la plateforme <span aria-hidden="true">↓</span></span>
+          </a>
           <div class="project-hero__lead">
-            <p>Plateforme de gestion d’événements avec qualification IA des briefs et back-office admin protégé OTP/2FA.</p>
+            <p>Aider les clients à préciser leur demande et permettre à l’agence de suivre chaque événement au même endroit.</p>
           </div>
           <div class="hero__actions">
             <a class="btn btn--solid" href="https://heva-events.netlify.app/" target="_blank" rel="noreferrer">Voir la démo</a>
@@ -100,15 +105,37 @@
       <div class="project-body">
         <section class="project-block">
           <div class="wrap">
-            <h2>Aperçu</h2>
-            <p>Backend FastAPI en Clean Architecture (domaine / application / infrastructure), SQLAlchemy, PostgreSQL, migrations Alembic et tests Pytest. Frontend React/TypeScript (Tailwind, Framer) : portail client multilingue pour les briefs et espace admin sécurisé.</p>
-            <p>OpenAI assure la qualification automatique et l’assistance conversationnelle. API documentée OpenAPI/Swagger. Démo en ligne publiée sur Netlify.</p>
+            <h2>En pratique</h2>
+            <p>Un client décrit son événement dans sa langue. Un assistant lui pose des questions pour préciser sa demande. L’équipe de l’agence retrouve ensuite ces informations dans son espace de gestion. J’ai travaillé sur les deux espaces pendant mon stage.</p>
+          </div>
+        </section>
+
+        <section class="project-block">
+          <div class="wrap">
+            <h2>Fonctionnalités</h2>
+            <ul>
+              <li><strong>Demande client</strong> · Préparer et retrouver le descriptif d’un événement.</li>
+              <li><strong>Assistant</strong> · Préciser les besoins du client au fil de la conversation.</li>
+              <li><strong>Suivi</strong> · Consulter les demandes dans un espace réservé à l’équipe, protégé par une seconde vérification à la connexion.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="galerie" class="project-block">
+          <div class="wrap"><h2>Galerie</h2></div>
+          <div class="project-gallery">
+            <figure><img src="/assets/webp/heva/home.webp" alt="Page d'accueil Helvetic Events" loading="lazy" width="1897" height="1032" /><figcaption>Page d'accueil de la plateforme</figcaption></figure>
+            <figure><img src="/assets/webp/heva/admin.webp" alt="Interface d'administration" loading="lazy" width="1918" height="1032" /><figcaption>Interface d'administration avec authentification sécurisée</figcaption></figure>
+            <figure><img src="/assets/webp/heva/client.webp" alt="Interface client" loading="lazy" width="1897" height="1032" /><figcaption>Interface client avec gestion des services</figcaption></figure>
+            <figure><img src="/assets/webp/heva/api.webp" alt="Documentation API" loading="lazy" width="1892" height="1028" /><figcaption>Documentation API interactive avec Swagger</figcaption></figure>
+            <figure><img src="/assets/webp/heva/ia.webp" alt="Intégration IA" loading="lazy" width="1232" height="911" /><figcaption>Intégration IA pour l'assistance automatisée</figcaption></figure>
           </div>
         </section>
 
         <section class="project-block" data-arch-section>
           <div class="wrap">
             <h2>Architecture</h2>
+            <p>Les clients et les organisateurs ont des écrans différents. Le serveur vérifie qui peut consulter ou modifier chaque demande.</p>
             <div class="arch-diagram">
               <svg class="arch-svg" viewBox="0 0 1026 446" role="img" aria-label="Schéma Clean Architecture Helvetic Events">
                 <defs>
@@ -188,38 +215,26 @@
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Fonctionnalités</h2>
-            <ul>
+            <h2>Outils</h2>
+            <details class="case-notes">
+              <summary>Choix techniques et crédits</summary>
+              <p>Backend FastAPI en Clean Architecture (domaine / application / infrastructure), SQLAlchemy, PostgreSQL, migrations Alembic et tests Pytest. Frontend React/TypeScript (Tailwind, Framer) : portail client multilingue pour les briefs et espace admin sécurisé.</p>
+            <p>OpenAI assure la qualification automatique et l’assistance conversationnelle. API documentée OpenAPI/Swagger. Démo en ligne publiée sur Netlify.</p>
+              <ul>
               <li><strong>Projets et briefs</strong> · Création, suivi et gestion des briefs d’événements côté client et admin.</li>
               <li><strong>Auth OTP / 2FA</strong> · Double facteur sur le back-office administrateur.</li>
               <li><strong>Qualification IA</strong> · Assistant OpenAI pour qualifier les demandes et dialoguer avec le client.</li>
               <li><strong>SPA React</strong> · Interfaces client et admin en TypeScript avec Tailwind CSS.</li>
               <li><strong>OpenAPI</strong> · Documentation interactive Swagger des endpoints FastAPI.</li>
             </ul>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap"><h2>Galerie</h2></div>
-          <div class="project-gallery">
-            <figure><img src="/assets/webp/heva/home.webp" alt="Page d'accueil Helvetic Events" loading="lazy" width="1897" height="1032" /><figcaption>Page d'accueil de la plateforme</figcaption></figure>
-            <figure><img src="/assets/webp/heva/admin.webp" alt="Interface d'administration" loading="lazy" width="1918" height="1032" /><figcaption>Interface d'administration avec authentification sécurisée</figcaption></figure>
-            <figure><img src="/assets/webp/heva/client.webp" alt="Interface client" loading="lazy" width="1897" height="1032" /><figcaption>Interface client avec gestion des services</figcaption></figure>
-            <figure><img src="/assets/webp/heva/api.webp" alt="Documentation API" loading="lazy" width="1892" height="1028" /><figcaption>Documentation API interactive avec Swagger</figcaption></figure>
-            <figure><img src="/assets/webp/heva/ia.webp" alt="Intégration IA" loading="lazy" width="1232" height="911" /><figcaption>Intégration IA pour l'assistance automatisée</figcaption></figure>
-          </div>
-        </section>
-
-        <section class="project-block">
-          <div class="wrap">
-            <h2>Tech</h2>
+            </details>
             <p class="project-tech"><a class="project-tech__item" href="/fr/?tech=fastapi#projects">FastAPI</a> <a class="project-tech__item" href="/fr/?tech=react#projects">React</a> <a class="project-tech__item" href="/fr/?tech=typescript#projects">TypeScript</a> <a class="project-tech__item" href="/fr/?tech=tailwind-css#projects">Tailwind CSS</a> <a class="project-tech__item" href="/fr/?tech=framer#projects">Framer</a> <a class="project-tech__item" href="/fr/?tech=postgresql#projects">PostgreSQL</a> <a class="project-tech__item" href="/fr/?tech=openai#projects">OpenAI</a> <a class="project-tech__item" href="/fr/?tech=pytest#projects">Pytest</a></p>
           </div>
         </section>
 
         <section class="project-block">
           <div class="wrap">
-            <h2>Actions</h2>
+            <h2>Pour aller plus loin</h2>
             <div class="project-actions">
               <a class="btn btn--solid" href="https://heva-events.netlify.app/" target="_blank" rel="noreferrer">Voir la démo</a>
               <a class="btn" href="/fr/#projects">Retour aux projets</a>
