@@ -607,7 +607,6 @@ const PROJECT_COVER_IMAGES = {
   'shared-ia': '/assets/webp/shared-ia/frontend.webp',
   'uber-laravel': '/assets/webp/uber/main.webp',
   'uber-vuejs-dotnet': '/assets/webp/uber-s4/home.webp',
-  'la-guilde-des-seigneurs': '/assets/webp/la-guilde-des-seigneurs/homepage-api.webp',
   docker: '/assets/og/docker.png',
   kube: '/assets/webp/kube/main.webp',
   lpo: '/assets/webp/lpo/power-bi.webp'
@@ -4242,18 +4241,6 @@ class ArchDiagram {
           'ASP.NET Core, JWT auth and PostgreSQL/EF Core trip history remain fully available without losing user sessions.'
         )
       },
-      'la-guilde-des-seigneurs': {
-        nodeIdx: 2,
-        title: t('Base MySQL indisponible', 'MySQL database down'),
-        impact: t(
-          'Les écritures Doctrine ORM sont temporairement bloquées (503).',
-          'Doctrine ORM writes are temporarily halted (503).'
-        ),
-        resilience: t(
-          'L’isolation monorepo front/ + api/ (Docker Compose) empêche le crash du client Twig et renvoie une erreur HTTP propre.',
-          'Docker Compose monorepo isolation keeps front/ alive and returns clean HTTP 503 responses instead of crashing.'
-        )
-      },
       docker: {
         nodeIdx: 2,
         title: t('Crash pod quote-app (K8s)', 'quote-app pod crash (K8s)'),
@@ -5175,167 +5162,6 @@ class ArchDiagram {
       return withMeta({ nodes, edges, scenarios });
     }
 
-    if (universe === 'la-guilde-des-seigneurs') {
-      const nodes = [
-        makeNode({
-          eyebrow: 'CONSUMER APP (front/)',
-          title: 'Symfony 7.4 Web',
-          kind: 'web-client',
-          pos: [-4.25, 0.36, -0.45],
-          tier: 0,
-          col: 0,
-          techs: ['symfony', 'twig', 'bootstrap', 'httpclient', 'jwt'],
-          items: ['Twig · Bootstrap', 'JWT Session', 'HttpClient -> API_URL'],
-          desc: t(
-            'Application web Symfony indépendante consommant exclusivement l’API REST via HttpClient et session JWT.',
-            'Independent Symfony 7.4 web app consuming the REST API exclusively over HttpClient with session JWT.'
-          )
-        }),
-        makeNode({
-          eyebrow: 'REST API (api/)',
-          title: 'Symfony 7.4 API',
-          kind: 'server-core',
-          pos: [0.0, 0.58, -0.45],
-          tier: 1,
-          col: 1,
-          isCore: true,
-          techs: ['symfony', 'jwt', 'restful-api', 'php'],
-          items: ['LexikJWT Auth', 'Security Voters', 'REST CRUD Resources'],
-          desc: t(
-            'API REST Symfony 7.4 stateless sécurisée par LexikJWT et contrôle d’accès granulaire par Security Voters.',
-            'Stateless Symfony 7.4 REST API secured with LexikJWT authentication and resource-level Security Voters.'
-          )
-        }),
-        makeNode({
-          eyebrow: t('PERSISTANCE', 'PERSISTENCE'),
-          title: 'MySQL & Doctrine',
-          kind: 'database',
-          pos: [4.25, 0.36, -0.45],
-          tier: 2,
-          col: 2,
-          techs: ['mysql', 'doctrine'],
-          items: ['Doctrine ORM', t('Héros & bâtiments', 'Heroes & buildings'), 'Migrations & Fixtures'],
-          desc: t(
-            'Persistance MySQL gérée par Doctrine ORM : entités personnages, bâtiments, utilisateurs et migrations.',
-            'MySQL persistence managed by Doctrine ORM covering characters, buildings, users and schema migrations.'
-          )
-        }),
-        makeNode({
-          eyebrow: t('MONOREPO DOCKER', 'DOCKER MONOREPO'),
-          title: 'Docker Compose',
-          kind: 'cicd-devops',
-          pos: [-2.05, 0.32, 2.85],
-          tier: 3,
-          col: 0,
-          techs: ['docker', 'docker-compose'],
-          items: ['front/ + api/ + MySQL', 'Isolated Networks', 'Reproducible Stack'],
-          desc: t(
-            'Orchestration Docker Compose du monorepo EIP isolant front/, api/ et la base MySQL.',
-            'Docker Compose monorepo orchestration isolating front/, api/ and MySQL containers.'
-          )
-        }),
-        makeNode({
-          eyebrow: t('QUALITÉ & CONTRAT', 'QUALITY & CONTRACT'),
-          title: 'OpenAPI & PHPUnit',
-          kind: 'testing-qa',
-          pos: [2.15, 0.32, 2.85],
-          tier: 3,
-          col: 2,
-          techs: ['openapi', 'phpunit'],
-          items: ['Nelmio OpenAPI', 'PHPUnit (front + api)', 'JSON Fixtures'],
-          desc: t(
-            'Contrat Nelmio OpenAPI/Swagger et suites de tests PHPUnit couvrant les deux applications du monorepo.',
-            'Nelmio OpenAPI/Swagger contract and PHPUnit test suites covering both monorepo applications.'
-          )
-        })
-      ];
-      const edges = [
-        { from: 0, to: 1, label: 'HTTP / Bearer JWT' },
-        { from: 1, to: 2, label: 'Doctrine ORM' },
-        { from: 3, to: 0, label: 'Container front/' },
-        { from: 3, to: 1, label: 'Container api/' },
-        { from: 4, to: 1, label: 'Nelmio · PHPUnit' }
-      ];
-      const scenarios = [
-        {
-          id: 'create-hero',
-          label: t('Créer un héros (JWT)', 'Create hero (JWT)'),
-          steps: [
-            {
-              from: 0,
-              to: 1,
-              label: 'HttpClient POST + Bearer JWT',
-              detail: t(
-                'L’app front/ Symfony envoie la création via HttpClient avec le token JWT en session.',
-                'Symfony front/ app sends the creation payload over HttpClient with the session Bearer JWT.'
-              )
-            },
-            {
-              from: 1,
-              to: 2,
-              label: 'Voter OK -> Doctrine Persist',
-              detail: t(
-                'LexikJWT + Security Voters autorisent l’action ; Doctrine ORM persiste le héros dans MySQL.',
-                'LexikJWT and Security Voters authorize the request; Doctrine ORM persists the hero in MySQL.'
-              )
-            },
-            {
-              from: 2,
-              to: 1,
-              label: 'Entity hydrated (201)',
-              detail: t(
-                'MySQL renvoie l’entité créée, sérialisée en JSON par l’API Symfony.',
-                'MySQL returns the created entity, serialized to JSON by the Symfony API.'
-              )
-            },
-            {
-              from: 1,
-              to: 0,
-              label: 'Render Twig UI',
-              detail: t(
-                'L’application front/ affiche la fiche héros mise à jour dans Bootstrap/Twig.',
-                'The front/ consumer app renders the newly created hero card in Bootstrap/Twig.'
-              )
-            }
-          ]
-        },
-        {
-          id: 'monorepo-up',
-          label: t('Démarrer le monorepo', 'Boot monorepo stack'),
-          steps: [
-            {
-              from: 3,
-              to: 0,
-              label: 'Start front/ container',
-              detail: t(
-                'Docker Compose démarre le conteneur Symfony front/ configuré sur API_URL.',
-                'Docker Compose boots the isolated Symfony front/ container pointed at API_URL.'
-              )
-            },
-            {
-              from: 3,
-              to: 1,
-              label: 'Start api/ + MySQL',
-              detail: t(
-                'Docker Compose lance l’API REST Symfony et son réseau privé vers MySQL.',
-                'Docker Compose starts the Symfony REST API and its private network to MySQL.'
-              )
-            },
-            {
-              from: 4,
-              to: 1,
-              label: 'Nelmio Swagger + PHPUnit',
-              detail: t(
-                'Vérification du contrat OpenAPI Nelmio et exécution des suites PHPUnit.',
-                'Validates the Nelmio OpenAPI contract and runs PHPUnit test suites.'
-              )
-            }
-          ]
-        }
-      ];
-      return withMeta({ nodes, edges, scenarios });
-    }
-
     if (universe === 'docker') {
       const nodes = [
         makeNode({
@@ -5949,34 +5775,29 @@ class ArchDiagram {
           return vb;
         });
         scenarioBar.appendChild(ctrl);
-      } else if (universe === 'la-guilde-des-seigneurs' || universe === 'heva') {
-        const isHeva = universe === 'heva';
+      } else if (universe === 'heva') {
         const rejBtn = document.createElement('button');
         rejBtn.type = 'button';
         rejBtn.className = 'arch-3d__scenario-btn arch-3d__scenario-btn--warn';
-        rejBtn.textContent = isHeva ? (isFr ? '✕ Tester OTP 403' : '✕ Test OTP 403') : isFr ? '✕ Tester JWT 401' : '✕ Test JWT 401';
+        rejBtn.textContent = isFr ? '✕ Tester OTP 403' : '✕ Test OTP 403';
         rejBtn.addEventListener(
           'click',
           () => {
             if (!arch3dInstance) return;
             scenarioBtns.forEach((b) => b.classList.remove('is-playing'));
-            arch3dInstance.playRejection(isHeva ? 1 : 0, isHeva ? 2 : 1);
+            arch3dInstance.playRejection(1, 2);
             status.classList.add('is-inspecting');
             statusText.innerHTML = '';
             const head = document.createElement('div');
             head.className = 'arch-inspector__head';
             const eye = document.createElement('span');
             eye.className = 'arch-inspector__eyebrow';
-            eye.textContent = isHeva ? 'HTTP 403 · OTP/2FA' : 'HTTP 401 · LEXIKJWT';
+            eye.textContent = 'HTTP 403 · OTP/2FA';
             const tit = document.createElement('strong');
             tit.className = 'arch-inspector__title';
-            tit.textContent = isHeva
-              ? isFr
-                ? 'Requête Admin rejetée avant la couche Domaine'
-                : 'Admin request rejected before Domain layer'
-              : isFr
-                ? 'Token expiré bloqué par Security Voter (MySQL protégé)'
-                : 'Expired token blocked by Security Voter (MySQL untouched)';
+            tit.textContent = isFr
+              ? 'Requête Admin rejetée avant la couche Domaine'
+              : 'Admin request rejected before Domain layer';
             head.append(eye, tit);
             statusText.appendChild(head);
             statusCta.hidden = true;

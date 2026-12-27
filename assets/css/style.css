@@ -141,8 +141,7 @@ html[data-theme="dark"] [data-universe] {
 }
 
 html[data-theme="dark"] [data-universe="heva"],
-html[data-theme="dark"] [data-universe="shared-ia"],
-html[data-theme="dark"] [data-universe="la-guilde-des-seigneurs"] {
+html[data-theme="dark"] [data-universe="shared-ia"] {
   --koi-beni: #df4b52;
   --koi-orange: #e07b39;
   --koi-kin: #d4a84b;
@@ -3927,13 +3926,6 @@ html.is-soft-nav .header {
   --koi-orange: #b05620;
   --koi-kin: #8a5a12;
   --accent: #b82931;
-}
-
-[data-universe="la-guilde-des-seigneurs"] {
-  --koi-beni: #9e262e;
-  --koi-orange: #9c481c;
-  --koi-kin: #8a5a12;
-  --accent: #9e262e;
 }
 
 [data-universe="kube"] {

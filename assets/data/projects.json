@@ -125,29 +125,6 @@
       }
     },
     {
-      "id": "la-guilde-des-seigneurs",
-      "featured": false,
-      "order": 13,
-      "titles": {
-        "fr": "La Guilde des Seigneurs",
-        "en": "La Guilde des Seigneurs"
-      },
-      "technologies": [
-        "PHP",
-        "Symfony",
-        "Doctrine",
-        "MySQL",
-        "JWT",
-        "PHPUnit",
-        "Docker"
-      ],
-      "githubOnly": false,
-      "detailPaths": {
-        "en": "/en/projects/la-guilde-des-seigneurs.html",
-        "fr": "/fr/projets/la-guilde-des-seigneurs.html"
-      }
-    },
-    {
       "id": "docker",
       "featured": false,
       "order": 8,
