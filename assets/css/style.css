@@ -1417,51 +1417,9 @@ textarea {
     opacity 0.4s ease;
 }
 
-@keyframes card-buoy {
-  0%,
-  100% {
-    transform: translateY(calc(var(--float-amp, 5px) * -1));
-  }
-  50% {
-    transform: translateY(var(--float-amp, 5px));
-  }
-}
-
-.project-card.is-revealed:not(.is-filter-enter):not(.is-flipping) {
-  animation: card-buoy var(--float-dur, 7.8s) ease-in-out var(--float-delay, 0s) infinite;
-}
-
 .project-card.is-flipping {
   animation: none !important;
   will-change: transform, opacity;
-}
-
-.project-card:nth-child(5n + 1) { --float-amp: 5px; --float-dur: 7.4s; --float-delay: -0.8s; --vel-depth: 0.65; --vel-tilt: 0.22deg; }
-.project-card:nth-child(5n + 2) { --float-amp: 4px; --float-dur: 8.8s; --float-delay: -3.1s; --vel-depth: 1.05; --vel-tilt: -0.18deg; }
-.project-card:nth-child(5n + 3) { --float-amp: 6px; --float-dur: 6.8s; --float-delay: -1.9s; --vel-depth: 0.8; --vel-tilt: 0.16deg; }
-.project-card:nth-child(5n + 4) { --float-amp: 4.5px; --float-dur: 9.4s; --float-delay: -4.7s; --vel-depth: 1.15; --vel-tilt: -0.22deg; }
-.project-card:nth-child(5n + 5) { --float-amp: 5.5px; --float-dur: 8.1s; --float-delay: -2.5s; --vel-depth: 0.9; --vel-tilt: 0.2deg; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .projects-list .project-card:not(.is-flipping) {
-    translate: 0 calc(var(--scroll-vel, 0) * var(--vel-depth, 0.85) * 6px);
-    rotate: calc(var(--scroll-vel, 0) * var(--vel-tilt, 0.2deg));
-  }
-}
-
-@media (max-width: 40em) {
-  .project-card:nth-child(5n + 1) { --float-amp: 2.5px; }
-  .project-card:nth-child(5n + 2) { --float-amp: 2px; }
-  .project-card:nth-child(5n + 3) { --float-amp: 3px; }
-  .project-card:nth-child(5n + 4) { --float-amp: 2.5px; }
-  .project-card:nth-child(5n + 5) { --float-amp: 3px; }
-}
-
-.project-card:hover,
-.project-card:focus-within,
-html.ocean-paused .project-card,
-html.ocean-power-save .project-card {
-  animation-play-state: paused;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -4427,7 +4385,7 @@ html.ocean-feed-mode .ocean {
   }
 
   .arch-3d__stage {
-    height: 22rem;
+    height: 24rem;
   }
 
   .arch-3d__nav {
@@ -4464,8 +4422,8 @@ html.ocean-feed-mode .ocean {
   }
 
   .arch-3d__node-label {
-    max-width: 7.5rem;
-    padding: 0.18rem 0.38rem;
+    max-width: 6.4rem;
+    padding: 0.14rem 0.3rem;
     white-space: normal;
     text-align: center;
   }
@@ -4475,8 +4433,9 @@ html.ocean-feed-mode .ocean {
   }
 
   .arch-3d__node-title {
-    font-size: 0.64rem;
-    letter-spacing: 0.03em;
+    font-size: 0.58rem;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
   }
 
   .arch-3d__flow-label {

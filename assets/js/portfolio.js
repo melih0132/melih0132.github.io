@@ -6767,7 +6767,6 @@ function bootPage(options = {}) {
   ensureFooterRoseMark();
   ensureHeaderThemeToggle(signal);
   new PondContemplation(signal);
-  new ColophonModal(signal);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     applyOceanPowerSave(true);
   }
@@ -6798,20 +6797,6 @@ function bootPage(options = {}) {
   new ProjectDiscussAction(signal);
   new ScrollReveal(signal);
   new ScrollDynamics(signal);
-  document.querySelectorAll('[data-express-tour]').forEach((btn) => {
-    btn.addEventListener(
-      'click',
-      (e) => {
-        e.preventDefault();
-        if (window.__projectFilters) {
-          window.__projectFilters.activateExpressTour();
-        }
-        const target = document.getElementById('projects');
-        if (target) smoothScrollToTarget(target);
-      },
-      { signal }
-    );
-  });
 }
 
 /** Soft navigation: swap `.site` only so the ocean canvas keeps running. */
@@ -8165,18 +8150,10 @@ class ScrollDynamics {
       this.parallaxNodes.push({ el: fig, mode: 'viewport', amp, current: 0 });
     });
 
-    this.passages = Array.from(document.querySelectorAll('main > .hero, main > .section'), section => ({
-      section, layer: section.querySelector(':scope > .wrap, .hero__shell')
-    })).filter(item => item.layer);
-    if (this.passages.length && typeof ResizeObserver === 'function') {
-      const resize = new ResizeObserver(() => this.onScroll());
-      this.passages.forEach(({ section }) => resize.observe(section));
-      this.signal.addEventListener('abort', () => resize.disconnect(), { once: true });
-    }
     this.wakes = Array.from(document.querySelectorAll('.section__head'), (head, i) => new SectionWake(head, i));
-    this.velocityList = document.querySelector('.projects-list');
+    const list = document.querySelector('.projects-list');
     const about = document.querySelector('#about .section__head');
-    if (this.velocityList && about) this.current = new ProjectCurrent(this.velocityList, about, this.signal);
+    if (list && about) this.current = new ProjectCurrent(list, about, this.signal);
   }
 
   onScroll() {
@@ -8187,28 +8164,6 @@ class ScrollDynamics {
   }
 
   updatePassages(vh) {
-    // Measure the stable parents, never the moving layers. Both banks of a
-    // boundary share one phase, even when filtering changes the page height.
-    const bounds = this.passages.map(({ section }) => section.getBoundingClientRect());
-    this.passages.forEach((item, index) => {
-      const { top, bottom } = bounds[index];
-      const swell = x => x > 0 && x < 1 ? Math.sin(Math.PI * x) ** 2 * x : 0;
-      const arriving = index ? swell(top / vh) : 0;
-      const leaving = index < bounds.length - 1 ? swell(1 - bottom / vh) : 0;
-      const depth = Math.max(arriving, leaving);
-      const key = depth < 0.001 ? '' : arriving.toFixed(4) + '/' + leaving.toFixed(4);
-      if (item.key === key) return;
-      item.key = key;
-      const { layer, section } = item;
-      layer.style.transformOrigin = depth ? `center ${100 * leaving / (arriving + leaving)}%` : '';
-      const drift = Math.min(74, vh * 0.09) * (leaving - arriving);
-      const scale = section.id === 'projects' ? 1 - depth * 0.11 : 1;
-      layer.style.transform = key ? `translateY(${drift}px) scale(${scale})` : '';
-      layer.style.opacity = key ? 1 - depth * 0.14 : '';
-      layer.style.setProperty('--current', (arriving - leaving).toFixed(4));
-      section.style.setProperty('--paper', 1 - depth * 1.15);
-      if (section.id === 'about') section.style.setProperty('--arrival', arriving.toFixed(4));
-    });
     if (this.current) this.current.draw(vh, this.current.section.getBoundingClientRect().top);
   }
 
@@ -8733,6 +8688,4 @@ document.addEventListener('DOMContentLoaded', () => {
   bootPage();
   new SumiInkTransition();
   new SoftNav();
-  new CommandPalette();
-  new MiniTerminal();
 });

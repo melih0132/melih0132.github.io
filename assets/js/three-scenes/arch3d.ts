@@ -2106,8 +2106,8 @@ export class ArchDiagram3D {
 
     const compact = w < 520;
     const bottomReserve = compact ? 14 : 38;
-    const gap = 6;
-    const edge = 8;
+    const gap = compact ? 5 : 6;
+    const edge = compact ? 6 : 8;
     const placed = this.rigs.map((rig, idx) => {
       const p = rig.group.position;
       this.tmpProj.set(p.x, p.y + rig.topOffset, p.z).project(this.camera);
@@ -2126,7 +2126,8 @@ export class ArchDiagram3D {
       item.y = clamp(item.y, item.height + edge, Math.max(item.height + edge, h - bottomReserve));
     };
     placed.forEach(clampPlaced);
-    for (let iter = 0; iter < 10; iter++) {
+    const maxIters = compact ? 28 : 12;
+    for (let iter = 0; iter < maxIters; iter++) {
       let moved = false;
       for (let i = 0; i < placed.length; i++) {
         for (let j = i + 1; j < placed.length; j++) {
@@ -2138,7 +2139,9 @@ export class ArchDiagram3D {
           if (overlapX <= -gap || overlapY <= -gap) continue;
           const pushX = overlapX + gap;
           const pushY = overlapY + gap;
-          if (pushX < pushY) {
+          // On narrow mobile viewports, prefer vertical separation so labels don't jam against side edges.
+          const preferHorizontal = compact ? pushX * 1.45 < pushY : pushX < pushY;
+          if (preferHorizontal) {
             const dir = a.x === b.x ? (i < j ? -1 : 1) : a.x < b.x ? -1 : 1;
             a.x += (dir * pushX) / 2;
             b.x -= (dir * pushX) / 2;
