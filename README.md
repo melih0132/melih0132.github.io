@@ -1,12 +1,13 @@
-# Melih CETINKAYA
+# Melih Cetinkaya
 
-Développeur full stack, master MIASHS (Grenoble). Portfolio bilingue (FR / EN) pour une alternance en ingénierie logicielle : projets, architecture, compétences et parcours.
+[View portfolio](https://melih0132.github.io/) · [LinkedIn](https://www.linkedin.com/in/melih-ctk/) · [Email](mailto:m.ctk3201@gmail.com)
 
-**[melih0132.github.io](https://melih0132.github.io/)**
+French and English portfolio of a full-stack developer studying MIASHS in Grenoble. Browse projects by technology, explore architecture diagrams and screenshots, or press Ctrl+K to open the command palette.
 
-Projets phares avec fiches (schémas, galerie, stack), index filtrable par technologie, navigation clavier et palette `Ctrl+K`. HTML, CSS et JavaScript vanilla, hébergé sur GitHub Pages.
+## Development
 
-## Contact
+Serve the repository root with a static HTTP server. The site uses HTML, CSS and JavaScript and runs on GitHub Pages.
 
-- m.ctk3201@gmail.com
-- [LinkedIn](https://www.linkedin.com/in/melih-ctk/)
+```sh
+python -m http.server 8000
+```
